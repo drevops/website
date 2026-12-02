@@ -92,7 +92,8 @@
         "vincentlanglet/twig-cs-fixer": "^4.2.0"
     },
     "conflict": {
-        "drupal/drupal": "*"
+        "drupal/drupal": "*",
+        "nikic/php-parser": ">=5.10"
     },
     "repositories": [
         {
