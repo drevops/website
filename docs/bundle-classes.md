@@ -20,7 +20,17 @@ The following table lists where each part lives:
 | Paragraph | `Drupal\do_base\Entity\Paragraph` | `AbstractParagraph` | `ParagraphInterface` |
 | Content block | `Drupal\do_base\Entity\BlockContent` | `AbstractBlockContent` | `BlockContentInterface` |
 
-`do_base/src/Hook/EntityBundleInfoAlterHook.php` assigns the classes to their bundles from its `CLASSES` constant. The `package` media type is the exception: `do_package` owns `Drupal\do_package\Entity\Media\Package` and registers it from its own `EntityBundleInfoAlterHook`.
+Each bundle class carries the core `#[Bundle]` attribute, which names its entity type and bundle:
+
+```php
+#[Bundle(
+  entityType: 'node',
+  bundle: self::BUNDLE,
+)]
+class Blog extends AbstractNode implements ShowTocFieldInterface {
+```
+
+Core finds every class with this attribute under a module's `src/Entity` directory, subdirectories included, so no hook registers the classes. The `package` media type's class lives in its own module, as `Drupal\do_package\Entity\Media\Package`.
 
 A base class throws a `LogicException` when a subclass leaves `BUNDLE` unset.
 
@@ -67,8 +77,8 @@ To give custom code access to a field:
 To give a new bundle its class:
 
 1. Create the bundle class in the namespace of its entity type. Extend the base class, implement the field interfaces of the fields the bundle carries and set `BUNDLE` to the machine name.
-2. Add the class to `EntityBundleInfoAlterHook::CLASSES`.
-3. Rebuild the caches:
+2. Add the `#[Bundle]` attribute with the entity type ID and `bundle: self::BUNDLE`.
+3. Rebuild the caches, so core discovers the class:
 
     ```bash
     ahoy drush cr
@@ -78,7 +88,7 @@ To give a new bundle its class:
 
 `do_base/tests/src/Unit/Entity/BundleClassConfigTest.php` compares the classes with the exported configuration in `config/default`. It fails in these cases:
 
-- An exported bundle has no registered class, or a class names a bundle that isn't exported.
+- An exported bundle has no class with a `#[Bundle]` attribute, or an attribute names a bundle that isn't exported.
 - A bundle carries a field whose interface its class doesn't implement.
 - A class implements a field interface whose field its bundle doesn't carry.
 

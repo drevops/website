@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace Drupal\do_base\Entity\Paragraph;
 
+use Drupal\Core\Entity\Attribute\Bundle;
+
 /**
  * Bundle class for the 'Snippet reference' paragraph type.
  */
+#[Bundle(
+  entityType: 'paragraph',
+  bundle: self::BUNDLE,
+)]
 class SnippetRef extends AbstractParagraph implements ReferenceFieldInterface {
 
   use ReferenceFieldTrait;

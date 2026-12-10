@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\do_base\Unit\Entity;
 
-use Drupal\do_base\Hook\EntityBundleInfoAlterHook;
-use Drupal\do_package\Entity\Media\Package;
+use Drupal\Tests\do_base\Traits\BundleClassDiscoveryTrait;
 use Drupal\Tests\do_base\Traits\ExportedConfigTrait;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -23,6 +22,7 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('do_base')]
 class BundleClassConfigTest extends UnitTestCase {
 
+  use BundleClassDiscoveryTrait;
   use ExportedConfigTrait;
 
   /**
@@ -40,14 +40,10 @@ class BundleClassConfigTest extends UnitTestCase {
    */
   #[DataProvider('dataProviderEveryBundleHasClass')]
   public function testEveryBundleHasClass(string $entity_type_id): void {
-    $classes = EntityBundleInfoAlterHook::CLASSES[$entity_type_id];
-
-    if ($entity_type_id === 'media') {
-      $classes[] = Package::class;
-    }
+    $discovered = array_filter(static::discoverBundleClasses(), static fn(array $info): bool => $info['entity_type'] === $entity_type_id);
 
     $expected = $this->loadBundleNames(self::BUNDLE_CONFIG_PREFIXES[$entity_type_id]);
-    $actual = array_map(static fn(string $class): string => $class::BUNDLE, $classes);
+    $actual = array_column($discovered, 'bundle');
     sort($expected);
     sort($actual);
 
@@ -68,19 +64,27 @@ class BundleClassConfigTest extends UnitTestCase {
    *
    * @param string $entity_type_id
    *   The entity type ID.
-   * @param class-string<\Drupal\do_base\Entity\Node\AbstractNode|\Drupal\do_base\Entity\Media\AbstractMedia|\Drupal\do_base\Entity\Paragraph\AbstractParagraph|\Drupal\do_base\Entity\BlockContent\AbstractBlockContent> $class
+   * @param string $bundle
+   *   The bundle the class represents.
+   * @param class-string $class
    *   The bundle class.
    */
   #[DataProvider('dataProviderFieldInterfacesMatchFields')]
-  public function testFieldInterfacesMatchFields(string $entity_type_id, string $class): void {
+  public function testFieldInterfacesMatchFields(string $entity_type_id, string $bundle, string $class): void {
     $reflection = new \ReflectionClass($class);
-    $directory = dirname((string) $reflection->getFileName());
+    $base = $reflection;
 
-    foreach (glob($directory . '/*FieldInterface.php') ?: [] as $file) {
-      $interface = $reflection->getNamespaceName() . '\\' . basename($file, '.php');
+    // Field interfaces live next to the abstract base of the entity type, which
+    // can sit in another module than the bundle class.
+    while (!$base->isAbstract() && $base->getParentClass() instanceof \ReflectionClass) {
+      $base = $base->getParentClass();
+    }
+
+    foreach (glob(dirname((string) $base->getFileName()) . '/*FieldInterface.php') ?: [] as $file) {
+      $interface = $base->getNamespaceName() . '\\' . basename($file, '.php');
       $this->assertTrue(interface_exists($interface), sprintf('%s must declare %s.', $file, $interface));
       $field_name = $this->interfaceFieldName($interface);
-      $has_field = is_file(dirname($this->root) . '/config/default/field.field.' . $entity_type_id . '.' . $class::BUNDLE . '.' . $field_name . '.yml');
+      $has_field = is_file(dirname($this->root) . '/config/default/field.field.' . $entity_type_id . '.' . $bundle . '.' . $field_name . '.yml');
 
       $this->assertSame($has_field, $reflection->implementsInterface($interface), sprintf('%s %s %s, which its bundle %s.', $class, $has_field ? 'must implement' : 'must not implement', $interface, $has_field ? 'carries' : 'lacks'));
     }
@@ -90,10 +94,8 @@ class BundleClassConfigTest extends UnitTestCase {
    * Data provider for testFieldInterfacesMatchFields.
    */
   public static function dataProviderFieldInterfacesMatchFields(): \Iterator {
-    foreach (EntityBundleInfoAlterHook::CLASSES as $entity_type_id => $classes) {
-      foreach ($classes as $class) {
-        yield $class => [$entity_type_id, $class];
-      }
+    foreach (static::discoverBundleClasses() as $class => $info) {
+      yield $class => [$info['entity_type'], $info['bundle'], $class];
     }
   }
 

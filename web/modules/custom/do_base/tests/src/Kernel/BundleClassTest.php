@@ -7,25 +7,26 @@ namespace Drupal\Tests\do_base\Kernel;
 use Drupal\block_content\Entity\BlockContentType;
 use Drupal\do_base\Entity\Node\Blog;
 use Drupal\do_base\Entity\Paragraph\StepsItem;
-use Drupal\do_base\Hook\EntityBundleInfoAlterHook;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\NodeType;
 use Drupal\paragraphs\Entity\ParagraphsType;
+use Drupal\Tests\do_base\Traits\BundleClassDiscoveryTrait;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
- * Tests that entity storage hands out the bundle classes.
+ * Tests that core discovers the bundle classes from their #[Bundle] attribute.
  */
-#[CoversClass(EntityBundleInfoAlterHook::class)]
+#[CoversNothing]
 #[Group('do_base')]
 #[RunTestsInSeparateProcesses]
 class BundleClassTest extends KernelTestBase {
 
+  use BundleClassDiscoveryTrait;
   use MediaTypeCreationTrait;
 
   /**
@@ -44,6 +45,7 @@ class BundleClassTest extends KernelTestBase {
     'entity_reference_revisions',
     'paragraphs',
     'do_base',
+    'do_package',
   ];
 
   /**
@@ -60,20 +62,14 @@ class BundleClassTest extends KernelTestBase {
     $this->installEntitySchema('paragraph');
     $this->installConfig(['field', 'system', 'image', 'media', 'node']);
 
-    foreach (EntityBundleInfoAlterHook::CLASSES['node'] as $class) {
-      NodeType::create(['type' => $class::BUNDLE, 'name' => $class::BUNDLE])->save();
-    }
-
-    foreach (EntityBundleInfoAlterHook::CLASSES['media'] as $class) {
-      $this->createMediaType('file', ['id' => $class::BUNDLE, 'label' => $class::BUNDLE]);
-    }
-
-    foreach (EntityBundleInfoAlterHook::CLASSES['paragraph'] as $class) {
-      ParagraphsType::create(['id' => $class::BUNDLE, 'label' => $class::BUNDLE])->save();
-    }
-
-    foreach (EntityBundleInfoAlterHook::CLASSES['block_content'] as $class) {
-      BlockContentType::create(['id' => $class::BUNDLE, 'label' => $class::BUNDLE])->save();
+    foreach (static::discoverBundleClasses() as ['entity_type' => $entity_type_id, 'bundle' => $bundle]) {
+      match ($entity_type_id) {
+        'node' => NodeType::create(['type' => $bundle, 'name' => $bundle])->save(),
+        'media' => $this->createMediaType('file', ['id' => $bundle, 'label' => $bundle]),
+        'paragraph' => ParagraphsType::create(['id' => $bundle, 'label' => $bundle])->save(),
+        'block_content' => BlockContentType::create(['id' => $bundle, 'label' => $bundle])->save(),
+        default => $this->fail(sprintf('The test cannot create %s bundles.', $entity_type_id)),
+      };
     }
   }
 
@@ -83,12 +79,12 @@ class BundleClassTest extends KernelTestBase {
   public function testStorageUsesBundleClasses(): void {
     $bundle_keys = ['block_content' => 'type', 'media' => 'bundle', 'node' => 'type', 'paragraph' => 'type'];
 
-    foreach (EntityBundleInfoAlterHook::CLASSES as $entity_type_id => $classes) {
-      $storage = $this->container->get('entity_type.manager')->getStorage($entity_type_id);
+    $classes = static::discoverBundleClasses();
+    $this->assertNotEmpty($classes);
 
-      foreach ($classes as $class) {
-        $this->assertInstanceOf($class, $storage->create([$bundle_keys[$entity_type_id] => $class::BUNDLE]), sprintf('%s.%s is created as %s.', $entity_type_id, $class::BUNDLE, $class));
-      }
+    foreach ($classes as $class => ['entity_type' => $entity_type_id, 'bundle' => $bundle]) {
+      $storage = $this->container->get('entity_type.manager')->getStorage($entity_type_id);
+      $this->assertInstanceOf($class, $storage->create([$bundle_keys[$entity_type_id] => $bundle]), sprintf('%s.%s is created as %s.', $entity_type_id, $bundle, $class));
     }
   }
 
