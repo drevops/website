@@ -6,6 +6,7 @@ namespace Drupal\Tests\do_package\Kernel;
 
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AnonymousUserSession;
+use Drupal\do_package\Entity\Media\Package;
 use Drupal\do_package\Hook\PackageAccessHook;
 use Drupal\file\FileInterface;
 use Drupal\media\Entity\Media;
@@ -118,7 +119,7 @@ class PackageAccessTest extends PackageKernelTestBase {
     $handler = $this->container->get('entity_type.manager')->getAccessControlHandler('media');
 
     // Act.
-    $result = $handler->createAccess(PackageAccessHook::BUNDLE, $this->accounts[$audience]);
+    $result = $handler->createAccess(Package::BUNDLE, $this->accounts[$audience]);
 
     // Assert.
     $this->assertSame($expected, $result);

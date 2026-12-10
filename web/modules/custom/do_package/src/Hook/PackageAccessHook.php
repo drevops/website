@@ -10,17 +10,13 @@ use Drupal\Core\Database\Query\AlterableInterface;
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\do_package\Entity\Media\Package;
 use Drupal\media\MediaInterface;
 
 /**
  * Gates package media and package files behind the package access permission.
  */
 final class PackageAccessHook {
-
-  /**
-   * The media type holding private packages.
-   */
-  public const string BUNDLE = 'package';
 
   /**
    * The permission required for any operation on package media.
@@ -46,7 +42,7 @@ final class PackageAccessHook {
    */
   #[Hook('media_access')]
   public function mediaAccess(MediaInterface $media, string $operation, AccountInterface $account): AccessResultInterface {
-    if ($media->bundle() !== self::BUNDLE) {
+    if (!$media instanceof Package) {
       return AccessResult::neutral();
     }
 
@@ -58,7 +54,7 @@ final class PackageAccessHook {
    */
   #[Hook('media_create_access')]
   public function mediaCreateAccess(AccountInterface $account, array $context, ?string $entity_bundle): AccessResultInterface {
-    if ($entity_bundle !== self::BUNDLE) {
+    if ($entity_bundle !== Package::BUNDLE) {
       return AccessResult::neutral();
     }
 
@@ -77,7 +73,7 @@ final class PackageAccessHook {
     $alias = $this->restrictedBaseTableAlias($query, self::BASE_TABLES);
 
     if ($alias !== NULL) {
-      $query->condition($alias . '.bundle', self::BUNDLE, '<>');
+      $query->condition($alias . '.bundle', Package::BUNDLE, '<>');
     }
   }
 

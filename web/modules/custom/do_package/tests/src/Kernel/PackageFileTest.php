@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\do_package\Kernel;
 
 use Drupal\Core\Entity\RevisionableStorageInterface;
+use Drupal\do_package\Entity\Media\Package;
 use Drupal\do_package\Hook\PackageAccessHook;
 use Drupal\do_package\Hook\PackageFileHook;
 use Drupal\file\Entity\File;

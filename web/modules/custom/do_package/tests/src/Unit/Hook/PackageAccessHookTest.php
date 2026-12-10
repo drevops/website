@@ -9,6 +9,7 @@ use Drupal\Core\Cache\CacheableDependencyInterface;
 use Drupal\Core\Database\Query\AlterableInterface;
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\do_package\Entity\Media\Package;
 use Drupal\do_package\Hook\PackageAccessHook;
 use Drupal\media\MediaInterface;
 use Drupal\Tests\UnitTestCase;
@@ -29,7 +30,7 @@ class PackageAccessHookTest extends UnitTestCase {
   #[DataProvider('dataProviderMediaAccess')]
   public function testMediaAccess(string $bundle, string $operation, bool $has_permission, string $expected_state): void {
     // Prepare.
-    $media = $this->createMock(MediaInterface::class);
+    $media = $this->createMock($bundle === Package::BUNDLE ? Package::class : MediaInterface::class);
     $media->method('bundle')->willReturn($bundle);
     $hook = new PackageAccessHook($this->createAccount(FALSE));
 
@@ -39,7 +40,7 @@ class PackageAccessHookTest extends UnitTestCase {
     // Assert.
     $this->assertAccessState($expected_state, $result);
     $this->assertInstanceOf(CacheableDependencyInterface::class, $result);
-    $this->assertSame($bundle === PackageAccessHook::BUNDLE ? ['user.permissions'] : [], $result->getCacheContexts());
+    $this->assertSame($bundle === Package::BUNDLE ? ['user.permissions'] : [], $result->getCacheContexts());
   }
 
   /**
@@ -96,7 +97,7 @@ class PackageAccessHookTest extends UnitTestCase {
       $query->expects($this->never())->method('condition');
     }
     else {
-      $query->expects($this->once())->method('condition')->with($expected_alias . '.bundle', PackageAccessHook::BUNDLE, '<>');
+      $query->expects($this->once())->method('condition')->with($expected_alias . '.bundle', Package::BUNDLE, '<>');
     }
 
     $hook = new PackageAccessHook($this->createAccount($current_user_permission));
