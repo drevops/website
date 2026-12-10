@@ -36,7 +36,7 @@ if ($node instanceof TopicsFieldInterface) {
 
 Check the concrete bundle class only when the code needs several fields of 1 bundle, such as `Project` in `project.inc` or `AutomatedList` in `do_feed`.
 
-Getters return typed values. An empty field returns `NULL` from a single-value getter, an empty array from a multi-value getter and `FALSE` from a boolean getter. A reference getter returns only entities of its own type and drops a target that no longer exists.
+Getters return typed values. An empty field returns `NULL` from a single-value getter, an empty array from a multi-value getter and `FALSE` from a boolean getter. A reference getter returns only entities of its own type and drops a target that no longer exists. A getter for a field missing from the bundle returns the same empty value, so deleting a field from configuration ahead of the code that reads it leaves pages rendering. Setters still throw for a missing field.
 
 2 getters are named differently from their fields:
 

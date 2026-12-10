@@ -248,8 +248,8 @@ class FieldAccessorTest extends UnitTestCase {
     $field = $this->createMock(FieldItemListInterface::class);
     $field->method('first')->willReturn($has_item ? $item : NULL);
 
-    $entity = $this->mockEntity(Image::class, ['get']);
-    $entity->method('get')->with('field_c_m_image')->willReturn($field);
+    $entity = $this->mockEntity(Image::class, ['getFieldItems']);
+    $entity->method('getFieldItems')->with('field_c_m_image')->willReturn($field);
 
     $this->assertSame($has_item ? $item : NULL, $entity->getImageItem());
   }

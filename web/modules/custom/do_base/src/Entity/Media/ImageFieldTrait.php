@@ -16,7 +16,7 @@ trait ImageFieldTrait {
    * {@inheritdoc}
    */
   public function getImageItem(): ?ImageItem {
-    $item = $this->get('field_c_m_image')->first();
+    $item = $this->getFieldItems('field_c_m_image')?->first();
 
     return $item instanceof ImageItem ? $item : NULL;
   }

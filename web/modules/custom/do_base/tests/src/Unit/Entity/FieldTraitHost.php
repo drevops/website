@@ -26,12 +26,20 @@ class FieldTraitHost {
   /**
    * Constructs the host around 1 field item list.
    *
-   * @param \Drupal\Core\Field\FieldItemListInterface<covariant \Drupal\Core\Field\FieldItemInterface> $field
-   *   The field item list every field name resolves to.
+   * @param \Drupal\Core\Field\FieldItemListInterface<covariant \Drupal\Core\Field\FieldItemInterface>|null $field
+   *   The field item list every field name resolves to, or NULL for a host
+   *   that carries no fields.
    */
   public function __construct(
-    protected FieldItemListInterface $field,
+    protected ?FieldItemListInterface $field,
   ) {}
+
+  /**
+   * Checks whether the host carries a field.
+   */
+  public function hasField(string $field_name): bool {
+    return $this->field instanceof FieldItemListInterface;
+  }
 
   /**
    * Returns the field item list for any field name.
@@ -40,6 +48,10 @@ class FieldTraitHost {
    *   The field item list.
    */
   public function get(string $field_name): FieldItemListInterface {
+    if (!$this->field instanceof FieldItemListInterface) {
+      throw new \InvalidArgumentException(sprintf('Field %s is unknown.', $field_name));
+    }
+
     return $this->field;
   }
 

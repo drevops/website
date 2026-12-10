@@ -169,6 +169,22 @@ class FieldTraitTest extends UnitTestCase {
   }
 
   /**
+   * Tests that a field missing from the bundle reads as empty.
+   */
+  public function testMissingFieldReadsAsEmpty(): void {
+    $subject = new FieldTraitHost(NULL);
+
+    $this->assertNull($subject->getFieldString('field_test'));
+    $this->assertSame([], $subject->getFieldStrings('field_test'));
+    $this->assertNull($subject->getFieldInteger('field_test'));
+    $this->assertFalse($subject->getFieldBoolean('field_test'));
+    $this->assertSame([], $subject->getFieldTargetIds('field_test'));
+    $this->assertSame([], $subject->getFieldLinks('field_test'));
+    $this->assertSame([], $subject->getFieldReferencedEntities('field_test'));
+    $this->assertNull($subject->getFieldReferencedEntity('field_test'));
+  }
+
+  /**
    * Creates a field item list returning the given raw value.
    *
    * @return \Drupal\Core\Field\FieldItemListInterface<covariant \Drupal\Core\Field\FieldItemInterface>
