@@ -60,7 +60,7 @@ Verify the result by diffing the two displays with the bundle token normalised. 
 | `core.base_field_override.node.<bundle>.promote` | No | The CivicTheme types each carry one setting `promote` to `0`, but core already defaults the base field to `FALSE`, so omitting it changes nothing. |
 | `captcha.captcha_point.node_<bundle>_form` | No | `captcha.settings` has `enable_globally: 0`, so a form with no point gets no challenge. The Page form's point exists but is disabled, so omitting it matches Page behaviour. |
 
-The bundle also needs a bundle class, which the exported configuration can't provide. Follow [Add a bundle](bundle-classes.md#add-a-bundle) to create it.
+The bundle also needs a bundle class, which the exported configuration can't provide. Follow [Add a bundle](bundle-classes.md#add-a-bundle-or-an-override) to create it.
 
 ## Fields the bundle does not share with Page
 

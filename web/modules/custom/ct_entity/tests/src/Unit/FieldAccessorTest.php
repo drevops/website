@@ -175,23 +175,25 @@ class FieldAccessorTest extends UnitTestCase {
    * Tests reading the image item of an image media item.
    */
   #[DataProvider('dataProviderGetImageItem')]
-  public function testGetImageItem(bool $has_item): void {
+  public function testGetImageItem(bool $has_item, bool $is_empty, bool $expected): void {
     $item = $this->createMock(ImageItem::class);
+    $item->method('isEmpty')->willReturn($is_empty);
     $field = $this->createMock(FieldItemListInterface::class);
     $field->method('first')->willReturn($has_item ? $item : NULL);
 
     $entity = $this->mockEntity(Image::class, ['getFieldItems']);
     $entity->method('getFieldItems')->with('field_c_m_image')->willReturn($field);
 
-    $this->assertSame($has_item ? $item : NULL, $entity->getImageItem());
+    $this->assertSame($expected ? $item : NULL, $entity->getImageItem());
   }
 
   /**
    * Data provider for testGetImageItem.
    */
   public static function dataProviderGetImageItem(): \Iterator {
-    yield 'with an image' => [TRUE];
-    yield 'empty field' => [FALSE];
+    yield 'with an image' => [TRUE, FALSE, TRUE];
+    yield 'empty item at delta 0' => [TRUE, TRUE, FALSE];
+    yield 'empty field' => [FALSE, FALSE, FALSE];
   }
 
   /**

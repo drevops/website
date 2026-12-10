@@ -18,7 +18,7 @@ trait ImageFieldTrait {
   public function getImageItem(): ?ImageItem {
     $item = $this->getFieldItems('field_c_m_image')?->first();
 
-    return $item instanceof ImageItem ? $item : NULL;
+    return $item instanceof ImageItem && !$item->isEmpty() ? $item : NULL;
   }
 
   /**
