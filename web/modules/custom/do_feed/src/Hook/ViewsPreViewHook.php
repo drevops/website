@@ -6,7 +6,8 @@ namespace Drupal\do_feed\Hook;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
-use Drupal\do_base\Entity\Paragraph\AutomatedList;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
+use Drupal\do_entity\Entity\Paragraph\FeedListInterface;
 use Drupal\do_feed\FeedUrlBuilderInterface;
 use Drupal\path_alias\AliasManagerInterface;
 use Drupal\views\ViewExecutable;
@@ -66,7 +67,7 @@ final readonly class ViewsPreViewHook {
 
     $paragraph = reset($paragraphs);
 
-    if (!$paragraph instanceof AutomatedList) {
+    if (!$paragraph instanceof FeedListInterface) {
       return;
     }
 

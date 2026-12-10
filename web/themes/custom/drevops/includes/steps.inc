@@ -7,8 +7,8 @@
 
 declare(strict_types=1);
 
-use Drupal\do_base\Entity\Paragraph\Steps;
-use Drupal\do_base\Entity\Paragraph\StepsItem;
+use Drupal\do_entity\Entity\Paragraph\Steps;
+use Drupal\do_entity\Entity\Paragraph\StepsItem;
 
 /**
  * Implements template_preprocess_paragraph().

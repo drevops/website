@@ -10,7 +10,7 @@ use Drupal\Core\Database\Query\AlterableInterface;
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Session\AccountInterface;
-use Drupal\do_package\Entity\Media\Package;
+use Drupal\do_entity\Entity\Media\Package;
 use Drupal\media\MediaInterface;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\do_base\Functional;
 
-use Drupal\do_base\Entity\Node\Page;
+use Drupal\ct_entity\Entity\Node\Page;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;

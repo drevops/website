@@ -9,7 +9,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
-use Drupal\do_base\Entity\Paragraph\AutomatedList;
+use Drupal\do_entity\Entity\Paragraph\FeedListInterface;
 use Drupal\do_feed\FeedUrlBuilderInterface;
 
 /**
@@ -30,7 +30,7 @@ final class EntityPresaveHook {
    */
   #[Hook('entity_presave')]
   public function presave(EntityInterface $entity): void {
-    if (!$entity instanceof AutomatedList) {
+    if (!$entity instanceof FeedListInterface) {
       return;
     }
 
@@ -39,7 +39,7 @@ final class EntityPresaveHook {
 
     if (!$entity->isNew()) {
       $original = $entity->getOriginal() ?? NULL;
-      if ($original instanceof AutomatedList) {
+      if ($original instanceof FeedListInterface) {
         $old_slug = $original->getFeedSlug();
       }
     }
@@ -70,7 +70,7 @@ final class EntityPresaveHook {
     if (!$entity->isNew() && $new_slug === $old_slug) {
       $old_internal = NULL;
       $original = $entity->getOriginal() ?? NULL;
-      if ($original instanceof AutomatedList) {
+      if ($original instanceof FeedListInterface) {
         $old_internal = '/' . $this->feedUrlBuilder->buildInternalPath($original);
       }
       // Only skip if the alias already exists — it may be missing if the
@@ -111,10 +111,10 @@ final class EntityPresaveHook {
   /**
    * Checks if the slug is already used by another paragraph.
    */
-  protected function isDuplicateSlug(string $slug, AutomatedList $entity): bool {
+  protected function isDuplicateSlug(string $slug, FeedListInterface $entity): bool {
     $query = $this->entityTypeManager->getStorage('paragraph')->getQuery()
       ->accessCheck(FALSE)
-      ->condition('type', AutomatedList::BUNDLE)
+      ->condition('type', $entity->bundle())
       ->condition('field_c_p_list_feed_slug', $slug);
 
     if (!$entity->isNew()) {

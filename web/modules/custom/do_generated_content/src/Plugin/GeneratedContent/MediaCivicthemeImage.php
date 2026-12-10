@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_generated_content\Plugin\GeneratedContent;
 
-use Drupal\do_base\Entity\Media\Image;
+use Drupal\ct_entity\Entity\Media\Image;
 use Drupal\do_generated_content\Generator\MediaGeneratorBase;
 use Drupal\file\FileInterface;
 use Drupal\generated_content\Attribute\GeneratedContent;

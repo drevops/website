@@ -6,7 +6,7 @@ namespace Drupal\do_base\Hook;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
-use Drupal\do_base\Entity\Media\MediaInterface as BundleMediaInterface;
+use Drupal\ct_entity\Entity\Media\MediaInterface as BundleMediaInterface;
 use Drupal\do_base\SvgDimensions;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;

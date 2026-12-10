@@ -10,10 +10,10 @@ declare(strict_types=1);
 use Drupal\civictheme\CivicthemeConstants;
 use Drupal\Component\Render\MarkupInterface;
 use Drupal\Core\Render\Markup;
-use Drupal\do_base\Entity\BlockContent\Banner;
-use Drupal\do_base\Entity\Node\BannerBackgroundFieldInterface;
-use Drupal\do_base\Entity\Node\BannerFeaturedImageFieldInterface;
-use Drupal\do_base\Entity\Node\BannerTypeFieldInterface;
+use Drupal\ct_entity\Entity\BlockContent\Banner;
+use Drupal\ct_entity\Entity\Node\BannerBackgroundFieldInterface;
+use Drupal\ct_entity\Entity\Node\BannerFeaturedImageFieldInterface;
+use Drupal\ct_entity\Entity\Node\BannerTypeFieldInterface;
 use Drupal\media\MediaInterface;
 
 /**

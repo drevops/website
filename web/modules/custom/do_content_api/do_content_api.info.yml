@@ -4,7 +4,7 @@ description: 'Headless content authoring API for external agents over JSON:API w
 core_version_requirement: ^11
 package: website
 dependencies:
-  - do_base:do_base
+  - ct_entity:ct_entity
   - drupal:content_moderation
   - drupal:jsonapi
   - drupal:media

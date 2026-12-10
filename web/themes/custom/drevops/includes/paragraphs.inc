@@ -12,9 +12,9 @@
 
 declare(strict_types=1);
 
-use Drupal\do_base\Entity\Paragraph\AlignmentFieldInterface;
-use Drupal\do_base\Entity\Paragraph\ListLayoutFieldInterface;
-use Drupal\do_base\Entity\Paragraph\SizeFieldInterface;
+use Drupal\do_entity\Entity\Paragraph\AlignmentFieldInterface;
+use Drupal\do_entity\Entity\Paragraph\ListLayoutFieldInterface;
+use Drupal\do_entity\Entity\Paragraph\SizeFieldInterface;
 
 /**
  * Pre-process for the Size paragraph field.

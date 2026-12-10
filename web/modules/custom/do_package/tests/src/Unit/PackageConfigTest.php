@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\do_package\Unit;
 
-use Drupal\do_package\Entity\Media\Package;
+use Drupal\do_entity\Entity\Media\Package;
 use Drupal\do_package\Hook\PackageAccessHook;
-use Drupal\Tests\UnitTestCase;
 use Drupal\Tests\do_base\Traits\ExportedConfigTrait;
+use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;

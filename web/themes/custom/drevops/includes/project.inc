@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-use Drupal\do_base\Entity\Node\Project;
+use Drupal\do_entity\Entity\Node\Project;
 use Drupal\link\LinkItemInterface;
 use Drupal\taxonomy\TermInterface;
 

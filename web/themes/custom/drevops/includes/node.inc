@@ -8,10 +8,10 @@
 declare(strict_types=1);
 
 use Drupal\Component\Utility\Xss;
-use Drupal\do_base\Entity\Node\HideTagsFieldInterface;
-use Drupal\do_base\Entity\Node\ShowTocFieldInterface;
-use Drupal\do_base\Entity\Node\TopicsFieldInterface;
-use Drupal\do_base\Entity\Paragraph\ReferenceFieldInterface;
+use Drupal\ct_entity\Entity\Node\HideTagsFieldInterface;
+use Drupal\ct_entity\Entity\Node\ShowTocFieldInterface;
+use Drupal\ct_entity\Entity\Node\TopicsFieldInterface;
+use Drupal\ct_entity\Entity\Paragraph\ReferenceFieldInterface;
 use Drupal\node\NodeInterface;
 
 /**

@@ -22,6 +22,7 @@ module:
   contextual: 0
   crop: 0
   csp: 0
+  ct_entity: 0
   ctools: 0
   datetime: 0
   datetime_range: 0
@@ -31,6 +32,7 @@ module:
   do_analytics: 0
   do_base: 0
   do_content_api: 0
+  do_entity: 0
   do_feed: 0
   do_package: 0
   drupal_helpers: 0

@@ -11,8 +11,8 @@ declare(strict_types=1);
 
 use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
-use Drupal\do_base\Entity\BlockContent\Banner;
-use Drupal\do_base\Entity\Media\Icon;
+use Drupal\ct_entity\Entity\BlockContent\Banner;
+use Drupal\ct_entity\Entity\Media\Icon;
 use Drupal\drupal_helpers\Helper;
 use Drupal\drupal_helpers\Report\Reporter;
 use Drupal\file\FileInterface;

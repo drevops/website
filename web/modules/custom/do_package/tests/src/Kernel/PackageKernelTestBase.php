@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\do_package\Kernel;
 
 use Drupal\Core\File\FileSystemInterface;
-use Drupal\do_package\Entity\Media\Package;
+use Drupal\do_entity\Entity\Media\Package;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;
 use Drupal\file\FileInterface;
@@ -34,7 +34,8 @@ abstract class PackageKernelTestBase extends KernelTestBase {
     'file',
     'image',
     'media',
-    'do_base',
+    'ct_entity',
+    'do_entity',
     'do_package',
   ];
 

@@ -6,8 +6,8 @@ namespace Drupal\Tests\do_feed\Unit\Hook;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
-use Drupal\do_base\Entity\Paragraph\AutomatedList;
-use Drupal\do_base\Entity\Paragraph\Content;
+use Drupal\ct_entity\Entity\Paragraph\Content;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilder;
 use Drupal\do_feed\Hook\PreprocessParagraphHook;
 use Drupal\Tests\UnitTestCase;

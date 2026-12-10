@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-use Drupal\do_base\Entity\Node\Blog;
+use Drupal\do_entity\Entity\Node\Blog;
 
 /**
  * Pre-process Blog post nodes.

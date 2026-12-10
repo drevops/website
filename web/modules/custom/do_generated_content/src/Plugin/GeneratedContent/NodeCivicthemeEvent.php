@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_generated_content\Plugin\GeneratedContent;
 
-use Drupal\do_base\Entity\Node\Event;
+use Drupal\ct_entity\Entity\Node\Event;
 use Drupal\do_generated_content\Generator\CaseMatrix;
 use Drupal\do_generated_content\Generator\Formats;
 use Drupal\do_generated_content\Generator\NodeGeneratorBase;

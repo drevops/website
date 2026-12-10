@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\do_base\Kernel;
 
-use Drupal\do_base\Entity\Node\Page;
+use Drupal\ct_entity\Entity\Node\Page;
 use Drupal\do_base\Hook\MetatagsAlterHook;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
@@ -53,6 +53,7 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
     'image',
     'media',
     'node',
+    'ct_entity',
     'do_base',
   ];
 

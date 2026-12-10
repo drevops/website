@@ -7,8 +7,8 @@
 
 declare(strict_types=1);
 
-use Drupal\do_base\Entity\Node\TopicsFieldInterface;
-use Drupal\do_base\Entity\Paragraph\ListTopicsFromPageFieldInterface;
+use Drupal\ct_entity\Entity\Node\TopicsFieldInterface;
+use Drupal\do_entity\Entity\Paragraph\ListTopicsFromPageFieldInterface;
 use Drupal\views\ViewExecutable;
 
 /**

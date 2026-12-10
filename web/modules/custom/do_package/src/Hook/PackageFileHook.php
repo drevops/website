@@ -7,7 +7,7 @@ namespace Drupal\do_package\Hook;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\RevisionableStorageInterface;
 use Drupal\Core\Hook\Attribute\Hook;
-use Drupal\do_package\Entity\Media\Package;
+use Drupal\do_entity\Entity\Media\Package;
 use Drupal\file\FileInterface;
 use Drupal\file\FileUsage\FileUsageInterface;
 use Drupal\media\MediaInterface;
@@ -86,7 +86,7 @@ final class PackageFileHook {
   /**
    * Deletes the files that no package revision or other entity still uses.
    *
-   * @param \Drupal\do_package\Entity\Media\Package $media
+   * @param \Drupal\do_entity\Entity\Media\Package $media
    *   The package that held the files.
    * @param array<mixed> $fids
    *   IDs of the files the package held.

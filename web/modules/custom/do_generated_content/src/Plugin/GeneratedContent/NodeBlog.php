@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_generated_content\Plugin\GeneratedContent;
 
-use Drupal\do_base\Entity\Node\Blog;
+use Drupal\do_entity\Entity\Node\Blog;
 use Drupal\do_generated_content\Generator\NodeGeneratorBase;
 use Drupal\generated_content\Attribute\GeneratedContent;
 

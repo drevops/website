@@ -39,6 +39,8 @@ class EntityDeleteHookTest extends KernelTestBase {
     'taxonomy',
     'views',
     'do_base',
+    'ct_entity',
+    'do_entity',
     'do_feed',
   ];
 

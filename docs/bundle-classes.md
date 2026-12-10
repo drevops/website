@@ -2,37 +2,45 @@
 
 Every node, media, paragraph and content block bundle on this site loads as its own PHP class, called a bundle class. Custom code reads and writes fields through typed methods on these classes instead of calling `get('field_...')`. Read this page before you add a field, add a bundle or write code that reads a field.
 
-## How the classes fit together
+## The 2 entity layers
 
-Each field that custom code uses has 2 files, an interface and a trait:
+The bundle classes live in 2 modules. Feature modules depend on them and hold all the behavior.
 
-- `<Name>FieldInterface` declares the getter and setter, such as `getTopics()` and `setTopics()`. Its docblock names the field it covers: `Defines a node with 'field_c_n_topics'.`
-- `<Name>FieldTrait` implements those methods with the typed readers in `Drupal\do_base\Entity\FieldTrait`.
+| Module | Holds | Registers its classes with |
+|---|---|---|
+| `ct_entity` | Base classes, the field readers and a class with interfaces for every bundle CivicTheme ships. It references no site code, so another CivicTheme site can reuse it. | A fill-in `hook_entity_bundle_info_alter()` that assigns a class only to a bundle no other class claims |
+| `do_entity` | The site's own bundles (`Blog`, `Project`, `Package`, `Divider`, `ImageList`, `Steps`, `StepsItem`, `FromLibrary`, `Basic`) and overrides of the CivicTheme bundles the site adds fields to (`AutomatedList`, `ManualList`) | The core `#[Bundle]` attribute |
 
-A bundle class extends the base class for its entity type, implements the interface of every field its bundle carries and uses the matching traits. Its `BUNDLE` constant holds the bundle's machine name.
+Core applies `#[Bundle]` attributes before alter hooks run, so a `do_entity` override always wins over the `ct_entity` default for the same bundle. Only `do_entity` declares `#[Bundle]` on a CivicTheme bundle. That keeps 1 owner per bundle, because PHP allows a class 1 parent and core allows a bundle 1 class.
 
-The following table lists where each part lives:
+Each field that custom code reads has 2 files in the layer that owns the field: a `<Name>FieldInterface` that declares the getter and setter, and a `<Name>FieldTrait` that implements them. The interface docblock names its field, as in `Defines a node with 'field_c_n_topics'.`
 
-| Entity type | Namespace | Base class | Shared interface |
-|---|---|---|---|
-| Node | `Drupal\do_base\Entity\Node` | `AbstractNode` | `NodeInterface` |
-| Media | `Drupal\do_base\Entity\Media` | `AbstractMedia` | `MediaInterface`, which adds `getSourceFieldName()` and `getSourceFile()` |
-| Paragraph | `Drupal\do_base\Entity\Paragraph` | `AbstractParagraph` | `ParagraphInterface` |
-| Content block | `Drupal\do_base\Entity\BlockContent` | `AbstractBlockContent` | `BlockContentInterface` |
+The following table lists the base classes in `ct_entity`:
 
-Each bundle class carries the core `#[Bundle]` attribute, which names its entity type and bundle:
-
-```php
-#[Bundle(
-  entityType: 'node',
-  bundle: self::BUNDLE,
-)]
-class Blog extends AbstractNode implements ShowTocFieldInterface {
-```
-
-Core finds every class with this attribute under a module's `src/Entity` directory, subdirectories included, so no hook registers the classes. The `package` media type's class lives in its own module, as `Drupal\do_package\Entity\Media\Package`.
+| Entity type | Base class | Shared interface |
+|---|---|---|
+| Node | `AbstractNode`, plus `AbstractPage` for CivicTheme pages and the content types cloned from them | `NodeInterface` |
+| Media | `AbstractMedia` | `MediaInterface`, which adds `getSourceFieldName()` and `getSourceFile()` |
+| Paragraph | `AbstractParagraph` | `ParagraphInterface` |
+| Content block | `AbstractBlockContent` | `BlockContentInterface` |
 
 A base class throws a `LogicException` when a subclass leaves `BUNDLE` unset.
+
+## What belongs in an entity layer
+
+The entity layers translate field storage into typed methods and hold no business logic. Ask 3 questions about a method:
+
+1. Does it read only the entity's own fields, field definitions and references? It belongs in an entity layer.
+2. Does it need a service, a query, the current user, the route or config? It belongs in a feature module.
+3. Does it change anything as a side effect, such as on save or in a cache? It belongs in a feature module, even when it touches only the entity's own fields.
+
+| Entity layer | Feature module |
+|---|---|
+| `getFeedSlug()`, `getListTopicIds()` | Joining topic IDs into the `1+2` view argument, building `/feed/{slug}` from config |
+| `getProjectStatusLabel()`, which reads its own field's allowed values | Access checks, such as filtering out terms the current user can't view |
+| `getTopics()` returning every referenced term | Static loaders such as `loadBySlug()`, which run queries |
+| `getSourceFile()`, which follows the media source field | Image style URLs, which need the image style storage |
+| Type narrowing, such as `Steps::getListItems()` | `preSave()` overrides and cache invalidation |
 
 ## Read a field
 
@@ -44,7 +52,7 @@ if ($node instanceof TopicsFieldInterface) {
 }
 ```
 
-Check the concrete bundle class only when the code needs several fields of 1 bundle, such as `Project` in `project.inc` or `AutomatedList` in `do_feed`.
+A feature module that needs several fields of 1 bundle defines nothing itself. It types against a combined interface from `do_entity`, such as `FeedListInterface` for `do_feed`.
 
 Getters return typed values. An empty field returns `NULL` from a single-value getter, an empty array from a multi-value getter and `FALSE` from a boolean getter. A reference getter returns only entities of its own type and drops a target that no longer exists. A getter for a field missing from the bundle returns the same empty value, so deleting a field from configuration ahead of the code that reads it leaves pages rendering. Setters still throw for a missing field.
 
@@ -65,37 +73,40 @@ Both helpers drop entities the current user can't view. They add each entity and
 
 ## Add a field
 
-To give custom code access to a field:
+Put the field's interface and trait in the layer that owns the field: `ct_entity` for a field CivicTheme ships, `do_entity` for a field the site adds.
 
-1. Create `<Name>FieldInterface.php` in the namespace of the field's entity type. Name the field in its docblock in the form `Defines a <entity> with '<field_name>'.`, because `BundleClassConfigTest` reads the field name from that line.
+1. Create `<Name>FieldInterface.php` in the sub-namespace of the field's entity type, such as `Entity/Paragraph`. Name the field in its docblock in the form `Defines a <entity> with '<field_name>'.`, because the config tests read the field name from that line.
 2. Create `<Name>FieldTrait.php` next to it. Read the field with the `FieldTrait` reader for its type: `getFieldString()`, `getFieldStrings()`, `getFieldInteger()`, `getFieldBoolean()`, `getFieldTargetIds()`, `getFieldLinks()`, `getFieldReferencedEntity()` or `getFieldReferencedEntities()`.
-3. Implement the interface and use the trait in every bundle class whose bundle carries the field.
-4. Add a getter case and a setter case to `do_base/tests/src/Unit/Entity/FieldAccessorTest.php`.
+3. Implement the interface and use the trait in every bundle class whose bundle carries the field. A site field on a CivicTheme bundle goes on that bundle's `do_entity` override. Create the override if the bundle has none yet, as described in the next section.
+4. Add a getter case and a setter case to the `FieldAccessorTest` of the layer.
 
-## Add a bundle
+## Add a bundle or an override
 
-To give a new bundle its class:
+Pick the case that matches the bundle:
 
-1. Create the bundle class in the namespace of its entity type. Extend the base class, implement the field interfaces of the fields the bundle carries and set `BUNDLE` to the machine name.
-2. Add the `#[Bundle]` attribute with the entity type ID and `bundle: self::BUNDLE`.
-3. Rebuild the caches, so core discovers the class:
+- **For a site bundle**, create the class in `do_entity`. Extend the `ct_entity` base class (`AbstractPage` for a clone of `civictheme_page`), set `BUNDLE` and add `#[Bundle(entityType: '<type>', bundle: self::BUNDLE)]`.
+- **For site fields on a CivicTheme bundle**, create an override in `do_entity` that extends the `ct_entity` class and carries `#[Bundle]`. `AutomatedList` and `ManualList` are the examples.
+- **For a CivicTheme bundle**, create the class in `ct_entity` without the attribute, and add it to `EntityBundleInfoAlterHook::CLASSES`.
 
-    ```bash
-    ahoy drush cr
-    ```
-
-## What keeps the classes in step with configuration
-
-`do_base/tests/src/Unit/Entity/BundleClassConfigTest.php` compares the classes with the exported configuration in `config/default`. It fails in these cases:
-
-- An exported bundle has no class with a `#[Bundle]` attribute, or an attribute names a bundle that isn't exported.
-- A bundle carries a field whose interface its class doesn't implement.
-- A class implements a field interface whose field its bundle doesn't carry.
-
-Run it after you change a bundle or a field:
+Then rebuild the caches, so core discovers the class:
 
 ```bash
-ahoy test-unit --filter BundleClassConfigTest
+ahoy drush cr
+```
+
+The persistent entity cache stores serialized entities with their class name. After you rename or move a bundle class, rebuild the caches right after the deployment, or cached entities fail to load.
+
+## What keeps the layers in step with configuration
+
+2 unit tests compare the classes with configuration:
+
+- `ct_entity/tests/src/Unit/CivicthemeConfigTest.php` checks the `ct_entity` classes against CivicTheme's own `config/install`. Every CivicTheme bundle needs a class, and each class implements exactly the interfaces of the fields CivicTheme ships on it.
+- `do_entity/tests/src/Unit/BundleClassConfigTest.php` checks the class each bundle resolves to against `config/default`. Every exported bundle needs a class. A field interface for a field the bundle carries is required. A `do_entity` interface for a field the bundle lacks fails the test, while a `ct_entity` interface for a CivicTheme field the site removed is allowed.
+
+Run them after you change a bundle or a field:
+
+```bash
+ahoy test-unit --filter ConfigTest
 ```
 
 ## Related

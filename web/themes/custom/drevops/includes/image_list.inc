@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-use Drupal\do_base\Entity\Paragraph\ImageFieldInterface;
+use Drupal\ct_entity\Entity\Paragraph\ImageFieldInterface;
 
 /**
  * Implements template_preprocess_paragraph().

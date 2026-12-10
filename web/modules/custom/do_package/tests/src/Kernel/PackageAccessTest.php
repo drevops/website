@@ -6,7 +6,7 @@ namespace Drupal\Tests\do_package\Kernel;
 
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AnonymousUserSession;
-use Drupal\do_package\Entity\Media\Package;
+use Drupal\do_entity\Entity\Media\Package;
 use Drupal\do_package\Hook\PackageAccessHook;
 use Drupal\file\FileInterface;
 use Drupal\media\Entity\Media;

@@ -6,7 +6,7 @@ namespace Drupal\Tests\do_feed\Unit\Hook;
 
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\do_base\Entity\Paragraph\AutomatedList;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilderInterface;
 use Drupal\do_feed\Hook\ViewsPreViewHook;
 use Drupal\path_alias\AliasManagerInterface;

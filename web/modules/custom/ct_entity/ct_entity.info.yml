@@ -1,0 +1,14 @@
+name: CivicTheme Entity
+type: module
+description: 'Typed bundle classes, field interfaces and field traits for the bundles CivicTheme ships. Holds no site-specific code.'
+core_version_requirement: ^11
+package: website
+dependencies:
+  - drupal:block_content
+  - drupal:file
+  - drupal:image
+  - drupal:link
+  - drupal:media
+  - drupal:node
+  - drupal:taxonomy
+  - paragraphs:paragraphs
