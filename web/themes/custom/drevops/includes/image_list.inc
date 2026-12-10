@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-use Drupal\media\MediaInterface;
+use Drupal\do_base\Entity\Paragraph\ImageFieldInterface;
 
 /**
  * Implements template_preprocess_paragraph().
@@ -30,13 +30,10 @@ function drevops_preprocess_paragraph__image_list(array &$variables): void {
 function _drevops_preprocess_paragraph__paragraph_field__images(array &$variables): void {
   $variables['images'] = [];
 
-  $entities = civictheme_get_field_value($variables['paragraph'], 'field_c_p_image', build: $variables) ?? [];
+  $paragraph = $variables['paragraph'] ?? NULL;
+  $entities = $paragraph instanceof ImageFieldInterface ? _drevops_viewable_entities($paragraph->getImages(), $variables) : [];
 
   foreach ($entities as $entity) {
-    if (!$entity instanceof MediaInterface) {
-      continue;
-    }
-
     $image = civictheme_media_image_get_variables($entity, 'image_list');
 
     if (empty($image['url'])) {

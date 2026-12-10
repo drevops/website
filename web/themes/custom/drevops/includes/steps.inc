@@ -7,7 +7,8 @@
 
 declare(strict_types=1);
 
-use Drupal\paragraphs\ParagraphInterface;
+use Drupal\do_base\Entity\Paragraph\Steps;
+use Drupal\do_base\Entity\Paragraph\StepsItem;
 
 /**
  * Implements template_preprocess_paragraph().
@@ -27,17 +28,18 @@ function drevops_preprocess_paragraph__steps(array &$variables): void {
 function _drevops_preprocess_paragraph__paragraph_field__steps(array &$variables): void {
   $variables['items'] = [];
 
-  $steps = civictheme_get_field_value($variables['paragraph'], 'field_c_p_list_items', build: $variables) ?? [];
+  $paragraph = $variables['paragraph'] ?? NULL;
+  $steps = $paragraph instanceof Steps ? _drevops_viewable_entities($paragraph->getListItems(), $variables) : [];
 
   foreach ($steps as $step) {
-    if (!$step instanceof ParagraphInterface) {
+    if (!$step instanceof StepsItem) {
       continue;
     }
 
     $variables['items'][] = [
-      'title' => civictheme_get_field_value($step, 'field_c_p_title'),
-      'body' => civictheme_get_field_value($step, 'field_c_p_summary'),
-      'receive' => civictheme_get_field_value($step, 'field_p_receive'),
+      'title' => _drevops_plain_text($step->getTitle()),
+      'body' => _drevops_plain_text($step->getSummaryText()),
+      'receive' => _drevops_plain_text($step->getReceive()),
     ];
   }
 }

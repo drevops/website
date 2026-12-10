@@ -12,23 +12,30 @@
 
 declare(strict_types=1);
 
+use Drupal\do_base\Entity\Paragraph\AlignmentFieldInterface;
+use Drupal\do_base\Entity\Paragraph\ListLayoutFieldInterface;
+use Drupal\do_base\Entity\Paragraph\SizeFieldInterface;
+
 /**
  * Pre-process for the Size paragraph field.
  */
 function _drevops_preprocess_paragraph__paragraph_field__size(array &$variables): void {
-  $variables['size'] = civictheme_get_field_value($variables['paragraph'], 'field_p_size');
+  $paragraph = $variables['paragraph'] ?? NULL;
+  $variables['size'] = $paragraph instanceof SizeFieldInterface ? $paragraph->getSize() : NULL;
 }
 
 /**
  * Pre-process for the Alignment paragraph field.
  */
 function _drevops_preprocess_paragraph__paragraph_field__alignment(array &$variables): void {
-  $variables['alignment'] = civictheme_get_field_value($variables['paragraph'], 'field_p_alignment');
+  $paragraph = $variables['paragraph'] ?? NULL;
+  $variables['alignment'] = $paragraph instanceof AlignmentFieldInterface ? $paragraph->getAlignment() : NULL;
 }
 
 /**
  * Pre-process for the Layout paragraph field.
  */
 function _drevops_preprocess_paragraph__paragraph_field__list_layout(array &$variables): void {
-  $variables['layout'] = civictheme_get_field_value($variables['paragraph'], 'field_p_list_layout');
+  $paragraph = $variables['paragraph'] ?? NULL;
+  $variables['layout'] = $paragraph instanceof ListLayoutFieldInterface ? $paragraph->getListLayout() : NULL;
 }

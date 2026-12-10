@@ -7,9 +7,7 @@
 
 declare(strict_types=1);
 
-use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Url;
-use Drupal\node\NodeInterface;
+use Drupal\do_base\Entity\Node\Project;
 
 /**
  * Pre-process Project nodes.
@@ -21,7 +19,7 @@ use Drupal\node\NodeInterface;
 function _civictheme_preprocess_node__project__full(array &$variables): void {
   $node = $variables['node'] ?? NULL;
 
-  if (!$node instanceof NodeInterface) {
+  if (!$node instanceof Project) {
     return;
   }
 
@@ -40,8 +38,8 @@ function _civictheme_preprocess_node__project__full(array &$variables): void {
 /**
  * Prepends the "At a glance" panel to a project's content.
  */
-function _drevops_project_add_at_a_glance(NodeInterface $node, array &$variables): void {
-  $rows = _drevops_project_at_a_glance_rows($node, $variables);
+function _drevops_project_add_at_a_glance(Project $project, array &$variables): void {
+  $rows = _drevops_project_at_a_glance_rows($project, $variables);
 
   if ($rows === []) {
     return;
@@ -62,8 +60,8 @@ function _drevops_project_add_at_a_glance(NodeInterface $node, array &$variables
 /**
  * Appends the open source contributions list to a project's content.
  */
-function _drevops_project_add_contributions(NodeInterface $node, array &$variables): void {
-  $links = _drevops_project_link_values($node, 'field_do_n_oss_contributions');
+function _drevops_project_add_contributions(Project $project, array &$variables): void {
+  $links = _drevops_project_link_values($project->getOssContributions());
 
   if ($links === []) {
     return;
@@ -87,53 +85,44 @@ function _drevops_project_add_contributions(NodeInterface $node, array &$variabl
  * A row whose field holds no value is left out entirely, so a project that
  * cannot name its client or its live site renders no empty label.
  */
-function _drevops_project_at_a_glance_rows(NodeInterface $node, array &$variables): array {
-  $fields = [
-    'field_do_n_client' => ['label' => t('Client'), 'resolver' => 'scalar'],
-    'field_do_n_role' => ['label' => t('Role'), 'resolver' => 'scalar'],
-    'field_do_n_delivered_at' => ['label' => t('Delivered at'), 'resolver' => 'scalar'],
-    'field_do_n_year' => ['label' => t('Year'), 'resolver' => 'scalar'],
-    'field_do_n_status' => ['label' => t('Status'), 'resolver' => 'list'],
-    'field_do_n_live_url' => ['label' => t('Live site'), 'resolver' => 'link'],
-    'field_do_n_sector' => ['label' => t('Sector'), 'resolver' => 'entities'],
-    'field_do_n_services' => ['label' => t('Services'), 'resolver' => 'entities'],
-    'field_do_n_technologies' => ['label' => t('Technologies'), 'resolver' => 'entities'],
+function _drevops_project_at_a_glance_rows(Project $project, array &$variables): array {
+  $live_url = $project->getLiveUrl();
+  $sector = $project->getSector();
+
+  $rows = [
+    [t('Client'), _drevops_project_text_values([$project->getClient()])],
+    [t('Role'), _drevops_project_text_values($project->getRoles())],
+    [t('Delivered at'), _drevops_project_text_values([$project->getDeliveredAt()])],
+    [t('Year'), _drevops_project_text_values([$project->getYear()])],
+    [t('Status'), _drevops_project_text_values([$project->getProjectStatusLabel()])],
+    [t('Live site'), _drevops_project_link_values($live_url === NULL ? [] : [$live_url])],
+    [t('Sector'), _drevops_project_entity_values($sector === NULL ? [] : [$sector], $variables)],
+    [t('Services'), _drevops_project_entity_values($project->getServices(), $variables)],
+    [t('Technologies'), _drevops_project_entity_values($project->getTechnologies(), $variables)],
   ];
 
-  $rows = [];
+  $result = [];
 
-  foreach ($fields as $field_name => $info) {
-    if (!$node->hasField($field_name)) {
-      continue;
+  foreach ($rows as [$label, $values]) {
+    if ($values !== []) {
+      $result[] = ['label' => (string) $label, 'values' => $values];
     }
-
-    $values = match ($info['resolver']) {
-      'scalar' => _drevops_project_scalar_values($node, $field_name),
-      'list' => _drevops_project_list_values($node, $field_name),
-      'link' => _drevops_project_link_values($node, $field_name),
-      'entities' => _drevops_project_entity_values($node, $field_name, $variables),
-    };
-
-    if ($values === []) {
-      continue;
-    }
-
-    $rows[] = ['label' => (string) $info['label'], 'values' => $values];
   }
 
-  return $rows;
+  return $result;
 }
 
 /**
- * Resolves the plain text values held by a field.
+ * Resolves plain values into text rows, dropping empty ones.
+ *
+ * @param array<int, string|int|null> $texts
+ *   The values read from the project.
  */
-function _drevops_project_scalar_values(NodeInterface $node, string $field_name): array {
+function _drevops_project_text_values(array $texts): array {
   $values = [];
 
-  // Reading the raw values keeps one resolver serving both the string fields
-  // and the integer year, which share no field-item type.
-  foreach ($node->get($field_name)->getValue() as $item) {
-    $text = trim((string) ($item['value'] ?? ''));
+  foreach ($texts as $text) {
+    $text = trim((string) $text);
 
     if ($text === '') {
       continue;
@@ -146,42 +135,18 @@ function _drevops_project_scalar_values(NodeInterface $node, string $field_name)
 }
 
 /**
- * Resolves the human-readable labels behind a list field's stored keys.
+ * Resolves link items into link rows.
+ *
+ * @param \Drupal\link\LinkItemInterface[] $links
+ *   The link items read from the project.
  */
-function _drevops_project_list_values(NodeInterface $node, string $field_name): array {
-  $field = $node->get($field_name);
-  $allowed = options_allowed_values($field->getFieldDefinition()->getFieldStorageDefinition(), $node);
+function _drevops_project_link_values(array $links): array {
   $values = [];
 
-  foreach ($field->getValue() as $item) {
-    $key = (string) ($item['value'] ?? '');
-
-    if ($key === '') {
-      continue;
-    }
-
-    $values[] = ['text' => (string) ($allowed[$key] ?? $key)];
-  }
-
-  return $values;
-}
-
-/**
- * Resolves the links held by a link field.
- */
-function _drevops_project_link_values(NodeInterface $node, string $field_name): array {
-  $values = [];
-
-  foreach ($node->get($field_name)->getValue() as $item) {
-    $uri = trim((string) ($item['uri'] ?? ''));
-
-    if ($uri === '') {
-      continue;
-    }
-
-    $url = Url::fromUri($uri);
+  foreach ($links as $link) {
+    $url = $link->getUrl();
     $address = $url->toString();
-    $text = trim((string) ($item['title'] ?? ''));
+    $text = trim((string) $link->get('title')->getValue());
 
     $values[] = [
       'text' => $text !== '' ? $text : $address,
@@ -194,19 +159,17 @@ function _drevops_project_link_values(NodeInterface $node, string $field_name): 
 }
 
 /**
- * Resolves the entities referenced by a field as links to their own pages.
+ * Resolves referenced entities into links to their own pages.
+ *
+ * @param \Drupal\Core\Entity\EntityInterface[] $entities
+ *   The entities read from the project.
+ * @param array $variables
+ *   The build the access cacheability is applied to.
  */
-function _drevops_project_entity_values(NodeInterface $node, string $field_name, array &$variables): array {
+function _drevops_project_entity_values(array $entities, array &$variables): array {
   $values = [];
 
-  // The CivicTheme helper drops entities the reader cannot view and records
-  // each one as a cacheable dependency, so a renamed entity cannot serve a
-  // stale label from the node's render cache.
-  foreach (civictheme_get_field_referenced_entities($node, $field_name, $variables) as $entity) {
-    if (!$entity instanceof EntityInterface) {
-      continue;
-    }
-
+  foreach (_drevops_viewable_entities($entities, $variables) as $entity) {
     $values[] = [
       'text' => (string) $entity->label(),
       'url' => $entity->toUrl()->toString(),
