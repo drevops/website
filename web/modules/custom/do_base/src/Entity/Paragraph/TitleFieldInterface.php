@@ -22,8 +22,6 @@ interface TitleFieldInterface {
    *
    * @param string|null $value
    *   The title, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setTitle(?string $value): static;
 

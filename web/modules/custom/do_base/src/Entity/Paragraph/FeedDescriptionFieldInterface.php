@@ -22,8 +22,6 @@ interface FeedDescriptionFieldInterface {
    *
    * @param string|null $value
    *   The feed description, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setFeedDescription(?string $value): static;
 

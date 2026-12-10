@@ -22,8 +22,6 @@ interface FeedTitleFieldInterface {
    *
    * @param string|null $value
    *   The feed title, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setFeedTitle(?string $value): static;
 

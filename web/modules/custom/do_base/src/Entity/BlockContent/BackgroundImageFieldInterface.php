@@ -25,8 +25,6 @@ interface BackgroundImageFieldInterface {
    *
    * @param \Drupal\media\MediaInterface|null $value
    *   The background image, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setBackgroundImage(?MediaInterface $value): static;
 

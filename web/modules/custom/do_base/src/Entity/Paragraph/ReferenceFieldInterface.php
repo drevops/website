@@ -25,8 +25,6 @@ interface ReferenceFieldInterface {
    *
    * @param \Drupal\node\NodeInterface|null $value
    *   The referenced content, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setReference(?NodeInterface $value): static;
 

@@ -22,8 +22,6 @@ interface ShowTocFieldInterface {
    *
    * @param bool $value
    *   TRUE when the table of contents is shown.
-   *
-   * @return $this
    */
   public function setShowToc(bool $value): static;
 

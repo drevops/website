@@ -12,12 +12,14 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the helpers the theme renders bundle class values with.
  */
 #[CoversNothing]
 #[Group('drevops')]
+#[RunTestsInSeparateProcesses]
 class FieldsIncludeTest extends KernelTestBase {
 
   use UserCreationTrait;

@@ -22,8 +22,6 @@ interface HideTagsFieldInterface {
    *
    * @param bool $value
    *   TRUE when the topic tags are hidden.
-   *
-   * @return $this
    */
   public function setHideTags(bool $value): static;
 

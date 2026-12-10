@@ -22,8 +22,6 @@ interface SummaryFieldInterface {
    *
    * @param string|null $value
    *   The summary, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setSummaryText(?string $value): static;
 

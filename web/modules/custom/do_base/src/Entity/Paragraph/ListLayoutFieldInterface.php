@@ -22,8 +22,6 @@ interface ListLayoutFieldInterface {
    *
    * @param string|null $value
    *   The list layout, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setListLayout(?string $value): static;
 

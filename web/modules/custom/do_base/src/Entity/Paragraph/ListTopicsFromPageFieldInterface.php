@@ -22,8 +22,6 @@ interface ListTopicsFromPageFieldInterface {
    *
    * @param bool $value
    *   TRUE when the list takes its topics from the page it is placed on.
-   *
-   * @return $this
    */
   public function setListTopicsFromPage(bool $value): static;
 

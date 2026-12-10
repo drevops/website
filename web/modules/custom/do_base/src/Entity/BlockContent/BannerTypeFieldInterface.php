@@ -22,8 +22,6 @@ interface BannerTypeFieldInterface {
    *
    * @param string|null $value
    *   The banner type, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setBannerType(?string $value): static;
 

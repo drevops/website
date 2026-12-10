@@ -22,8 +22,6 @@ interface ListContentTypeFieldInterface {
    *
    * @param string|null $value
    *   The listed content type, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setListContentType(?string $value): static;
 

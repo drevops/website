@@ -52,6 +52,17 @@ class FieldAccessorTest extends UnitTestCase {
 
   /**
    * Tests a getter that returns the value its typed reader resolves.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param non-empty-string $reader
+   *   The typed reader the getter delegates to.
+   * @param string $field_name
+   *   The field the getter reads.
+   * @param mixed $value
+   *   The value the reader returns.
    */
   #[DataProvider('dataProviderValueGetter')]
   public function testValueGetter(string $class, string $getter, string $reader, string $field_name, mixed $value): void {
@@ -94,6 +105,15 @@ class FieldAccessorTest extends UnitTestCase {
 
   /**
    * Tests a single-reference getter keeps only an entity of its own type.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param string $field_name
+   *   The field the getter reads.
+   * @param class-string<\Drupal\Core\Entity\EntityInterface> $type
+   *   The entity type the getter returns.
    */
   #[DataProvider('dataProviderEntityGetter')]
   public function testEntityGetter(string $class, string $getter, string $field_name, string $type): void {
@@ -122,6 +142,15 @@ class FieldAccessorTest extends UnitTestCase {
 
   /**
    * Tests a multi-reference getter keeps only entities of its own type.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param string $field_name
+   *   The field the getter reads.
+   * @param class-string<\Drupal\Core\Entity\EntityInterface> $type
+   *   The entity type the getter returns.
    */
   #[DataProvider('dataProviderEntitiesGetter')]
   public function testEntitiesGetter(string $class, string $getter, string $field_name, string $type): void {
@@ -235,6 +264,17 @@ class FieldAccessorTest extends UnitTestCase {
 
   /**
    * Tests a setter writes the value it receives to its field.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param array $arguments
+   *   The arguments passed to the setter.
+   * @param string $field_name
+   *   The field the setter writes.
+   * @param mixed $expected
+   *   The value written to the field.
    */
   #[DataProvider('dataProviderSetter')]
   public function testSetter(string $class, string $setter, array $arguments, string $field_name, mixed $expected): void {
@@ -306,10 +346,15 @@ class FieldAccessorTest extends UnitTestCase {
   /**
    * Creates a bundle class mock that stubs only the given methods.
    *
-   * @param class-string $class
+   * @param class-string<T> $class
    *   The bundle class.
-   * @param string[] $methods
+   * @param list<non-empty-string> $methods
    *   The methods to stub.
+   *
+   * @return T&\PHPUnit\Framework\MockObject\MockObject
+   *   The mock.
+   *
+   * @template T of object
    */
   protected function mockEntity(string $class, array $methods): MockObject {
     return $this->getMockBuilder($class)->disableOriginalConstructor()->onlyMethods($methods)->getMock();

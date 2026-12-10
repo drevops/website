@@ -28,8 +28,6 @@ interface ImageFieldInterface {
    *   The image file.
    * @param string $alt
    *   The alt text.
-   *
-   * @return $this
    */
   public function setImage(FileInterface $file, string $alt = ''): static;
 

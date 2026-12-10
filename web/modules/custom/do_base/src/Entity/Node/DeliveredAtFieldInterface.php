@@ -22,8 +22,6 @@ interface DeliveredAtFieldInterface {
    *
    * @param string|null $value
    *   The delivery period, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setDeliveredAt(?string $value): static;
 

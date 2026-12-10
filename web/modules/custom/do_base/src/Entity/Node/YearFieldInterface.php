@@ -22,8 +22,6 @@ interface YearFieldInterface {
    *
    * @param int|null $value
    *   The year, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setYear(?int $value): static;
 

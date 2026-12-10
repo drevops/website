@@ -22,8 +22,6 @@ interface OssContributionsFieldInterface {
    *
    * @param array<int, array{uri: string, title?: string}> $values
    *   The links, each with a URI and optional title.
-   *
-   * @return $this
    */
   public function setOssContributions(array $values): static;
 

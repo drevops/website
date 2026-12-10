@@ -22,8 +22,6 @@ interface SizeFieldInterface {
    *
    * @param string|null $value
    *   The size, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setSize(?string $value): static;
 

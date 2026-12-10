@@ -24,8 +24,6 @@ interface SectorFieldInterface {
    *
    * @param \Drupal\taxonomy\TermInterface|null $value
    *   The sector, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setSector(?TermInterface $value): static;
 

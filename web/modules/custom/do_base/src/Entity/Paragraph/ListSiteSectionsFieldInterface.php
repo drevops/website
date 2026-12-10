@@ -30,8 +30,6 @@ interface ListSiteSectionsFieldInterface {
    *
    * @param \Drupal\taxonomy\TermInterface[] $values
    *   The listed site sections.
-   *
-   * @return $this
    */
   public function setListSiteSections(array $values): static;
 

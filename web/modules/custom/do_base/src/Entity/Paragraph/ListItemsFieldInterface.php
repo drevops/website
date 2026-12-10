@@ -22,8 +22,6 @@ interface ListItemsFieldInterface {
    *
    * @param \Drupal\paragraphs\ParagraphInterface[] $values
    *   The list items.
-   *
-   * @return $this
    */
   public function setListItems(array $values): static;
 

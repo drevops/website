@@ -22,8 +22,6 @@ interface TechnologiesFieldInterface {
    *
    * @param \Drupal\taxonomy\TermInterface[] $values
    *   The technologies.
-   *
-   * @return $this
    */
   public function setTechnologies(array $values): static;
 

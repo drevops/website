@@ -65,6 +65,11 @@ class BundleClassConfigTest extends UnitTestCase {
 
   /**
    * Tests that a bundle class implements the interface of each of its fields.
+   *
+   * @param string $entity_type_id
+   *   The entity type ID.
+   * @param class-string<\Drupal\do_base\Entity\Node\AbstractNode|\Drupal\do_base\Entity\Media\AbstractMedia|\Drupal\do_base\Entity\Paragraph\AbstractParagraph|\Drupal\do_base\Entity\BlockContent\AbstractBlockContent> $class
+   *   The bundle class.
    */
   #[DataProvider('dataProviderFieldInterfacesMatchFields')]
   public function testFieldInterfacesMatchFields(string $entity_type_id, string $class): void {
@@ -73,6 +78,7 @@ class BundleClassConfigTest extends UnitTestCase {
 
     foreach (glob($directory . '/*FieldInterface.php') ?: [] as $file) {
       $interface = $reflection->getNamespaceName() . '\\' . basename($file, '.php');
+      $this->assertTrue(interface_exists($interface), sprintf('%s must declare %s.', $file, $interface));
       $field_name = $this->interfaceFieldName($interface);
       $has_field = is_file(dirname($this->root) . '/config/default/field.field.' . $entity_type_id . '.' . $class::BUNDLE . '.' . $field_name . '.yml');
 
@@ -93,13 +99,16 @@ class BundleClassConfigTest extends UnitTestCase {
 
   /**
    * Reads the field a field interface describes from its docblock.
+   *
+   * @param class-string $interface
+   *   The field interface.
    */
   protected function interfaceFieldName(string $interface): string {
     $doc = (string) new \ReflectionClass($interface)->getDocComment();
     $this->assertMatchesRegularExpression("/ with '(field_[a-z_]+)'\\./", $doc, sprintf('%s must name its field in its docblock.', $interface));
     preg_match("/ with '(field_[a-z_]+)'\\./", $doc, $matches);
 
-    return $matches[1];
+    return $matches[1] ?? '';
   }
 
 }

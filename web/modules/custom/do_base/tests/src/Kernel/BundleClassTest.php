@@ -16,12 +16,14 @@ use Drupal\paragraphs\Entity\ParagraphsType;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that entity storage hands out the bundle classes.
  */
 #[CoversClass(EntityBundleInfoAlterHook::class)]
 #[Group('do_base')]
+#[RunTestsInSeparateProcesses]
 class BundleClassTest extends KernelTestBase {
 
   use MediaTypeCreationTrait;

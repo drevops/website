@@ -22,8 +22,6 @@ interface FeedSlugFieldInterface {
    *
    * @param string|null $value
    *   The feed slug, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setFeedSlug(?string $value): static;
 

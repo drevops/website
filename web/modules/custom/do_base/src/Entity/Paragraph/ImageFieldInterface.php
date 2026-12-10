@@ -32,8 +32,6 @@ interface ImageFieldInterface {
    *
    * @param \Drupal\media\MediaInterface[] $values
    *   The images.
-   *
-   * @return $this
    */
   public function setImages(array $values): static;
 

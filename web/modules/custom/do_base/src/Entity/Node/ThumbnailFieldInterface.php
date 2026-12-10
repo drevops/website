@@ -24,8 +24,6 @@ interface ThumbnailFieldInterface {
    *
    * @param \Drupal\media\MediaInterface|null $value
    *   The thumbnail, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setThumbnail(?MediaInterface $value): static;
 

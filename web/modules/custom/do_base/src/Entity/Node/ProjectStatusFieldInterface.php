@@ -31,8 +31,6 @@ interface ProjectStatusFieldInterface {
    *
    * @param string|null $value
    *   The allowed-value key, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setProjectStatus(?string $value): static;
 

@@ -170,6 +170,9 @@ class FieldTraitTest extends UnitTestCase {
 
   /**
    * Creates a field item list returning the given raw value.
+   *
+   * @return \Drupal\Core\Field\FieldItemListInterface<covariant \Drupal\Core\Field\FieldItemInterface>
+   *   The field item list.
    */
   protected function field(array $value): FieldItemListInterface {
     $field = $this->createMock(FieldItemListInterface::class);
@@ -179,34 +182,13 @@ class FieldTraitTest extends UnitTestCase {
   }
 
   /**
-   * Creates an object using the trait, with its readers made public.
+   * Creates a host for the trait around a field item list.
+   *
+   * @param \Drupal\Core\Field\FieldItemListInterface<covariant \Drupal\Core\Field\FieldItemInterface> $field
+   *   The field item list every field name resolves to.
    */
-  protected function subject(FieldItemListInterface $field): object {
-    return new class($field) {
-
-      use FieldTrait {
-        getFieldString as public;
-        getFieldStrings as public;
-        getFieldInteger as public;
-        getFieldBoolean as public;
-        getFieldTargetIds as public;
-        getFieldLinks as public;
-        getFieldReferencedEntities as public;
-        getFieldReferencedEntity as public;
-      }
-
-      public function __construct(
-        protected FieldItemListInterface $field,
-      ) {}
-
-      /**
-       * Returns the field item list under test for any field name.
-       */
-      public function get(string $field_name): FieldItemListInterface {
-        return $this->field;
-      }
-
-    };
+  protected function subject(FieldItemListInterface $field): FieldTraitHost {
+    return new FieldTraitHost($field);
   }
 
 }

@@ -22,8 +22,6 @@ interface RolesFieldInterface {
    *
    * @param string[] $values
    *   The roles.
-   *
-   * @return $this
    */
   public function setRoles(array $values): static;
 

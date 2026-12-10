@@ -8,6 +8,8 @@
 declare(strict_types=1);
 
 use Drupal\do_base\Entity\Node\Project;
+use Drupal\link\LinkItemInterface;
+use Drupal\taxonomy\TermInterface;
 
 /**
  * Pre-process Project nodes.
@@ -95,8 +97,8 @@ function _drevops_project_at_a_glance_rows(Project $project, array &$variables):
     [t('Delivered at'), _drevops_project_text_values([$project->getDeliveredAt()])],
     [t('Year'), _drevops_project_text_values([$project->getYear()])],
     [t('Status'), _drevops_project_text_values([$project->getProjectStatusLabel()])],
-    [t('Live site'), _drevops_project_link_values($live_url === NULL ? [] : [$live_url])],
-    [t('Sector'), _drevops_project_entity_values($sector === NULL ? [] : [$sector], $variables)],
+    [t('Live site'), _drevops_project_link_values($live_url instanceof LinkItemInterface ? [$live_url] : [])],
+    [t('Sector'), _drevops_project_entity_values($sector instanceof TermInterface ? [$sector] : [], $variables)],
     [t('Services'), _drevops_project_entity_values($project->getServices(), $variables)],
     [t('Technologies'), _drevops_project_entity_values($project->getTechnologies(), $variables)],
   ];

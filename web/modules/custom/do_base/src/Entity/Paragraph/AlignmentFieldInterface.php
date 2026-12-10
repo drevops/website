@@ -22,8 +22,6 @@ interface AlignmentFieldInterface {
    *
    * @param string|null $value
    *   The alignment, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setAlignment(?string $value): static;
 

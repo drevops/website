@@ -22,8 +22,6 @@ interface ServicesFieldInterface {
    *
    * @param \Drupal\node\NodeInterface[] $values
    *   The services.
-   *
-   * @return $this
    */
   public function setServices(array $values): static;
 

@@ -53,4 +53,3 @@ function _drevops_preprocess_paragraph__paragraph_field__summary(array &$variabl
 
   $variables['summary'] = Markup::create($summary_trimmed);
 }
-

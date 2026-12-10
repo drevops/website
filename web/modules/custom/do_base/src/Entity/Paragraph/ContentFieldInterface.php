@@ -24,8 +24,6 @@ interface ContentFieldInterface {
    *   The content markup, or NULL to empty the field.
    * @param string|null $format
    *   The text format ID, or NULL for the fallback format.
-   *
-   * @return $this
    */
   public function setContent(?string $value, ?string $format = NULL): static;
 

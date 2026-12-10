@@ -30,8 +30,6 @@ interface ListTopicsFieldInterface {
    *
    * @param \Drupal\taxonomy\TermInterface[] $values
    *   The listed topics.
-   *
-   * @return $this
    */
   public function setListTopics(array $values): static;
 

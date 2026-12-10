@@ -25,8 +25,6 @@ interface BannerFeaturedImageFieldInterface {
    *
    * @param \Drupal\media\MediaInterface|null $value
    *   The banner featured image, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setBannerFeaturedImage(?MediaInterface $value): static;
 

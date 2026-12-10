@@ -22,8 +22,6 @@ interface ReceiveFieldInterface {
    *
    * @param string|null $value
    *   The outcome text, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setReceive(?string $value): static;
 

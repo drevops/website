@@ -25,8 +25,6 @@ interface BannerBackgroundFieldInterface {
    *
    * @param \Drupal\media\MediaInterface|null $value
    *   The banner background, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setBannerBackground(?MediaInterface $value): static;
 

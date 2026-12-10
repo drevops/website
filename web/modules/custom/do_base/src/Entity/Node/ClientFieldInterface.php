@@ -22,8 +22,6 @@ interface ClientFieldInterface {
    *
    * @param string|null $value
    *   The client, or NULL to empty the field.
-   *
-   * @return $this
    */
   public function setClient(?string $value): static;
 

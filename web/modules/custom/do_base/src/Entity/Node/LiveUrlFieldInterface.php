@@ -26,8 +26,6 @@ interface LiveUrlFieldInterface {
    *   The link URI.
    * @param string $title
    *   The link text.
-   *
-   * @return $this
    */
   public function setLiveUrl(string $uri, string $title = ''): static;
 

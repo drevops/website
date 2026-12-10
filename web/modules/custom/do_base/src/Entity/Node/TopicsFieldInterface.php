@@ -22,8 +22,6 @@ interface TopicsFieldInterface {
    *
    * @param \Drupal\taxonomy\TermInterface[] $values
    *   The topics.
-   *
-   * @return $this
    */
   public function setTopics(array $values): static;
 
