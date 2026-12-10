@@ -20,7 +20,7 @@ trait RolesFieldTrait {
    * {@inheritdoc}
    */
   public function setRoles(array $values): static {
-    $this->set('field_do_n_role', $values);
+    $this->set('field_do_n_role', array_values($values));
 
     return $this;
   }

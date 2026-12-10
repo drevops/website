@@ -297,6 +297,7 @@ class FieldAccessorTest extends UnitTestCase {
     yield 'banner featured image cleared' => [Project::class, 'setBannerFeaturedImage', [NULL], 'field_c_n_banner_featured_image', NULL];
     yield 'client' => [Project::class, 'setClient', ['Climate Change Authority'], 'field_do_n_client', 'Climate Change Authority'];
     yield 'roles' => [Project::class, 'setRoles', [['Architect']], 'field_do_n_role', ['Architect']];
+    yield 'roles with string keys' => [Project::class, 'setRoles', [['first' => 'Architect', 'second' => 'Developer']], 'field_do_n_role', ['Architect', 'Developer']];
     yield 'delivered at' => [Project::class, 'setDeliveredAt', [NULL], 'field_do_n_delivered_at', NULL];
     yield 'year' => [Project::class, 'setYear', [2024], 'field_do_n_year', 2024];
     yield 'project status' => [Project::class, 'setProjectStatus', ['completed'], 'field_do_n_status', 'completed'];
