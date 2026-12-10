@@ -4,6 +4,7 @@ description: Loads Axel and renders its attributes so clicks and form interactio
 core_version_requirement: ^11
 package: website
 dependencies:
+  - do_base:do_base
   - drupal:block
   - drupal:node
   - paragraphs:paragraphs

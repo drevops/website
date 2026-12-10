@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_generated_content\Plugin\GeneratedContent;
 
+use Drupal\do_base\Entity\Node\Project;
 use Drupal\do_generated_content\Generator\CaseMatrix;
 use Drupal\do_generated_content\Generator\NodeGeneratorBase;
 use Drupal\do_generated_content\Generator\RelativeDate;
@@ -19,7 +20,7 @@ use Drupal\taxonomy\TermInterface;
 #[GeneratedContent(
   id: 'do_generated_content_node_project',
   entity_type: 'node',
-  bundle: 'project',
+  bundle: Project::BUNDLE,
   weight: 33,
   tracking: TRUE,
 )]

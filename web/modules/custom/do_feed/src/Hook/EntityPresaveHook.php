@@ -9,8 +9,8 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\do_base\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilderInterface;
-use Drupal\paragraphs\ParagraphInterface;
 
 /**
  * Manages path aliases for feed-enabled automated list paragraphs on save.
@@ -30,23 +30,17 @@ final class EntityPresaveHook {
    */
   #[Hook('entity_presave')]
   public function presave(EntityInterface $entity): void {
-    if (!$entity instanceof ParagraphInterface || $entity->bundle() !== 'civictheme_automated_list') {
+    if (!$entity instanceof AutomatedList) {
       return;
     }
 
-    if (!$entity->hasField('field_c_p_list_feed_slug')) {
-      // @codeCoverageIgnoreStart
-      return;
-      // @codeCoverageIgnoreEnd
-    }
-
-    $new_slug = $entity->get('field_c_p_list_feed_slug')->value;
+    $new_slug = $entity->getFeedSlug();
     $old_slug = NULL;
 
     if (!$entity->isNew()) {
       $original = $entity->getOriginal() ?? NULL;
-      if ($original instanceof ParagraphInterface && $original->hasField('field_c_p_list_feed_slug')) {
-        $old_slug = $original->get('field_c_p_list_feed_slug')->value;
+      if ($original instanceof AutomatedList) {
+        $old_slug = $original->getFeedSlug();
       }
     }
 
@@ -76,7 +70,7 @@ final class EntityPresaveHook {
     if (!$entity->isNew() && $new_slug === $old_slug) {
       $old_internal = NULL;
       $original = $entity->getOriginal() ?? NULL;
-      if ($original instanceof ParagraphInterface) {
+      if ($original instanceof AutomatedList) {
         $old_internal = '/' . $this->feedUrlBuilder->buildInternalPath($original);
       }
       // Only skip if the alias already exists — it may be missing if the
@@ -117,10 +111,10 @@ final class EntityPresaveHook {
   /**
    * Checks if the slug is already used by another paragraph.
    */
-  protected function isDuplicateSlug(string $slug, ParagraphInterface $entity): bool {
+  protected function isDuplicateSlug(string $slug, AutomatedList $entity): bool {
     $query = $this->entityTypeManager->getStorage('paragraph')->getQuery()
       ->accessCheck(FALSE)
-      ->condition('type', 'civictheme_automated_list')
+      ->condition('type', AutomatedList::BUNDLE)
       ->condition('field_c_p_list_feed_slug', $slug);
 
     if (!$entity->isNew()) {

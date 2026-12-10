@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Drupal\do_feed;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\paragraphs\ParagraphInterface;
+use Drupal\do_base\Entity\Paragraph\AutomatedList;
 
 /**
- * Constructs feed URLs from paragraph field values.
+ * Constructs feed URLs from automated list field values.
  */
 final readonly class FeedUrlBuilder implements FeedUrlBuilderInterface {
 
@@ -19,37 +19,19 @@ final readonly class FeedUrlBuilder implements FeedUrlBuilderInterface {
   /**
    * {@inheritdoc}
    */
-  public function buildInternalPath(ParagraphInterface $paragraph): string {
-    $prefix = $this->getPrefix();
+  public function buildInternalPath(AutomatedList $paragraph): string {
+    $content_type = $paragraph->getListContentType() ?? 'all';
+    $topics = $this->joinIds($paragraph->getListTopicIds());
+    $sections = $this->joinIds($paragraph->getListSiteSectionIds());
 
-    $content_type = 'all';
-    if ($paragraph->hasField('field_c_p_list_content_type') && !$paragraph->get('field_c_p_list_content_type')->isEmpty()) {
-      $content_type = $paragraph->get('field_c_p_list_content_type')->value;
-    }
-
-    $topics = 'all';
-    if ($paragraph->hasField('field_c_p_list_topics') && !$paragraph->get('field_c_p_list_topics')->isEmpty()) {
-      $topic_ids = array_column($paragraph->get('field_c_p_list_topics')->getValue(), 'target_id');
-      $topics = implode('+', $topic_ids);
-    }
-
-    $sections = 'all';
-    if ($paragraph->hasField('field_c_p_list_site_sections') && !$paragraph->get('field_c_p_list_site_sections')->isEmpty()) {
-      $section_ids = array_column($paragraph->get('field_c_p_list_site_sections')->getValue(), 'target_id');
-      $sections = implode('+', $section_ids);
-    }
-
-    return sprintf('%s/%s/%s/%s', $prefix, $content_type, $topics, $sections);
+    return sprintf('%s/%s/%s/%s', $this->getPrefix(), $content_type, $topics, $sections);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildAliasPath(ParagraphInterface $paragraph): string {
-    $prefix = $this->getPrefix();
-    $slug = $paragraph->get('field_c_p_list_feed_slug')->value;
-
-    return sprintf('/%s/%s', $prefix, $slug);
+  public function buildAliasPath(AutomatedList $paragraph): string {
+    return sprintf('/%s/%s', $this->getPrefix(), $paragraph->getFeedSlug());
   }
 
   /**
@@ -57,6 +39,19 @@ final readonly class FeedUrlBuilder implements FeedUrlBuilderInterface {
    */
   public function getPrefix(): string {
     return $this->configFactory->get('do_feed.settings')->get('path_prefix') ?? 'feed';
+  }
+
+  /**
+   * Joins term IDs into a views contextual filter argument.
+   *
+   * @param int[] $ids
+   *   The term IDs.
+   *
+   * @return string
+   *   The IDs joined with '+', or 'all' when there are none.
+   */
+  protected function joinIds(array $ids): string {
+    return $ids === [] ? 'all' : implode('+', $ids);
   }
 
 }

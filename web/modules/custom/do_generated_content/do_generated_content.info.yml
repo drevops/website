@@ -4,6 +4,7 @@ description: 'Provides generated content for non-production environments.'
 package: DrevOps
 core_version_requirement: ^10.3 || ^11
 dependencies:
+  - do_base:do_base
   - drupal:content_moderation
   - drupal:field
   - drupal:media

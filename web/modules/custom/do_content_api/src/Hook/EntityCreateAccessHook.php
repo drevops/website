@@ -8,6 +8,22 @@ use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\do_base\Entity\Paragraph\Accordion;
+use Drupal\do_base\Entity\Paragraph\AccordionPanel;
+use Drupal\do_base\Entity\Paragraph\Callout;
+use Drupal\do_base\Entity\Paragraph\Campaign;
+use Drupal\do_base\Entity\Paragraph\Content;
+use Drupal\do_base\Entity\Paragraph\EventCard;
+use Drupal\do_base\Entity\Paragraph\FastFactCard;
+use Drupal\do_base\Entity\Paragraph\ManualList;
+use Drupal\do_base\Entity\Paragraph\NavigationCard;
+use Drupal\do_base\Entity\Paragraph\NextStep;
+use Drupal\do_base\Entity\Paragraph\Promo;
+use Drupal\do_base\Entity\Paragraph\PromoCard;
+use Drupal\do_base\Entity\Paragraph\PublicationCard;
+use Drupal\do_base\Entity\Paragraph\ServiceCard;
+use Drupal\do_base\Entity\Paragraph\Snippet;
+use Drupal\do_base\Entity\Paragraph\SubjectCard;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
@@ -23,22 +39,22 @@ final class EntityCreateAccessHook {
    * Paragraph bundles that may be created through the authoring API.
    */
   public const array ALLOWED_PARAGRAPH_BUNDLES = [
-    'civictheme_content',
-    'civictheme_callout',
-    'civictheme_promo',
-    'civictheme_campaign',
-    'civictheme_next_step',
-    'civictheme_accordion',
-    'civictheme_accordion_panel',
-    'civictheme_manual_list',
-    'civictheme_promo_card',
-    'civictheme_event_card',
-    'civictheme_subject_card',
-    'civictheme_navigation_card',
-    'civictheme_publication_card',
-    'civictheme_service_card',
-    'civictheme_fast_fact_card',
-    'civictheme_snippet',
+    Content::BUNDLE,
+    Callout::BUNDLE,
+    Promo::BUNDLE,
+    Campaign::BUNDLE,
+    NextStep::BUNDLE,
+    Accordion::BUNDLE,
+    AccordionPanel::BUNDLE,
+    ManualList::BUNDLE,
+    PromoCard::BUNDLE,
+    EventCard::BUNDLE,
+    SubjectCard::BUNDLE,
+    NavigationCard::BUNDLE,
+    PublicationCard::BUNDLE,
+    ServiceCard::BUNDLE,
+    FastFactCard::BUNDLE,
+    Snippet::BUNDLE,
   ];
 
   /**

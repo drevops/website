@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_generated_content\Plugin\GeneratedContent;
 
+use Drupal\do_base\Entity\Node\Event;
 use Drupal\do_generated_content\Generator\CaseMatrix;
 use Drupal\do_generated_content\Generator\Formats;
 use Drupal\do_generated_content\Generator\NodeGeneratorBase;
@@ -21,7 +22,7 @@ use Drupal\generated_content\Attribute\GeneratedContent;
 #[GeneratedContent(
   id: 'do_generated_content_node_civictheme_event',
   entity_type: 'node',
-  bundle: 'civictheme_event',
+  bundle: Event::BUNDLE,
   weight: 30,
   tracking: TRUE,
 )]

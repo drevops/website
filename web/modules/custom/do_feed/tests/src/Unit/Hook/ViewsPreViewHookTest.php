@@ -6,9 +6,9 @@ namespace Drupal\Tests\do_feed\Unit\Hook;
 
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\do_base\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilderInterface;
 use Drupal\do_feed\Hook\ViewsPreViewHook;
-use Drupal\paragraphs\ParagraphInterface;
 use Drupal\path_alias\AliasManagerInterface;
 use Drupal\Tests\UnitTestCase;
 use Drupal\views\Plugin\views\style\StylePluginBase;
@@ -135,17 +135,9 @@ class ViewsPreViewHookTest extends UnitTestCase {
     $url_builder = $this->createMock(FeedUrlBuilderInterface::class);
     $url_builder->method('getPrefix')->willReturn('feed');
 
-    $title_field = (object) ['value' => $title ?: NULL];
-    $description_field = (object) ['value' => $description ?: NULL];
-
-    $paragraph = $this->createMock(ParagraphInterface::class);
-    $paragraph->method('get')->willReturnCallback(
-      fn(string $name) => match ($name) {
-        'field_c_p_list_feed_title' => $title_field,
-        'field_c_p_list_feed_description' => $description_field,
-        default => throw new \InvalidArgumentException('Unexpected field: ' . $name),
-      }
-    );
+    $paragraph = $this->createMock(AutomatedList::class);
+    $paragraph->method('getFeedTitle')->willReturn($title ?: NULL);
+    $paragraph->method('getFeedDescription')->willReturn($description ?: NULL);
 
     $storage = $this->createMock(EntityStorageInterface::class);
     $storage->method('loadByProperties')->willReturn([$paragraph]);

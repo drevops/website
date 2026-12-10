@@ -6,12 +6,13 @@ namespace Drupal\Tests\do_feed\Unit\Hook;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
-use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\do_base\Entity\Paragraph\AutomatedList;
+use Drupal\do_base\Entity\Paragraph\Content;
 use Drupal\do_feed\FeedUrlBuilder;
 use Drupal\do_feed\Hook\PreprocessParagraphHook;
-use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -43,17 +44,12 @@ class PreprocessParagraphHookTest extends UnitTestCase {
   }
 
   /**
-   * Tests that RSS button is injected when slug is set.
+   * Tests that the RSS button links to the alias of the list's slug.
    */
-  public function testRssButtonInjectedWhenSlugSet(): void {
-    $slug_field = $this->createMock(FieldItemListInterface::class);
-    $slug_field->method('isEmpty')->willReturn(FALSE);
-    $slug_field->method('__get')->with('value')->willReturn('blog');
-
-    $paragraph = $this->createMock(Paragraph::class);
-    $paragraph->method('bundle')->willReturn('civictheme_automated_list');
-    $paragraph->method('hasField')->with('field_c_p_list_feed_slug')->willReturn(TRUE);
-    $paragraph->method('get')->with('field_c_p_list_feed_slug')->willReturn($slug_field);
+  #[DataProvider('dataProviderRssButtonInjectedWhenSlugSet')]
+  public function testRssButtonInjectedWhenSlugSet(string $slug, string $expected_url): void {
+    $paragraph = $this->createMock(AutomatedList::class);
+    $paragraph->method('getFeedSlug')->willReturn($slug);
 
     $variables = ['paragraph' => $paragraph];
     $this->hook->preprocessParagraph($variables);
@@ -62,20 +58,23 @@ class PreprocessParagraphHookTest extends UnitTestCase {
     $this->assertEquals('inline_template', $variables['footer']['#type']);
     $this->assertStringContainsString('RSS Feed', $variables['footer']['#template']);
     $this->assertStringContainsString("civictheme:button", $variables['footer']['#template']);
-    $this->assertEquals('/feed/blog', $variables['footer']['#context']['url']);
+    $this->assertEquals($expected_url, $variables['footer']['#context']['url']);
+  }
+
+  /**
+   * Data provider for testRssButtonInjectedWhenSlugSet.
+   */
+  public static function dataProviderRssButtonInjectedWhenSlugSet(): \Iterator {
+    yield 'blog' => ['blog', '/feed/blog'];
+    yield 'news' => ['news', '/feed/news'];
   }
 
   /**
    * Tests that no RSS button is injected when slug is empty.
    */
   public function testNoRssButtonWhenSlugEmpty(): void {
-    $slug_field = $this->createMock(FieldItemListInterface::class);
-    $slug_field->method('isEmpty')->willReturn(TRUE);
-
-    $paragraph = $this->createMock(Paragraph::class);
-    $paragraph->method('bundle')->willReturn('civictheme_automated_list');
-    $paragraph->method('hasField')->with('field_c_p_list_feed_slug')->willReturn(TRUE);
-    $paragraph->method('get')->with('field_c_p_list_feed_slug')->willReturn($slug_field);
+    $paragraph = $this->createMock(AutomatedList::class);
+    $paragraph->method('getFeedSlug')->willReturn(NULL);
 
     $variables = ['paragraph' => $paragraph];
     $this->hook->preprocessParagraph($variables);
@@ -84,59 +83,22 @@ class PreprocessParagraphHookTest extends UnitTestCase {
   }
 
   /**
-   * Tests that non-automated-list paragraphs are skipped.
+   * Tests that paragraphs other than automated lists are skipped.
    */
-  public function testSkipNonAutomatedListBundle(): void {
-    $paragraph = $this->createMock(Paragraph::class);
-    $paragraph->method('bundle')->willReturn('civictheme_content');
-
-    $variables = ['paragraph' => $paragraph];
+  #[DataProvider('dataProviderSkipsOtherValues')]
+  public function testSkipsOtherValues(bool $is_paragraph): void {
+    $variables = ['paragraph' => $is_paragraph ? $this->createMock(Content::class) : 'not_a_paragraph'];
     $this->hook->preprocessParagraph($variables);
 
     $this->assertArrayNotHasKey('footer', $variables);
   }
 
   /**
-   * Tests that paragraphs without the slug field are skipped.
+   * Data provider for testSkipsOtherValues.
    */
-  public function testSkipParagraphWithoutSlugField(): void {
-    $paragraph = $this->createMock(Paragraph::class);
-    $paragraph->method('bundle')->willReturn('civictheme_automated_list');
-    $paragraph->method('hasField')->with('field_c_p_list_feed_slug')->willReturn(FALSE);
-
-    $variables = ['paragraph' => $paragraph];
-    $this->hook->preprocessParagraph($variables);
-
-    $this->assertArrayNotHasKey('footer', $variables);
-  }
-
-  /**
-   * Tests that button URL uses correct prefix and slug.
-   */
-  public function testButtonUrlUsesCorrectPrefixAndSlug(): void {
-    $slug_field = $this->createMock(FieldItemListInterface::class);
-    $slug_field->method('isEmpty')->willReturn(FALSE);
-    $slug_field->method('__get')->with('value')->willReturn('news');
-
-    $paragraph = $this->createMock(Paragraph::class);
-    $paragraph->method('bundle')->willReturn('civictheme_automated_list');
-    $paragraph->method('hasField')->with('field_c_p_list_feed_slug')->willReturn(TRUE);
-    $paragraph->method('get')->with('field_c_p_list_feed_slug')->willReturn($slug_field);
-
-    $variables = ['paragraph' => $paragraph];
-    $this->hook->preprocessParagraph($variables);
-
-    $this->assertEquals('/feed/news', $variables['footer']['#context']['url']);
-  }
-
-  /**
-   * Tests that non-Paragraph entities are skipped.
-   */
-  public function testSkipNonParagraphEntity(): void {
-    $variables = ['paragraph' => 'not_a_paragraph'];
-    $this->hook->preprocessParagraph($variables);
-
-    $this->assertArrayNotHasKey('footer', $variables);
+  public static function dataProviderSkipsOtherValues(): \Iterator {
+    yield 'another paragraph type' => [TRUE];
+    yield 'not a paragraph' => [FALSE];
   }
 
 }

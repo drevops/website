@@ -6,6 +6,7 @@ namespace Drupal\do_base\Hook;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\do_base\Entity\Media\MediaInterface as BundleMediaInterface;
 use Drupal\do_base\SvgDimensions;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;
@@ -32,13 +33,11 @@ final class SvgMediaHook {
    */
   #[Hook('media_presave')]
   public function presave(MediaInterface $media): void {
-    $source = $media->getSource();
-
-    if (!$source instanceof File) {
+    if (!$media instanceof BundleMediaInterface || !$media->getSource() instanceof File) {
       return;
     }
 
-    $file = $media->get($source->getConfiguration()['source_field'])->entity;
+    $file = $media->getSourceFile();
 
     if (!$this->isSvg($file)) {
       return;

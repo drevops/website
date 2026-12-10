@@ -4,28 +4,28 @@ declare(strict_types=1);
 
 namespace Drupal\do_feed;
 
-use Drupal\paragraphs\ParagraphInterface;
+use Drupal\do_base\Entity\Paragraph\AutomatedList;
 
 /**
- * Constructs feed URLs from paragraph field values.
+ * Constructs feed URLs from automated list field values.
  */
 interface FeedUrlBuilderInterface {
 
   /**
-   * Builds the internal feed path from paragraph field values.
+   * Builds the internal feed path from the list's filters.
    *
    * @return string
    *   Internal path like "feed/civictheme_page/1+2/all".
    */
-  public function buildInternalPath(ParagraphInterface $paragraph): string;
+  public function buildInternalPath(AutomatedList $paragraph): string;
 
   /**
-   * Builds the alias path from the paragraph's slug field.
+   * Builds the alias path from the list's feed slug.
    *
    * @return string
    *   Alias path like "/feed/blog".
    */
-  public function buildAliasPath(ParagraphInterface $paragraph): string;
+  public function buildAliasPath(AutomatedList $paragraph): string;
 
   /**
    * Gets the configured path prefix.

@@ -7,8 +7,8 @@ namespace Drupal\do_feed\Hook;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\do_base\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilderInterface;
-use Drupal\paragraphs\ParagraphInterface;
 
 /**
  * Cleans up path aliases when feed-enabled paragraphs are deleted.
@@ -25,17 +25,7 @@ final readonly class EntityDeleteHook {
    */
   #[Hook('entity_delete')]
   public function delete(EntityInterface $entity): void {
-    if (!$entity instanceof ParagraphInterface || $entity->bundle() !== 'civictheme_automated_list') {
-      return;
-    }
-
-    if (!$entity->hasField('field_c_p_list_feed_slug')) {
-      return;
-    }
-
-    $slug = $entity->get('field_c_p_list_feed_slug')->value;
-
-    if (empty($slug)) {
+    if (!$entity instanceof AutomatedList || empty($entity->getFeedSlug())) {
       return;
     }
 
