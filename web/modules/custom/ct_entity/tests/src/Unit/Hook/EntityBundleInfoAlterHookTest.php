@@ -45,6 +45,10 @@ class EntityBundleInfoAlterHookTest extends UnitTestCase {
       ['node' => []],
       ['node' => []],
     ];
+    yield 'entity type the site does not have is skipped' => [
+      ['user' => ['user' => ['label' => 'User']]],
+      ['user' => ['user' => ['label' => 'User']]],
+    ];
     yield 'site bundle is left alone' => [
       ['node' => ['blog' => ['label' => 'Blog']]],
       ['node' => ['blog' => ['label' => 'Blog']]],

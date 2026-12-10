@@ -125,6 +125,12 @@ final class EntityBundleInfoAlterHook {
   #[Hook('entity_bundle_info_alter')]
   public function alter(array &$bundles): void {
     foreach (self::CLASSES as $entity_type_id => $classes) {
+      // Skip before reading BUNDLE, which loads classes extending the entity
+      // type's class.
+      if (!isset($bundles[$entity_type_id])) {
+        continue;
+      }
+
       foreach ($classes as $class) {
         // A site without this CivicTheme bundle gets no class entry for it.
         if (isset($bundles[$entity_type_id][$class::BUNDLE])) {
