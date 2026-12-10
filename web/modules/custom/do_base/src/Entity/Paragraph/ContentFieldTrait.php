@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\do_base\Entity\Paragraph;
+
+/**
+ * Provides the {@see ContentFieldInterface} methods.
+ */
+trait ContentFieldTrait {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getContent(): ?string {
+    return $this->getFieldString('field_c_p_content');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setContent(?string $value, ?string $format = NULL): static {
+    $this->set('field_c_p_content', $value === NULL ? NULL : ['value' => $value, 'format' => $format]);
+
+    return $this;
+  }
+
+}

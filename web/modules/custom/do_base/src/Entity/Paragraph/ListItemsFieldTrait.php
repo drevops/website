@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\do_base\Entity\Paragraph;
+
+use Drupal\paragraphs\ParagraphInterface as UpstreamParagraphInterface;
+
+/**
+ * Provides the {@see ListItemsFieldInterface} methods.
+ */
+trait ListItemsFieldTrait {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getListItems(): array {
+    return array_filter($this->getFieldReferencedEntities('field_c_p_list_items'), static fn(mixed $entity): bool => $entity instanceof UpstreamParagraphInterface);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setListItems(array $values): static {
+    $this->set('field_c_p_list_items', array_values($values));
+
+    return $this;
+  }
+
+}
