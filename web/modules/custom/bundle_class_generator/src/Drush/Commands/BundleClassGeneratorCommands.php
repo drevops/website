@@ -10,7 +10,6 @@ use Drupal\bundle_class_generator\Analysis\DiagramBuilder;
 use Drupal\bundle_class_generator\Analysis\MigrationReport;
 use Drupal\bundle_class_generator\Generator\FileResult;
 use Drupal\bundle_class_generator\Plan\Layer;
-use Drupal\bundle_class_generator\Plan\Plan;
 use Drupal\bundle_class_generator\Plan\PlanException;
 use Drupal\bundle_class_generator\Plan\PlanLoader;
 use Drupal\bundle_class_generator\PlanRunner;

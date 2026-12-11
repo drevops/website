@@ -1,0 +1,9 @@
+langcode: en
+status: true
+id: node.field_bcg_subtitle
+field_name: field_bcg_subtitle
+entity_type: node
+type: string
+settings:
+  max_length: 255
+cardinality: 1

@@ -1,0 +1,4 @@
+langcode: en
+status: true
+name: '[TEST] Event'
+type: bcg_event

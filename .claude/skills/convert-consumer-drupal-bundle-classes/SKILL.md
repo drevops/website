@@ -1,0 +1,80 @@
+---
+name: convert-consumer-drupal-bundle-classes
+description: Use when a Drupal site needs bundle classes generated, refreshed after an upstream or site field change, or converted from hand-written classes - on "generate bundle classes", "regenerate ct_entity", "refresh bundle classes after the CivicTheme upgrade", "convert bundle classes", "check field coverage". Drives the bundle_class_generator Drush commands and makes the judgment calls on how fields group into concept interfaces; the commands make none.
+---
+
+# Convert bundle classes
+
+Decide how fields group into concept interfaces, then let `bundle_class_generator` write the code. This skill makes the judgment calls. The Drush commands render, validate and report, and decide nothing. Read `docs/bundle-classes.md` first: it holds the plan format, the layer settings and the validation errors.
+
+Every Bash call is 1 simple command. Run Drush through `ahoy drush`. Paths inside the container start with `/app`. Scratch files go under `/app/.artifacts/tmp/bcg/`, and plans are never committed.
+
+## Inputs
+
+- Modules: the layer modules from upstream to site, such as `ct_entity,do_entity`. Each module's info file holds its `bundle_class_generator` layer settings. A new layer module needs them before anything else runs.
+- Mode, detected in Phase 1:
+  - `new`: the target module holds no generated code yet.
+  - `refresh`: generated code exists and fields changed.
+  - `convert`: hand-written bundle classes still claim bundles.
+
+## Phase 1: Discover (3 agents in parallel)
+
+Spawn these agents in 1 message. Each writes its result to `/app/.artifacts/tmp/bcg/`.
+
+1. **Registry agent.** Runs `ahoy drush bcg:fields --groups --format=json` for the site, and `ahoy drush bcg:fields --source=dir --dir=<source_dir> --groups --format=json` for each `dir` layer. Writes `registry-<module>.json`.
+2. **Code agent.** Runs `ahoy drush bcg:coverage --format=json` and `ahoy drush bcg:diagram --methods`. Writes `coverage.json` and `diagram.txt`, and lists every class that claims a bundle without carrying `@generated bundle_class_generator`.
+3. **Plan agent.** Runs `ahoy drush bcg:export <modules> --output=/app/.artifacts/tmp/bcg/current.plan.yml`. In `new` mode the export fails for a module without generated code; the agent then writes a plan skeleton for that layer from its info settings.
+
+Detect the mode from the code agent's result.
+
+## Phase 2: Plan (1 agent, strongest model)
+
+Give 1 agent the registries, the coverage, the diagram and the current plan. It writes `/app/.artifacts/tmp/bcg/proposed.plan.yml` by these rules:
+
+- A field more than 1 bundle carries belongs to a concept. A field 1 bundle carries becomes a plain method.
+- Fields that always sit on the same bundles and mean 1 thing share a concept, such as the banner's type, theme, background, featured image and blend mode.
+- A concept spans entity types only when the storage types and targets match. A location that is a paragraph reference on nodes and text on paragraphs is 2 concepts, or 2 plain methods.
+- Concept names are nouns, never bundle names. Interfaces are `<Concept>FieldInterface`.
+- A method that would replace a core entity method gets another name, such as `SummaryText`, because `Paragraph::getSummary()` exists.
+- A field belongs to the lowest layer whose source ships it. A site bundle cloned from an upstream bundle composes the upstream concepts instead of copying them.
+- Logic that is not a plain getter or setter goes into a hand-written trait listed under `bundles.<entity_type>.<bundle>.traits`, never into generated code.
+- A field that needs no accessor goes into the layer's `exclude` setting with a reason.
+- In `refresh` mode, change only what the fields force. Keep every existing concept and method name.
+
+The agent runs `ahoy drush bcg:validate /app/.artifacts/tmp/bcg/proposed.plan.yml` and fixes every error. It returns the plan, a diff against the current plan and the judgment calls: names, borderline groupings and fields it couldn't place.
+
+## Phase 3: Approve (the human)
+
+Show the human:
+
+- the changes, from `ahoy drush bcg:generate /app/.artifacts/tmp/bcg/proposed.plan.yml --dry-run --diff --prune`;
+- the plan diff;
+- the judgment calls, as 1 `AskUserQuestion` call with up to 4 questions.
+
+Apply the answers, validate again and repeat until the human approves. Nothing is written to a module before approval.
+
+## Phase 4: Generate
+
+1. Run `ahoy drush bcg:generate /app/.artifacts/tmp/bcg/proposed.plan.yml --prune`.
+2. Run `ahoy drush cr`.
+3. Run `ahoy drush bcg:generate --check <modules>` and confirm it reports every file current.
+
+## Phase 5: Migrate (convert mode only, 1 agent per entity type, in parallel)
+
+Run `ahoy drush bcg:migration <module> --format=json` and split the result by entity type. Each agent, for its entity type:
+
+1. Moves logic with no generated replacement into the feature module that uses it, or into a hand-written trait when it reads only the entity's own fields.
+2. Rewrites call sites to the generated accessors and the concept interfaces.
+3. Removes the old class's registration, 1 bundle at a time, so the generated class takes over.
+4. Runs the project's lint and unit tests on the files it touched. It stops and reports instead of guessing when a method's meaning is unclear.
+
+## Phase 6: Verify (1 agent)
+
+- `ahoy drush bcg:coverage --check --site-modules=<site modules> --show=uncovered` passes.
+- `ahoy drush bcg:generate --check <modules>` passes.
+- The project's lint, unit and kernel tests pass.
+- Key pages render the same as before. Compare the main content of a sample of nodes per bundle.
+
+## Phase 7: Report
+
+Report the plan diff, the files generated, the coverage per module and per bundle, any bundles not yet cut over and the judgment calls the human made. Delete `/app/.artifacts/tmp/bcg/`.

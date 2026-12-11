@@ -1,0 +1,6 @@
+name: 'Bundle Class Generator test: legacy classes'
+type: module
+description: 'Hand-written bundle classes in a different architecture, for testing the conversion path.'
+package: Testing
+dependencies:
+  - drupal:node

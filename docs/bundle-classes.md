@@ -18,9 +18,12 @@ How a field is read depends on how many bundles carry it:
 - **A field more than 1 bundle carries** belongs to a concept. `<Concept>FieldInterface` declares its getters and setters, and a `<Concept>FieldTrait` per entity type implements them. A concept can group fields that travel together: `BannerFieldInterface` covers the banner type, theme, background, featured image and blend mode.
 - **A field only 1 bundle carries** gets a plain getter and setter on that bundle class, with no interface. `Iframe::getHeight()` and `Project::getClient()` are examples.
 
-An interface that more than 1 entity type implements sits in `Drupal\ct_entity\Entity`. `BannerFieldInterface` covers pages and the banner block, and `SummaryFieldInterface` covers nodes and card paragraphs. An interface for 1 entity type sits in that type's namespace, such as `Node\PageLayoutFieldInterface`. Each trait names the fields it reads in its docblock, as in `Implements \Drupal\ct_entity\Entity\TopicsFieldInterface by reading 'field_c_n_topics'.`, because the config tests read field names from there.
+An interface that more than 1 entity type implements sits in `Drupal\ct_entity\Entity`. `BannerFieldInterface` covers pages and the banner block, and `SummaryFieldInterface` covers nodes and card paragraphs. An interface for 1 entity type sits in that type's namespace, such as `Node\PageLayoutFieldInterface`. Every getter and setter carries a `#[ReadsField('field_...')]` attribute that names its field, and the coverage report reads it.
 
-A script generates the `ct_entity` interfaces, traits and bundle classes from CivicTheme's `config/install`. Only `Paragraph\ImageFieldInterface` and its trait are written by hand.
+The `bundle_class_generator` module generates the interfaces, traits, bundle classes and accessor tests of both layers, as described in [Regenerate the bundle classes](#regenerate-the-bundle-classes). Every generated file carries `@generated bundle_class_generator` in its docblock. 2 parts are written by hand:
+
+- `ct_entity`: `Paragraph\ImageFieldInterface` and its trait, and the base classes and readers in the following table.
+- `do_entity`: `Node\ProjectStatusLabelTrait`, which holds `getProjectStatusLabel()`. A generated class lists it as a hand-written trait.
 
 The following table lists the base classes in `ct_entity`:
 
@@ -83,66 +86,394 @@ $terms = _drevops_viewable_entities($node->getTopics(), $variables);
 
 Both helpers drop entities the current user can't view. They add each entity and its access result to the cacheability of `$variables`, so renaming a referenced term invalidates every page that shows it.
 
-## Regenerate the CivicTheme layer
+## Regenerate the bundle classes
 
-After a CivicTheme upgrade, regenerate `ct_entity` from the new `config/install`:
+Regenerate both layers after a CivicTheme upgrade and after any change to a bundle or a field. The generator writes code from a plan: a YAML file that records how fields group into concepts and what each method is called. You never commit a plan. The generated code is the record, and `bcg:export` reads the plan back out of it.
 
-```bash
-ahoy drush php:script web/modules/custom/ct_entity/scripts/generate.php
-```
+To regenerate both layers:
 
-The script rewrites every generated interface, trait and bundle class as well as `tests/src/Unit/CivicthemeFieldAccessorTest.php`. Edit `scripts/CtEntityGenerator.php` or `scripts/CivicthemeFieldAccessorTest.php.tpl` instead of the generated files. `CtEntityGeneratorTest` fails when a committed file differs from what the script writes, so a hand edit or a missed regeneration shows up in the unit tests.
+1. Export the plan of both layers, upstream first:
 
-`CtEntityGenerator::CONCEPTS` lists every concept with its fields per entity type. The script stops with an error when the configuration and that list disagree, or when it can't map a field:
+    ```bash
+    ahoy drush bcg:export ct_entity,do_entity --output=/app/.artifacts/tmp/site.plan.yml
+    ```
 
-- A field more than 1 bundle carries is in no concept. Add it to `CONCEPTS`.
-- A concept names a field CivicTheme no longer ships, or a bundle carries only part of a concept. Update the concept in `CONCEPTS`.
+2. Optional: edit the plan when a change needs a decision, such as a new shared field that needs a concept or a method that needs another name. [The plan file](#the-plan-file) lists the keys.
+3. Check the plan against the fields. Each error names the field, the concept and the fix:
+
+    ```bash
+    ahoy drush bcg:validate /app/.artifacts/tmp/site.plan.yml
+    ```
+
+4. Preview the changes:
+
+    ```bash
+    ahoy drush bcg:generate /app/.artifacts/tmp/site.plan.yml --dry-run --diff --prune
+    ```
+
+5. Write the files, then rebuild the caches so core discovers new classes:
+
+    ```bash
+    ahoy drush bcg:generate /app/.artifacts/tmp/site.plan.yml --prune
+    ```
+
+    ```bash
+    ahoy drush cr
+    ```
+
+6. Confirm that the code matches a plan rebuilt from it. The command prints `All ... generated files are current.`:
+
+    ```bash
+    ahoy drush bcg:generate --check ct_entity,do_entity
+    ```
+
+`--prune` deletes generated files the plan no longer produces, such as the class of a bundle CivicTheme dropped. It deletes only files that carry the generated marker. Remove the custom code that uses a deleted class or interface before you commit.
+
+The `convert-consumer-drupal-bundle-classes` skill in `.claude/skills/` runs these steps with an AI agent. The agent makes the grouping decisions and asks you about the uncertain ones.
+
+### The plan file
+
+A plan lists 1 layer per module, from upstream to site. `ct_entity` reads CivicTheme's `config/install`, and `do_entity` reads the active site. Each field belongs to the lowest layer whose source ships it, so a CivicTheme field on `Blog` is still read through `ct_entity` traits.
+
+The following table lists the keys of a layer:
+
+| Key | Holds |
+|---|---|
+| `module`, `namespace`, `source`, `source_dir`, `registration` | The layer settings from the module's info file |
+| `entity_types` | The entity types the layer covers, each with the field prefixes stripped from method names, such as `field_c_n_` |
+| `bundle_prefixes` | Bundle prefixes stripped from class names, such as `civictheme_` |
+| `concepts` | Each concept's `scope` (`shared` or an entity type), optional `description` and `methods`: a field per entity type for each method name |
+| `manual` | Concepts whose interface and traits are written by hand, such as `Image` |
+| `id_getters` | Extra getters that return target IDs, such as `field_c_p_list_topics: ListTopicIds` |
+| `method_names` | Method names that differ from the field name, such as `field_do_n_role: Roles` |
+| `bundles` | Per bundle, such as `node.project`: a `class` name that differs from the bundle name, and hand-written `traits` |
+| `exclude` | Fields that get no accessor |
+
+The generator assigns concepts to bundles on its own. A bundle that carries every field of a concept from any layer implements that concept's interface and uses its trait.
+
+### Layer settings
+
+Each layer module records the settings a plan can't rebuild from code under `bundle_class_generator` in its info file. The following table lists the keys:
+
+| Key | Value in `ct_entity` | Value in `do_entity` |
+|---|---|---|
+| `source` | `dir`: field YAML in a directory | `site`: the active configuration |
+| `source_dir` | `themes/contrib/civictheme/config/install` | None |
+| `registration` | `fill_in`: the generated `EntityBundleInfoAlterHook` | `attribute`: `#[Bundle]` on each class |
+| `entity_types` | `node`, `block_content`, `media`, `paragraph` | `node`, `block_content`, `media`, `paragraph` |
+| `exclude` | None | `field_n_metatags`, which only the metatag module reads |
+
+### Validation errors
+
+Validation and generation stop on any of these problems:
+
+- A field more than 1 bundle carries is in no concept. Add it to a concept of the layer that owns it.
+- A concept names a field the source no longer ships, or a field a lower layer owns. Remove it from the concept, or declare the concept in the owning layer.
+- A bundle carries only part of a concept. Split the concept, unless another concept the bundle uses covers the rest.
 - A concept reads fields of different types on different entity types. Split it into separate concepts.
-- A getter or setter would replace a method of the core entity class. Give it another name in `CONCEPTS`.
-- A field has a type or a reference target the script can't map. Add it to `CtEntityGenerator::kind()` or `CtEntityGenerator::TARGETS`.
-
-Review the diff, then bring `EntityBundleInfoAlterHook::CLASSES` in line with the new bundles:
-
-- Add each new bundle class to `CLASSES`.
-- For a bundle or field CivicTheme dropped, the script leaves the old file in place. Remove the custom code that uses its class or interface, then delete the file and any `CLASSES` entry for it.
+- A getter or setter would replace a method of the core entity class. Give it another name in `concepts` or `method_names`.
+- A field has a type or a reference target no accessor kind handles. Add the field to `exclude`.
+- A bundle lists a hand-written trait that doesn't exist. Create the trait first.
 
 ## Add a site field
 
-A site field lives in `do_entity`. Read it with the `FieldTrait` reader for its type: `getFieldString()`, `getFieldStrings()`, `getFieldInteger()`, `getFieldBoolean()`, `getFieldDate()`, `getFieldTargetIds()`, `getFieldLinks()`, `getFieldReferencedEntity()` or `getFieldReferencedEntities()`. Then pick the case that matches the field:
+Add the field in the administration UI, export the configuration, then [regenerate the bundle classes](#regenerate-the-bundle-classes). Pick the case that matches the field:
 
-- **For a field on 1 bundle**, add its getter and setter to that bundle's class in `do_entity`. A site field on a CivicTheme bundle goes on that bundle's `do_entity` override. Create the override if the bundle has none yet, as described in the next section.
-- **For a field on several site bundles**, create `<Concept>FieldInterface.php` and `<Concept>FieldTrait.php` in the sub-namespace of the field's entity type, such as `Entity/Paragraph`. Name the field in the trait docblock, as in `Implements <Concept>FieldInterface by reading '<field_name>'.`, because the config tests read field names from there. Implement the interface and use the trait in every class whose bundle carries the field.
+- **For a field on 1 bundle**, the generator adds a plain getter and setter to that bundle's class in `do_entity`. A site field on a CivicTheme bundle goes on a `do_entity` override, which the generator creates if the bundle has none yet. Set the method name in `method_names` when the field name doesn't give the right one.
+- **For a field on several site bundles**, add a concept to the `do_entity` layer of the plan before you validate it.
+- **For a field that needs no accessor**, add it to `exclude` in `do_entity.info.yml` with a comment that gives the reason.
 
-Add a getter case and a setter case to `do_entity/tests/src/Unit/FieldAccessorTest.php`.
+The generated `DoEntityFieldAccessorTest` covers the new methods.
 
 ## Add a bundle or an override
 
-Pick the case that matches the bundle:
+Add the bundle in the administration UI, export the configuration, then [regenerate the bundle classes](#regenerate-the-bundle-classes). The generator picks the class to write:
 
-- **For a site bundle**, create the class in `do_entity`. Extend the `ct_entity` base class, such as `AbstractNode`, set `BUNDLE` and add `#[Bundle(entityType: '<type>', bundle: self::BUNDLE)]`. Implement the interface and use the trait of every shared CivicTheme field the bundle carries. A clone of `civictheme_page` uses the same set as `Page`, as `Blog` and `Project` do.
-- **For site fields on a CivicTheme bundle**, create an override in `do_entity` that extends the `ct_entity` class and carries `#[Bundle]`. `AutomatedList` and `ManualList` are the examples.
-- **For a CivicTheme bundle**, regenerate the CivicTheme layer, then add the new class to `EntityBundleInfoAlterHook::CLASSES`.
+- **For a site bundle**, it writes a class in `do_entity` that extends the `ct_entity` base class, such as `AbstractNode`. The class carries `#[Bundle]`. A clone of `civictheme_page` carries every page field, so it uses the same concepts as `Page`, as `Blog` and `Project` do.
+- **For site fields on a CivicTheme bundle**, it writes an override in `do_entity` that extends the `ct_entity` class and carries `#[Bundle]`. `AutomatedList` and `ManualList` are the examples.
+- **For a CivicTheme bundle**, it writes the class in `ct_entity` and adds it to the generated `EntityBundleInfoAlterHook`.
 
-Then rebuild the caches, so core discovers the class:
-
-```bash
-ahoy drush cr
-```
+Logic that reads only the bundle's own fields goes in a hand-written trait in `do_entity`, such as `ProjectStatusLabelTrait`. List the trait under `bundles` in the plan, so the generated class uses it.
 
 The persistent entity cache stores serialized entities with their class name. After you rename or move a bundle class, rebuild the caches right after the deployment, or cached entities fail to load.
 
-## What keeps the layers in step with configuration
+## Check field coverage
 
-2 unit tests compare the classes with configuration:
-
-- `ct_entity/tests/src/Unit/CivicthemeConfigTest.php` checks the `ct_entity` classes against CivicTheme's own `config/install`. Every CivicTheme bundle needs a class, and each class reads exactly the fields CivicTheme ships on it, through its traits and plain methods.
-- `do_entity/tests/src/Unit/BundleClassConfigTest.php` checks the class each bundle resolves to against `config/default`. Every exported bundle needs a class. A field that any class reads through a trait must be read by every bundle that carries it. Site code that reads a field the bundle lacks fails the test, while CivicTheme code reading a field the site removed is allowed.
-
-Run them after you change a bundle or a field:
+The coverage report resolves the class each bundle loads as, then lists the accessor and module that cover each field. It reads `#[ReadsField]` attributes and parses code that has none:
 
 ```bash
-ahoy test-unit --filter ConfigTest
+ahoy drush bcg:coverage --show=uncovered
 ```
+
+The report flags 2 kinds of problem:
+
+- **An uncovered field** has no accessor in any module, and isn't in an `exclude` list.
+- **A stale accessor** reads a field the bundle doesn't carry. In `do_entity` it's an error. In `ct_entity` it's a warning, because the site removed 2 fields CivicTheme ships: `field_c_n_hide_sidebar` from `civictheme_event` and `field_c_b_link_in_mobile_menu` from `civictheme_search`. Getters read a missing field as empty, so pages still render.
+
+CI runs 2 checks before the PHPUnit tests, and both fail the build:
+
+```bash
+ahoy drush bcg:generate --check --diff ct_entity,do_entity
+```
+
+```bash
+ahoy drush bcg:coverage --check --site-modules=do_entity --show=uncovered
+```
+
+## Commands
+
+Run `ahoy drush help <command>` for every option. The following table lists the commands:
+
+| Command | Does |
+|---|---|
+| `bcg:fields` | Lists every field on every bundle, from the site or a config directory, with `--groups` for fields that share the same bundles |
+| `bcg:export` | Writes the plan of 1 or more modules, read from their generated code |
+| `bcg:validate` | Checks a plan against the fields without writing files |
+| `bcg:generate` | Writes the files of a plan. `--check` rebuilds the plan from code and exits with code 2 when a file differs |
+| `bcg:coverage` | Reports the coverage of each field per module and per bundle. `--check` exits with code 1 on a gap |
+| `bcg:diagram` | Draws the classes, interfaces and traits as an ASCII tree or a Mermaid diagram |
+| `bcg:migration` | Compares hand-written bundle classes with generated ones, as described in the next section |
+| `bcg:schemes` | Lists the class structures a plan can name. `concept_trait` is the only one |
+
+## Convert hand-written bundle classes
+
+On a site whose bundle classes were written by hand, generate the new classes into a new module first. Its fill-in hook leaves the existing classes in charge. Then compare each existing class with its replacement:
+
+```bash
+ahoy drush bcg:migration ct_entity --format=markdown
+```
+
+The report lists each method of the existing class, the fields it reads and the generated method that replaces it. It also lists logic with no replacement, methods that share a name but read different fields, and the custom code that calls them. Move that logic to a feature module, then remove the old class's registration to hand the bundle to the generated class. `bcg_test_legacy` and `bcg_test_generated` in the module's tests show a complete cut-over.
+
+## Class diagram
+
+The following diagram shows the node classes of both layers. Regenerate it with `ahoy drush bcg:diagram --format=mermaid --entity-type=node --module=ct_entity,do_entity`.
+
+<details>
+<summary>Node bundle classes</summary>
+
+```mermaid
+classDiagram
+  class Drupal_do_entity_Entity_Node_Blog["Blog"] {
+    <<node.blog>>
+  }
+  class Drupal_ct_entity_Entity_Node_AbstractNode["AbstractNode"] {
+    <<ct_entity>>
+  }
+  class Drupal_ct_entity_Entity_BannerFieldInterface["BannerFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_ComponentsFieldInterface["ComponentsFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_Node_BannerContentFieldInterface["BannerContentFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_Node_HideTagsFieldInterface["HideTagsFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_Node_LastUpdatedFieldInterface["LastUpdatedFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_Node_NodeInterface["NodeInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_Node_PageLayoutFieldInterface["PageLayoutFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_Node_SiteSectionFieldInterface["SiteSectionFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_Node_ThumbnailFieldInterface["ThumbnailFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_SummaryFieldInterface["SummaryFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_TopicsFieldInterface["TopicsFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_VerticalSpacingFieldInterface["VerticalSpacingFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_Node_BannerFieldTrait["BannerFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_BannerContentFieldTrait["BannerContentFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_ComponentsFieldTrait["ComponentsFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_HideTagsFieldTrait["HideTagsFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_LastUpdatedFieldTrait["LastUpdatedFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_PageLayoutFieldTrait["PageLayoutFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_SiteSectionFieldTrait["SiteSectionFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_SummaryFieldTrait["SummaryFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_ThumbnailFieldTrait["ThumbnailFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_TopicsFieldTrait["TopicsFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_VerticalSpacingFieldTrait["VerticalSpacingFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_BundleGuardTrait["BundleGuardTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_FieldTrait["FieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_Alert["Alert"] {
+    <<node.civictheme_alert>>
+  }
+  class Drupal_ct_entity_Entity_DateRangeFieldInterface["DateRangeFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_Node_BodyFieldInterface["BodyFieldInterface"] {
+    <<interface>>
+  }
+  class Drupal_ct_entity_Entity_Node_BodyFieldTrait["BodyFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_DateRangeFieldTrait["DateRangeFieldTrait"] {
+    <<trait>>
+  }
+  class Drupal_ct_entity_Entity_Node_Event["Event"] {
+    <<node.civictheme_event>>
+  }
+  class Drupal_ct_entity_Entity_Node_Page["Page"] {
+    <<node.civictheme_page>>
+  }
+  class Drupal_do_entity_Entity_Node_Project["Project"] {
+    <<node.project>>
+  }
+  class Drupal_do_entity_Entity_Node_ProjectStatusLabelTrait["ProjectStatusLabelTrait"] {
+    <<trait>>
+  }
+  Drupal_ct_entity_Entity_Node_AbstractNode <|-- Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_BannerFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_ComponentsFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_Node_BannerContentFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_Node_HideTagsFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_Node_LastUpdatedFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_Node_NodeInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_Node_PageLayoutFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_Node_SiteSectionFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_Node_ThumbnailFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_SummaryFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_TopicsFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_ct_entity_Entity_VerticalSpacingFieldInterface <|.. Drupal_do_entity_Entity_Node_Blog
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_BannerFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_BannerContentFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_ComponentsFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_HideTagsFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_LastUpdatedFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_PageLayoutFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_SiteSectionFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_SummaryFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_ThumbnailFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_TopicsFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_Node_VerticalSpacingFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_BundleGuardTrait : uses
+  Drupal_do_entity_Entity_Node_Blog ..> Drupal_ct_entity_Entity_FieldTrait : uses
+  Drupal_ct_entity_Entity_Node_AbstractNode <|-- Drupal_ct_entity_Entity_Node_Alert
+  Drupal_ct_entity_Entity_DateRangeFieldInterface <|.. Drupal_ct_entity_Entity_Node_Alert
+  Drupal_ct_entity_Entity_Node_BodyFieldInterface <|.. Drupal_ct_entity_Entity_Node_Alert
+  Drupal_ct_entity_Entity_Node_NodeInterface <|.. Drupal_ct_entity_Entity_Node_Alert
+  Drupal_ct_entity_Entity_Node_Alert ..> Drupal_ct_entity_Entity_Node_BodyFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Alert ..> Drupal_ct_entity_Entity_Node_DateRangeFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Alert ..> Drupal_ct_entity_Entity_BundleGuardTrait : uses
+  Drupal_ct_entity_Entity_Node_Alert ..> Drupal_ct_entity_Entity_FieldTrait : uses
+  Drupal_ct_entity_Entity_Node_AbstractNode <|-- Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_DateRangeFieldInterface <|.. Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_Node_BodyFieldInterface <|.. Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_Node_LastUpdatedFieldInterface <|.. Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_Node_NodeInterface <|.. Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_Node_PageLayoutFieldInterface <|.. Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_Node_SiteSectionFieldInterface <|.. Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_Node_ThumbnailFieldInterface <|.. Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_SummaryFieldInterface <|.. Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_TopicsFieldInterface <|.. Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_VerticalSpacingFieldInterface <|.. Drupal_ct_entity_Entity_Node_Event
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_Node_BodyFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_Node_DateRangeFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_Node_LastUpdatedFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_Node_PageLayoutFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_Node_SiteSectionFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_Node_SummaryFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_Node_ThumbnailFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_Node_TopicsFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_Node_VerticalSpacingFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_BundleGuardTrait : uses
+  Drupal_ct_entity_Entity_Node_Event ..> Drupal_ct_entity_Entity_FieldTrait : uses
+  Drupal_ct_entity_Entity_Node_AbstractNode <|-- Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_BannerFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_ComponentsFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_Node_BannerContentFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_Node_HideTagsFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_Node_LastUpdatedFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_Node_NodeInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_Node_PageLayoutFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_Node_SiteSectionFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_Node_ThumbnailFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_SummaryFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_TopicsFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_VerticalSpacingFieldInterface <|.. Drupal_ct_entity_Entity_Node_Page
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_BannerFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_BannerContentFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_ComponentsFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_HideTagsFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_LastUpdatedFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_PageLayoutFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_SiteSectionFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_SummaryFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_ThumbnailFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_TopicsFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_Node_VerticalSpacingFieldTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_BundleGuardTrait : uses
+  Drupal_ct_entity_Entity_Node_Page ..> Drupal_ct_entity_Entity_FieldTrait : uses
+  Drupal_ct_entity_Entity_Node_AbstractNode <|-- Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_BannerFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_ComponentsFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_Node_BannerContentFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_Node_HideTagsFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_Node_LastUpdatedFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_Node_NodeInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_Node_PageLayoutFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_Node_SiteSectionFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_Node_ThumbnailFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_SummaryFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_TopicsFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_ct_entity_Entity_VerticalSpacingFieldInterface <|.. Drupal_do_entity_Entity_Node_Project
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_BannerFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_BannerContentFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_ComponentsFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_HideTagsFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_LastUpdatedFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_PageLayoutFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_SiteSectionFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_SummaryFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_ThumbnailFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_TopicsFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_Node_VerticalSpacingFieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_BundleGuardTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_ct_entity_Entity_FieldTrait : uses
+  Drupal_do_entity_Entity_Node_Project ..> Drupal_do_entity_Entity_Node_ProjectStatusLabelTrait : uses
+```
+
+</details>
 
 ## Related
 

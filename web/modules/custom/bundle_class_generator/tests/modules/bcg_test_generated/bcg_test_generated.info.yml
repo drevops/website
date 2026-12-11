@@ -1,0 +1,11 @@
+name: 'Bundle Class Generator test: generated classes'
+type: module
+description: 'Bundle classes generated from tests/fixtures/config, side by side with the legacy classes.'
+package: Testing
+dependencies:
+  - drupal:node
+bundle_class_generator:
+  source: dir
+  source_dir: modules/custom/bundle_class_generator/tests/fixtures/config
+  registration: fill_in
+  entity_types: [node]

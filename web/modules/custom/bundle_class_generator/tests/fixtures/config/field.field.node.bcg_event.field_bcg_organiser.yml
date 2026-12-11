@@ -1,0 +1,8 @@
+langcode: en
+status: true
+id: node.bcg_event.field_bcg_organiser
+field_name: field_bcg_organiser
+entity_type: node
+bundle: bcg_event
+label: '[TEST] Organiser'
+field_type: entity_reference
