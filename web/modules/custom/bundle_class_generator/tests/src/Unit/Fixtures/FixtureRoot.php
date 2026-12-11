@@ -9,9 +9,10 @@ use Composer\Autoload\ClassLoader;
 /**
  * Locates and autoloads the fixture Drupal root.
  *
- * The root holds a stand-in core under 'core/' and 3 modules under
+ * The root holds a stand-in core under 'core/' and 4 modules under
  * 'modules/custom/': a generated upstream layer, a generated site layer that
- * overrides it, and a hand-written legacy module. The modules have no info
+ * overrides it, a hand-written legacy module, and a generated concept with
+ * an ID getter. The modules have no info
  * file, so Drupal never discovers them as extensions.
  */
 final class FixtureRoot {
@@ -19,7 +20,7 @@ final class FixtureRoot {
   /**
    * The fixture modules.
    */
-  public const array MODULES = ['bcg_fixture_upstream', 'bcg_fixture_site', 'bcg_fixture_legacy'];
+  public const array MODULES = ['bcg_fixture_upstream', 'bcg_fixture_site', 'bcg_fixture_legacy', 'bcg_fixture_ids'];
 
   /**
    * The loader of the fixture classes, once registered.

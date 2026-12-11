@@ -114,7 +114,12 @@ final class PlanExporter {
 
         foreach ($this->accessors($trait) as $field_name => $accessor) {
           $methods[$accessor['method']][$entity_type_id] = $field_name;
-          $id_getters += $accessor['id_getter'] === NULL ? [] : [$field_name => $accessor['id_getter']];
+
+          // A hand-written trait may add getters of its own, which are not
+          // generated ID getters.
+          if ($declaration['generated'] && $accessor['id_getter'] !== NULL) {
+            $id_getters[$field_name] = $accessor['id_getter'];
+          }
         }
       }
 
@@ -240,10 +245,27 @@ final class PlanExporter {
 
     foreach ($setters as $field_name => $base) {
       $others = array_values(array_diff($getters[$field_name] ?? [], [$base]));
-      $accessors[$field_name] = ['method' => $base, 'id_getter' => count($others) === 1 && str_ends_with($others[0], 'Ids') ? $others[0] : NULL];
+      $accessors[$field_name] = ['method' => $base, 'id_getter' => count($others) === 1 ? $others[0] : NULL];
     }
 
     return $accessors;
+  }
+
+  /**
+   * Checks whether a trait implements a concept interface.
+   *
+   * A concept trait sits in an entity type namespace, and its interface sits
+   * either beside it or 1 level up for a shared concept.
+   */
+  protected function isConceptTrait(string $trait): bool {
+    if (!str_ends_with($trait, 'FieldTrait')) {
+      return FALSE;
+    }
+
+    $interface = substr($trait, (int) strrpos($trait, '\\') + 1, -strlen('Trait')) . 'Interface';
+    $namespace = substr($trait, 0, (int) strrpos($trait, '\\'));
+
+    return interface_exists($namespace . '\\' . $interface) || interface_exists(substr($namespace, 0, (int) strrpos($namespace, '\\')) . '\\' . $interface);
   }
 
   /**
@@ -299,12 +321,13 @@ final class PlanExporter {
         $class_names[$key] = $short;
       }
 
+      $class_namespace = substr($name, 0, (int) strrpos($name, '\\'));
+
       foreach (class_uses($name) ?: [] as $trait) {
-        $is_concept = str_ends_with($trait, 'FieldTrait');
         $is_generated = isset($declarations[$trait]) && $declarations[$trait]['generated'];
 
-        if (!$is_concept && !$is_generated) {
-          $traits[$key][] = str_starts_with($trait, substr($name, 0, (int) strrpos($name, '\\')) . '\\') ? substr($trait, (int) strrpos($trait, '\\') + 1) : $trait;
+        if (!$is_generated && !$this->isConceptTrait($trait)) {
+          $traits[$key][] = substr($trait, 0, (int) strrpos($trait, '\\')) === $class_namespace ? substr($trait, (int) strrpos($trait, '\\') + 1) : $trait;
         }
       }
 
@@ -352,19 +375,91 @@ final class PlanExporter {
       arsort($counts);
       $shared = array_keys(array_filter($counts, static fn(int $count): bool => $count > 1));
       $prefixes[$entity_type_id] = array_map(strval(...), $shared === [] ? array_slice(array_keys($counts), 0, 1) : $shared);
-      sort($prefixes[$entity_type_id]);
-      $layer = new Layer('x', 'x', Layer::SOURCE_SITE, NULL, Layer::REGISTRATION_ATTRIBUTE, [$entity_type_id => $prefixes[$entity_type_id]]);
+    }
 
-      foreach ($plain[$entity_type_id] ?? [] as $field_name => $accessor) {
-        if (Naming::methodName($layer, $entity_type_id, $field_name) !== $accessor['method']) {
-          $method_names[$field_name] = $accessor['method'];
+    // A method name override applies to the field on every entity type, so a
+    // field whose methods differ between entity types keeps its own prefix.
+    foreach ($this->overrides($plain, $prefixes) as $field_name => $by_type) {
+      if (count(array_unique($this->methodsOf($plain, $field_name))) > 1) {
+        foreach (array_keys($by_type) as $entity_type_id) {
+          $snake = Naming::snake($plain[$entity_type_id][$field_name]['method']);
+
+          if (str_ends_with($field_name, '_' . $snake)) {
+            $prefixes[$entity_type_id][] = substr($field_name, 0, -strlen($snake));
+          }
         }
       }
     }
 
+    foreach ($this->overrides($plain, $prefixes) as $field_name => $by_type) {
+      $methods = array_unique($this->methodsOf($plain, $field_name));
+
+      if (count($methods) > 1) {
+        throw new PlanException([sprintf('Field %s has the methods %s on different entity types, which 1 plan cannot name. Rename the field on 1 entity type.', $field_name, implode(', ', $methods))]);
+      }
+
+      $method_names[$field_name] = (string) reset($by_type);
+    }
+
+    $prefixes = array_map(static function (array $list): array {
+      $list = array_values(array_unique($list));
+      sort($list);
+
+      return $list;
+    }, $prefixes);
     ksort($method_names);
 
     return [$prefixes, $method_names];
+  }
+
+  /**
+   * Lists the plain methods the prefixes do not derive.
+   *
+   * @param array<string, array<string, array{method: string, id_getter: string|null}>> $plain
+   *   Plain accessors by entity type and field name.
+   * @param array<string, list<string>> $prefixes
+   *   The prefixes by entity type.
+   *
+   * @return array<string, array<string, string>>
+   *   The method names, keyed by field name and entity type ID.
+   */
+  protected function overrides(array $plain, array $prefixes): array {
+    $overrides = [];
+
+    foreach ($prefixes as $entity_type_id => $list) {
+      $layer = new Layer('x', 'x', Layer::SOURCE_SITE, NULL, Layer::REGISTRATION_ATTRIBUTE, [$entity_type_id => $list]);
+
+      foreach ($plain[$entity_type_id] ?? [] as $field_name => $accessor) {
+        if (Naming::methodName($layer, $entity_type_id, $field_name) !== $accessor['method']) {
+          $overrides[$field_name][$entity_type_id] = $accessor['method'];
+        }
+      }
+    }
+
+    return $overrides;
+  }
+
+  /**
+   * Lists the plain method names of a field on every entity type.
+   *
+   * @param array<string, array<string, array{method: string, id_getter: string|null}>> $plain
+   *   Plain accessors by entity type and field name.
+   * @param string $field_name
+   *   The field name.
+   *
+   * @return list<string>
+   *   The method names.
+   */
+  protected function methodsOf(array $plain, string $field_name): array {
+    $methods = [];
+
+    foreach ($plain as $accessors) {
+      if (isset($accessors[$field_name])) {
+        $methods[] = $accessors[$field_name]['method'];
+      }
+    }
+
+    return $methods;
   }
 
   /**

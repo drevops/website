@@ -199,6 +199,8 @@ class PlanLoaderTest extends UnitTestCase {
     ];
     yield 'concept without methods' => [['layers' => [$valid + ['concepts' => ['Banner' => ['methods' => []]]]]], ['Layer foo: concept "Banner" needs a PascalCase name and at least 1 method.']];
     yield 'concept with methods not a mapping' => [['layers' => [$valid + ['concepts' => ['Banner' => ['methods' => 'Title']]]]], ['Layer foo: concept "Banner" needs a PascalCase name and at least 1 method.']];
+    yield 'concept method without a field map' => [['layers' => [$valid + ['concepts' => ['Summary' => ['methods' => ['Summary' => 'field_summary']]]]]], ['Layer foo: method Summary of concept "Summary" maps no field. Map it per entity type, such as "Summary: { node: field_name }".']];
+    yield 'concept method with a non-string field' => [['layers' => [$valid + ['concepts' => ['Summary' => ['methods' => ['Summary' => ['node' => ['x']]]]]]]], ['Layer foo: method Summary of concept "Summary" maps no field. Map it per entity type, such as "Summary: { node: field_name }".']];
     yield 'concept not a mapping' => [['layers' => [$valid + ['concepts' => ['Banner' => 'Title']]]], ['Layer foo: concept "Banner" needs a PascalCase name and at least 1 method.']];
     yield 'duplicate module' => [['layers' => [$valid, $valid, $valid]], ['Module foo appears in more than 1 layer.']];
     yield 'several duplicate modules' => [

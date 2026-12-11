@@ -70,7 +70,7 @@ class Image extends AbstractMedia implements MediaTagsFieldInterface {
    */
   #[ReadsField('field_c_m_image')]
   public function setImage(?FileInterface $file, string $alt = ''): static {
-    $this->set('field_c_m_image', $file instanceof FileInterface ? ['target_id' => $file->id(), 'alt' => $alt] : NULL);
+    $this->set('field_c_m_image', $file instanceof FileInterface ? ['entity' => $file, 'alt' => $alt] : NULL);
 
     return $this;
   }

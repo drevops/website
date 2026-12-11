@@ -30,7 +30,7 @@ final class SiteFieldSource implements FieldSourceInterface {
       $entity_types[] = $this->resolver->entityType($entity_type_id);
       $info = $this->bundleInfo->getBundleInfo($entity_type_id);
       ksort($info);
-      $storages = $this->entityFieldManager->getFieldStorageDefinitions($entity_type_id);
+      $storages = [];
       $carriers = [];
       $labels = [];
 
@@ -39,10 +39,15 @@ final class SiteFieldSource implements FieldSourceInterface {
         $bundle_fields = [];
 
         foreach ($this->entityFieldManager->getFieldDefinitions($entity_type_id, $bundle) as $field_name => $definition) {
-          if ($definition->getFieldStorageDefinition()->isBaseField()) {
+          $storage = $definition->getFieldStorageDefinition();
+
+          if ($storage->isBaseField()) {
             continue;
           }
 
+          // A bundle field from hook_entity_bundle_field_info() has no entry
+          // in the entity type's storage definitions.
+          $storages[$field_name] ??= $storage;
           $bundle_fields[] = (string) $field_name;
           $carriers[$field_name][] = $bundle;
           $labels[$field_name] ??= (string) $definition->getLabel();

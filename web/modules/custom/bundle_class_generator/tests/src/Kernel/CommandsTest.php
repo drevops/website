@@ -83,8 +83,8 @@ class CommandsTest extends BundleClassGeneratorKernelTestBase {
     $this->assertSame(0, $command->planExport('bcg_test_generated', ['output' => NULL]));
     $this->assertStringContainsString("module: bcg_test_generated\n", $this->buffer->fetch());
 
-    $file = $this->scratch . '/exported.plan.yml';
-    $this->assertSame(0, $command->planExport('bcg_test_generated', ['output' => $file]));
+    $file = $this->scratch . '/missing/directory/exported.plan.yml';
+    $this->assertSame(0, $command->planExport('bcg_test_generated', ['output' => $file]), 'A missing directory is created.');
     $this->assertStringContainsString('Subtitle:', (string) file_get_contents($file));
     $this->assertStringContainsString('Wrote ', $this->buffer->fetch());
 
@@ -146,7 +146,15 @@ class CommandsTest extends BundleClassGeneratorKernelTestBase {
     $this->assertFileExists($this->scratch . '/out/bcg_test_generated/tests/src/Unit/BcgTestGeneratedFieldAccessorTest.php');
 
     $this->assertSame(0, $command->generate($plan, ['no-tests' => TRUE, 'prune' => TRUE] + $options));
-    $this->assertStringContainsString('deleted bcg_test_generated/tests/src/Unit/BcgTestGeneratedFieldAccessorTest.php', $this->buffer->fetch());
+    $this->assertStringNotContainsString('deleted', $this->buffer->fetch(), 'Skipping tests keeps the generated test the plan still produces.');
+    $this->assertFileExists($this->scratch . '/out/bcg_test_generated/tests/src/Unit/BcgTestGeneratedFieldAccessorTest.php');
+
+    unlink($this->scratch . '/out/bcg_test_generated/src/Entity/Node/Story.php');
+    file_put_contents($this->scratch . '/out/bcg_test_generated/src/Entity/Node/Orphan.php', "<?php\n\n/**\n * @generated bundle_class_generator\n */\n");
+    $this->assertSame(0, $command->generate($plan, ['prune' => TRUE] + $options));
+    $output = $this->buffer->fetch();
+    $this->assertStringContainsString('created bcg_test_generated/src/Entity/Node/Story.php', $output);
+    $this->assertStringContainsString('deleted bcg_test_generated/src/Entity/Node/Orphan.php', $output);
 
     $this->assertSame(1, $command->generate($plan, ['layer' => 'other'] + $options));
     $this->assertStringContainsString('[error] The plan has no layer for module other.', $this->buffer->fetch());
@@ -217,6 +225,11 @@ class CommandsTest extends BundleClassGeneratorKernelTestBase {
     $file = $this->scratch . '/diagram.txt';
     $this->assertSame(0, $command->diagram(['format' => 'ascii', 'output' => $file] + $options));
     $this->assertStringContainsString('Drupal\bcg_test_generated\Entity\Node\Story (node.bcg_story)', (string) file_get_contents($file));
+    $this->buffer->fetch();
+
+    // A file cannot be written below a path that is itself a file.
+    $this->assertSame(1, $command->diagram(['output' => $file . '/diagram.txt'] + $options));
+    $this->assertStringContainsString('[error] ', $this->buffer->fetch());
   }
 
   /**

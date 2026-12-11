@@ -148,6 +148,18 @@ class PlanResolverTest extends UnitTestCase {
       'Drupal\node\Entity\Node::setTitle() exists. Give the method another name in the plan.',
     ];
 
+    yield 'shared concept mapping a method on 1 entity type only' => [
+      new Plan('concept_trait', [self::upstreamLayer(['concepts' => self::upstreamConcepts(['Shared' => new Concept('Shared', Concept::SHARED, 'shared', ['Heading' => ['node' => 'field_n_summary'], 'Caption' => ['paragraph' => 'field_p_title']])])])]),
+      ['ct' => $upstream],
+      'Concept Shared maps Caption on some entity types but not on node. Map every method on every entity type, or split the concept.',
+    ];
+
+    yield 'ID getter replacing a core method' => [
+      new Plan('concept_trait', [self::layer('ct', ['node' => ['field_n_']], ['idGetters' => ['field_n_tags' => 'Title']])]),
+      ['ct' => self::registry([self::nodeType()], [self::field('node.field_n_tags', 'entity_reference', ['page'], -1, TermInterface::class)])],
+      'Drupal\node\Entity\Node::getTitle() exists. Give the ID getter of node.field_n_tags another name in the plan.',
+    ];
+
     yield 'core method collision on a plain method' => [
       new Plan('concept_trait', [self::upstreamLayer(['methodNames' => ['field_n_body' => 'Title']])]),
       ['ct' => $upstream],
@@ -218,6 +230,7 @@ class PlanResolverTest extends UnitTestCase {
         'Layer ct marks concept Missing as manual, but declares no such concept.',
         'Drupal\node\Entity\Node::getTitle() exists. Give the method another name in the plan.',
         'Drupal\node\Entity\Node::setTitle() exists. Give the method another name in the plan.',
+        'node.page gets getTitle() from concept Summary and field field_n_body. Give the methods different names in the plan.',
       ], $exception->errors);
     }
   }
@@ -240,7 +253,7 @@ class PlanResolverTest extends UnitTestCase {
   public function testResolvePartialCarryCoveredByAnotherConcept(): void {
     // Prepare.
     $concepts = self::upstreamConcepts([
-      'Banner' => self::concept('Banner', 'node', ['Summary' => ['node' => 'field_n_summary'], 'Body' => ['node' => 'field_n_body']]),
+      'Banner' => self::concept('Banner', 'node', ['BannerSummary' => ['node' => 'field_n_summary'], 'Body' => ['node' => 'field_n_body']]),
       'Summary' => self::concept('Summary', 'node', ['Summary' => ['node' => 'field_n_summary']]),
     ]);
 
@@ -252,6 +265,28 @@ class PlanResolverTest extends UnitTestCase {
     $this->assertSame(['Summary'], $bundles['node.event']['concepts']);
     $this->assertSame(['Banner', 'Summary'], $bundles['node.page']['concepts']);
     $this->assertSame([], $bundles['node.page']['plain']);
+  }
+
+  /**
+   * Tests an override reads an upstream field its parent class has no accessor for.
+   *
+   * The site adds an upstream field to an upstream bundle that does not ship
+   * it, so the field stays owned upstream but the parent class lacks a method.
+   */
+  public function testResolveOverrideCoversUpstreamFieldParentLacks(): void {
+    // Prepare.
+    $site = self::registry([self::nodeType(), self::paragraphType()], [
+      self::field('node.field_n_summary', 'string_long', ['event', 'page']),
+      self::field('node.field_n_body', 'text_long', ['event', 'page']),
+      self::field('paragraph.field_p_title', 'string', ['card', 'teaser']),
+    ]);
+    $plan = new Plan('concept_trait', [self::upstreamLayer(), self::layer('site', ['node' => ['field_n_']], ['concepts' => []])]);
+
+    // Act.
+    $layers = (new PlanResolver())->resolve($plan, ['ct' => self::upstreamRegistry(), 'site' => $site]);
+
+    // Assert.
+    $this->assertSame(['node.event' => ['class' => 'Event', 'parent' => 'ct:Event', 'concepts' => [], 'plain' => ['field_n_body:Body:text:'], 'traits' => []]], self::describeBundles($layers[1]->bundles), 'The page class already reads the body, so only the event gets an override.');
   }
 
   /**
@@ -368,9 +403,9 @@ class PlanResolverTest extends UnitTestCase {
       ['node.event' => ['class' => 'Event', 'parent' => 'ct:Event', 'concepts' => [], 'plain' => [], 'traits' => [HandWrittenTrait::class]]],
     ];
 
-    yield 'upstream bundle kept for a class name' => [
+    yield 'upstream bundle not kept for a class name alone' => [
       ['classNames' => ['node.event' => 'SiteEvent']],
-      ['node.event' => ['class' => 'SiteEvent', 'parent' => 'ct:Event', 'concepts' => [], 'plain' => [], 'traits' => []]],
+      [],
     ];
   }
 

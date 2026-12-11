@@ -222,6 +222,24 @@ class MigrationReportTest extends UnitTestCase {
   }
 
   /**
+   * Tests the custom sources are read once and skip node_modules.
+   */
+  public function testSourceFilesAreReadOnce(): void {
+    // Prepare.
+    $report = $this->createReport([]);
+    $method = new \ReflectionMethod(MigrationReport::class, 'sourceFiles');
+
+    // Act.
+    $first = $method->invoke($report);
+    $second = $method->invoke($report);
+
+    // Assert.
+    $this->assertNotEmpty($first);
+    $this->assertSame($first, $second);
+    $this->assertSame([], array_filter(array_keys($first), static fn(string $path): bool => str_contains($path, '/node_modules/')));
+  }
+
+  /**
    * Creates the report over the fixture root.
    *
    * @param array<string, string> $classes

@@ -17,6 +17,8 @@ use Drupal\bundle_class_generator\Registry\RegistryFactory;
 use Drush\Attributes as CLI;
 use Drush\Commands\AutowireTrait;
 use Drush\Commands\DrushCommands;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * Drush commands that generate bundle classes and report on them.
@@ -121,10 +123,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
       return self::EXIT_SUCCESS;
     }
 
-    file_put_contents((string) $options['output'], $yaml);
-    $this->output()->writeln(sprintf('Wrote %s.', $options['output']));
-
-    return self::EXIT_SUCCESS;
+    return $this->writeFile((string) $options['output'], $yaml);
   }
 
   /**
@@ -273,10 +272,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
       return self::EXIT_SUCCESS;
     }
 
-    file_put_contents((string) $options['output'], $diagram);
-    $this->output()->writeln(sprintf('Wrote %s.', $options['output']));
-
-    return self::EXIT_SUCCESS;
+    return $this->writeFile((string) $options['output'], $diagram);
   }
 
   /**
@@ -298,6 +294,22 @@ final class BundleClassGeneratorCommands extends DrushCommands {
     }
 
     $this->output()->write($this->migration->render($entries, (string) $options['format']));
+
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Writes a file, creating its directory, and reports the outcome.
+   */
+  protected function writeFile(string $file, string $content): int {
+    try {
+      new Filesystem()->dumpFile($file, $content);
+    }
+    catch (IOException $exception) {
+      return $this->failure([$exception->getMessage()]);
+    }
+
+    $this->output()->writeln(sprintf('Wrote %s.', $file));
 
     return self::EXIT_SUCCESS;
   }

@@ -13,6 +13,7 @@ use Drupal\Component\Serialization\Yaml;
 use Drupal\Tests\bundle_class_generator\Unit\Fixtures\FixtureRoot;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -66,7 +67,6 @@ class PlanExporterTest extends UnitTestCase {
             'Tags' => ['scope' => 'node', 'description' => 'tagging', 'methods' => ['Tags' => ['node' => 'field_fx_tags']]],
           ],
           'manual' => ['Tags'],
-          'id_getters' => ['field_fx_tags' => 'TagIds'],
           'method_names' => ['field_fx_title_text' => 'Headline'],
           'bundles' => ['node.fx_home' => ['class' => 'LandingPage']],
           'exclude' => ['field_fx_meta_*'],
@@ -182,6 +182,88 @@ class PlanExporterTest extends UnitTestCase {
       'Module bcg_fixture_nosrc contains no generated code.',
       'Module bcg_fixture_invalid has no "bundle_class_generator" settings in its info file.',
     ], $errors);
+  }
+
+  /**
+   * Tests method names of a field that differ between entity types.
+   *
+   * A method name override applies on every entity type, so the exporter
+   * keeps a prefix per entity type rather than an override.
+   *
+   * @param array<string, array<string, string>> $methods
+   *   Plain method names, keyed by entity type ID and field name.
+   * @param array<string, list<string>> $expected_prefixes
+   *   The expected prefixes, keyed by entity type ID.
+   * @param array<string, string> $expected_names
+   *   The expected method name overrides.
+   */
+  #[DataProvider('dataProviderMethodNames')]
+  public function testMethodNames(array $methods, array $expected_prefixes, array $expected_names): void {
+    $plain = array_map(static fn(array $by_field): array => array_map(static fn(string $method): array => ['method' => $method, 'id_getter' => NULL], $by_field), $methods);
+
+    [$prefixes, $names] = new \ReflectionMethod(PlanExporter::class, 'methodNames')->invoke(new PlanExporter(), $plain, array_keys($methods));
+
+    $this->assertSame($expected_prefixes, $prefixes);
+    $this->assertSame($expected_names, $names);
+  }
+
+  /**
+   * Data provider for testMethodNames.
+   */
+  public static function dataProviderMethodNames(): \Iterator {
+    yield 'differing methods resolved with a prefix' => [
+      ['node' => ['field_x_teaser_text' => 'Text', 'field_foo_a' => 'A', 'field_foo_b' => 'B'], 'paragraph' => ['field_x_teaser_text' => 'TeaserText']],
+      ['node' => ['field_foo_', 'field_x_teaser_'], 'paragraph' => ['field_x_']],
+      [],
+    ];
+    yield 'same override on every entity type' => [
+      ['node' => ['field_x_role' => 'Roles'], 'paragraph' => ['field_x_role' => 'Roles']],
+      ['node' => [], 'paragraph' => []],
+      ['field_x_role' => 'Roles'],
+    ];
+  }
+
+  /**
+   * Tests a generated ID getter keeps its name whatever its suffix.
+   */
+  public function testExportConceptIdGetter(): void {
+    FixtureRoot::register();
+    $modules = ['bcg_fixture_ids' => ['path' => FixtureRoot::modulePath('bcg_fixture_ids'), 'info' => [PlanExporter::INFO_KEY => ['entity_types' => ['node']]]]];
+
+    $layer = new PlanExporter()->export($modules)->layer('bcg_fixture_ids');
+
+    $this->assertSame(['field_fx_related' => 'RelatedKeys'], $layer->idGetters);
+    $this->assertSame(['Related' => ['node' => 'field_fx_related']], $layer->concepts['Related']->methods);
+  }
+
+  /**
+   * Tests which traits count as concept traits.
+   */
+  #[DataProvider('dataProviderIsConceptTrait')]
+  public function testIsConceptTrait(string $trait, bool $expected): void {
+    $this->assertSame($expected, new \ReflectionMethod(PlanExporter::class, 'isConceptTrait')->invoke(new PlanExporter(), $trait));
+  }
+
+  /**
+   * Data provider for testIsConceptTrait.
+   */
+  public static function dataProviderIsConceptTrait(): \Iterator {
+    yield 'shared concept with the interface 1 level up' => ['Drupal\ct_entity\Entity\Node\BannerFieldTrait', TRUE];
+    yield 'concept with the interface beside it' => ['Drupal\ct_entity\Entity\Node\BodyFieldTrait', TRUE];
+    yield 'hand-written trait with the suffix but no interface' => ['Drupal\ct_entity\Entity\FieldTrait', FALSE];
+    yield 'hand-written trait without the suffix' => ['Drupal\do_entity\Entity\Node\ProjectStatusLabelTrait', FALSE];
+  }
+
+  /**
+   * Tests a field whose methods no prefix can tell apart is refused.
+   */
+  public function testMethodNamesConflict(): void {
+    $plain = ['node' => ['field_x_title' => ['method' => 'Heading', 'id_getter' => NULL]], 'paragraph' => ['field_x_title' => ['method' => 'Title', 'id_getter' => NULL]]];
+
+    $this->expectException(PlanException::class);
+    $this->expectExceptionMessage('Field field_x_title has the methods Heading, Title on different entity types, which 1 plan cannot name. Rename the field on 1 entity type.');
+
+    new \ReflectionMethod(PlanExporter::class, 'methodNames')->invoke(new PlanExporter(), $plain, ['node', 'paragraph']);
   }
 
 }

@@ -19,6 +19,13 @@ final class MigrationReport {
    */
   protected const array CALL_SITE_DIRECTORIES = ['modules/custom', 'themes/custom'];
 
+  /**
+   * The lines of each custom source file, read once per report.
+   *
+   * @var array<string, list<string>>|null
+   */
+  protected ?array $sources = NULL;
+
   public function __construct(
     protected readonly ClassInspector $inspector,
     protected readonly string $root,
@@ -43,6 +50,7 @@ final class MigrationReport {
    *   When the module contains no generated bundle classes.
    */
   public function build(string $module, string $path, array $entity_type_ids, array $bundles): array {
+    $this->sources = NULL;
     $generated = $this->generatedClasses($path);
 
     if ($generated === []) {
@@ -228,6 +236,36 @@ final class MigrationReport {
   }
 
   /**
+   * Reads the PHP sources of custom code once per report.
+   *
+   * @return array<string, list<string>>
+   *   The lines of each file, keyed by path.
+   */
+  protected function sourceFiles(): array {
+    if ($this->sources !== NULL) {
+      return $this->sources;
+    }
+
+    $this->sources = [];
+
+    foreach (self::CALL_SITE_DIRECTORIES as $directory) {
+      if (!is_dir($this->root . '/' . $directory)) {
+        continue;
+      }
+
+      $filter = new \RecursiveCallbackFilterIterator(new \RecursiveDirectoryIterator($this->root . '/' . $directory, \FilesystemIterator::SKIP_DOTS), static fn(\SplFileInfo $file): bool => $file->isDir() ? $file->getFilename() !== 'node_modules' : preg_match('/\.(php|module|inc|theme|install)$/', $file->getFilename()) === 1);
+
+      foreach (new \RecursiveIteratorIterator($filter) as $file) {
+        $this->sources[(string) $file->getPathname()] = file((string) $file->getPathname()) ?: [];
+      }
+    }
+
+    ksort($this->sources);
+
+    return $this->sources;
+  }
+
+  /**
    * Lists the places in custom code that use a class or its methods.
    *
    * @param class-string $class
@@ -248,26 +286,16 @@ final class MigrationReport {
 
     $sites = [];
 
-    foreach (self::CALL_SITE_DIRECTORIES as $directory) {
-      if (!is_dir($this->root . '/' . $directory)) {
+    foreach ($this->sourceFiles() as $path => $lines) {
+      if ($path === $own) {
         continue;
       }
 
-      $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root . '/' . $directory, \FilesystemIterator::SKIP_DOTS));
-
-      foreach ($iterator as $file) {
-        $path = (string) $file->getPathname();
-
-        if ($path === $own || str_contains($path, '/node_modules/') || !preg_match('/\.(php|module|inc|theme|install)$/', $path)) {
-          continue;
-        }
-
-        foreach (file($path) ?: [] as $number => $line) {
-          foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $line) === 1) {
-              $sites[] = sprintf('%s:%d: %s', substr($path, strlen($this->root) + 1), $number + 1, trim($line));
-              break;
-            }
+      foreach ($lines as $number => $line) {
+        foreach ($patterns as $pattern) {
+          if (preg_match($pattern, $line) === 1) {
+            $sites[] = sprintf('%s:%d: %s', substr($path, strlen($this->root) + 1), $number + 1, trim($line));
+            break;
           }
         }
       }

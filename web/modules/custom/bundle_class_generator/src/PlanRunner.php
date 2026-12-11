@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator;
 
+use Drupal\bundle_class_generator\Generator\FileResult;
 use Drupal\bundle_class_generator\Generator\Generator;
 use Drupal\bundle_class_generator\Plan\Plan;
 use Drupal\bundle_class_generator\Plan\PlanException;
@@ -142,7 +143,10 @@ final class PlanRunner {
       $destinations[$module] = $destination === NULL ? $this->modulePath($module) : $destination . '/' . $module;
     }
 
-    return $this->generator->compare($scheme, $files, $destinations, $templates, $prune);
+    $results = $this->generator->compare($scheme, $files, $destinations, $templates, $prune);
+
+    // With tests skipped, pruning keeps the tests the plan still produces.
+    return $tests ? $results : array_values(array_filter($results, static fn(FileResult $result): bool => !($result->status === FileResult::DELETED && str_starts_with($result->path, 'tests/'))));
   }
 
   /**

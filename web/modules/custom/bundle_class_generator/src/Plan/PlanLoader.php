@@ -127,7 +127,11 @@ final class PlanLoader {
         $methods = [];
 
         foreach ($this->map($concept['methods'] ?? NULL) as $method => $by_type) {
-          $methods[(string) $method] = array_map(strval(...), $this->map($by_type));
+          $methods[(string) $method] = array_map(strval(...), array_filter($this->map($by_type), is_string(...)));
+
+          if ($methods[(string) $method] === []) {
+            $errors[] = sprintf('%s: method %s of concept "%s" maps no field. Map it per entity type, such as "%s: { node: field_name }".', $label, $method, $name, $method);
+          }
         }
 
         if (!preg_match('/^[A-Z][A-Za-z0-9]*$/', $name) || $methods === []) {

@@ -11,7 +11,7 @@
 {% block set %}
 {% embed 'partials/method.twig' with {summary: 'Sets the ' ~ a.label ~ ' image.', fallback: 'Sets the image.', params: {'\\Drupal\\file\\FileInterface|null $file': 'The image file, or NULL to empty the field.', 'string $alt': 'The alternative text.'}} %}
 {% block signature %}set{{ a.method }}(?FileInterface $file, string $alt = ''): static{% endblock %}
-{% block body %}$this->set('{{ a.field }}', $file instanceof FileInterface ? ['target_id' => $file->id(), 'alt' => $alt] : NULL);
+{% block body %}$this->set('{{ a.field }}', $file instanceof FileInterface ? ['entity' => $file, 'alt' => $alt] : NULL);
 
     return $this;{% endblock %}
 {% endembed %}

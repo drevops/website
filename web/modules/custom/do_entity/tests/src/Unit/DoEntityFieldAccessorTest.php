@@ -126,12 +126,19 @@ class DoEntityFieldAccessorTest extends UnitTestCase {
   #[DataProvider('dataProviderEntityGetter')]
   public function testEntityGetter(string $class, string $getter, string $field_name, string $type): void {
     $expected = $this->createMock($type);
+    // A getter typed to EntityInterface accepts every entity, so it has no
+    // entity of another type to drop.
+    $others = $type === EntityInterface::class ? [] : [$this->createMock(EntityInterface::class)];
 
     $entity = $this->mockEntity($class, ['getFieldReferencedEntity']);
-    $entity->method('getFieldReferencedEntity')->with($field_name)->willReturnOnConsecutiveCalls($expected, $this->createMock(EntityInterface::class), NULL);
+    $entity->method('getFieldReferencedEntity')->with($field_name)->willReturnOnConsecutiveCalls(...[$expected, ...$others, NULL]);
 
     $this->assertSame($expected, $entity->{$getter}());
-    $this->assertNull($entity->{$getter}(), 'An entity of another type is dropped.');
+
+    if ($others !== []) {
+      $this->assertNull($entity->{$getter}(), 'An entity of another type is dropped.');
+    }
+
     $this->assertNull($entity->{$getter}(), 'An empty field resolves to NULL.');
   }
 
@@ -191,9 +198,10 @@ class DoEntityFieldAccessorTest extends UnitTestCase {
   public function testEntitiesGetter(string $class, string $getter, string $field_name, string $type): void {
     $first = $this->createMock($type);
     $last = $this->createMock($type);
+    $entities = $type === EntityInterface::class ? [0 => $first, 2 => $last] : [0 => $first, 1 => $this->createMock(EntityInterface::class), 2 => $last];
 
     $entity = $this->mockEntity($class, ['getFieldReferencedEntities']);
-    $entity->method('getFieldReferencedEntities')->with($field_name)->willReturn([0 => $first, 1 => $this->createMock(EntityInterface::class), 2 => $last]);
+    $entity->method('getFieldReferencedEntities')->with($field_name)->willReturn($entities);
 
     $this->assertSame([0 => $first, 2 => $last], $entity->{$getter}());
   }

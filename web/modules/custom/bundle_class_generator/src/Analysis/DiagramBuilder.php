@@ -146,25 +146,17 @@ final class DiagramBuilder {
    *   The bundle classes.
    */
   protected function mermaid(array $nodes): string {
-    $declared = [];
+    // A class can be both a bundle class and the parent of another one, so
+    // its bundles and members are collected before any class is drawn.
+    $classes = [];
     $edges = [];
-    $lines = ['classDiagram'];
-    $declare = static function (string $name, string $stereotype, array $members = []) use (&$declared, &$lines): string {
+    $declare = static function (string $name, string $stereotype, array $members = [], bool $is_bundle = FALSE) use (&$classes): string {
       $id = str_replace('\\', '_', ltrim($name, '\\'));
+      $classes[$id] ??= ['label' => substr($name, (int) strrpos($name, '\\') + 1), 'stereotype' => $stereotype, 'bundles' => [], 'members' => []];
+      $classes[$id]['members'] = array_values(array_unique([...$classes[$id]['members'], ...$members]));
 
-      if (!isset($declared[$id])) {
-        $declared[$id] = TRUE;
-        $lines[] = sprintf('  class %s["%s"] {', $id, substr($name, (int) strrpos($name, '\\') + 1));
-
-        if ($stereotype !== '') {
-          $lines[] = '    <<' . $stereotype . '>>';
-        }
-
-        foreach ($members as $member) {
-          $lines[] = '    +' . $member;
-        }
-
-        $lines[] = '  }';
+      if ($is_bundle) {
+        $classes[$id]['bundles'][] = $stereotype;
       }
 
       return $id;
@@ -172,7 +164,7 @@ final class DiagramBuilder {
 
     foreach ($nodes as $node) {
       $members = array_merge(...array_values($node['methods']) ?: [[]]);
-      $id = $declare($node['class'], $node['bundle'], $members);
+      $id = $declare($node['class'], $node['bundle'], $members, TRUE);
       $child = $id;
 
       foreach ($node['parents'] as $parent) {
@@ -190,6 +182,19 @@ final class DiagramBuilder {
           $edges[] = sprintf('  %s ..> %s : uses', $id, $declare($trait, 'trait'));
         }
       }
+    }
+
+    $lines = ['classDiagram'];
+
+    foreach ($classes as $id => $class) {
+      $lines[] = sprintf('  class %s["%s"] {', $id, $class['label']);
+      $lines[] = '    <<' . ($class['bundles'] === [] ? $class['stereotype'] : implode(', ', $class['bundles'])) . '>>';
+
+      foreach ($class['members'] as $member) {
+        $lines[] = '    +' . $member;
+      }
+
+      $lines[] = '  }';
     }
 
     return implode("\n", [...$lines, ...array_values(array_unique($edges))]) . "\n";
