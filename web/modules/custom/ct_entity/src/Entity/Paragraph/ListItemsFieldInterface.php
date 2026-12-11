@@ -6,6 +6,8 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
  * Defines the list items fields of paragraphs.
+ *
+ * @generated bundle_class_generator
  */
 interface ListItemsFieldInterface {
 

@@ -31,14 +31,16 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
  * Bundle class for the 'Blog post' content type.
+ *
+ * @generated bundle_class_generator
  */
 #[Bundle(
   entityType: 'node',
   bundle: self::BUNDLE,
 )]
 class Blog extends AbstractNode implements
-  BannerFieldInterface,
   BannerContentFieldInterface,
+  BannerFieldInterface,
   ComponentsFieldInterface,
   HideTagsFieldInterface,
   LastUpdatedFieldInterface,

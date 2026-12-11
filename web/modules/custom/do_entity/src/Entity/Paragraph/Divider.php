@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_entity\Entity\Paragraph;
 
+use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\Core\Entity\Attribute\Bundle;
 use Drupal\ct_entity\Entity\Paragraph\AbstractParagraph;
 use Drupal\ct_entity\Entity\Paragraph\ImageFieldInterface;
@@ -14,7 +15,9 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'Divider' paragraph type.
+ * Bundle class for the 'Divider' paragraphs type.
+ *
+ * @generated bundle_class_generator
  */
 #[Bundle(
   entityType: 'paragraph',
@@ -32,21 +35,23 @@ class Divider extends AbstractParagraph implements ImageFieldInterface, ThemeFie
   public const string BUNDLE = 'divider';
 
   /**
-   * Gets the alignment.
+   * Gets the 'Alignment' value.
    *
    * @return string|null
-   *   The alignment, or NULL when the field is empty.
+   *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_p_alignment')]
   public function getAlignment(): ?string {
     return $this->getFieldString('field_p_alignment');
   }
 
   /**
-   * Sets the alignment.
+   * Sets the 'Alignment' value.
    *
    * @param string|null $value
-   *   The alignment, or NULL to empty the field.
+   *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_p_alignment')]
   public function setAlignment(?string $value): static {
     $this->set('field_p_alignment', $value);
 
@@ -54,21 +59,23 @@ class Divider extends AbstractParagraph implements ImageFieldInterface, ThemeFie
   }
 
   /**
-   * Gets the size.
+   * Gets the 'Size' value.
    *
    * @return string|null
-   *   The size, or NULL when the field is empty.
+   *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_p_size')]
   public function getSize(): ?string {
     return $this->getFieldString('field_p_size');
   }
 
   /**
-   * Sets the size.
+   * Sets the 'Size' value.
    *
    * @param string|null $value
-   *   The size, or NULL to empty the field.
+   *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_p_size')]
   public function setSize(?string $value): static {
     $this->set('field_p_size', $value);
 

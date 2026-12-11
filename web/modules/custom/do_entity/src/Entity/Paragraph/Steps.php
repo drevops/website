@@ -20,7 +20,9 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'Steps' paragraph type.
+ * Bundle class for the 'Steps' paragraphs type.
+ *
+ * @generated bundle_class_generator
  */
 #[Bundle(
   entityType: 'paragraph',

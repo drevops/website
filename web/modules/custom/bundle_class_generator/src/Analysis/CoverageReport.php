@@ -1,0 +1,196 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\bundle_class_generator\Analysis;
+
+use Drupal\bundle_class_generator\Plan\PlanExporter;
+use Drupal\bundle_class_generator\Registry\FieldRegistry;
+use Drupal\Core\Extension\ModuleExtensionList;
+
+/**
+ * Reports which module covers each field of each bundle.
+ */
+final class CoverageReport {
+
+  public function __construct(
+    protected readonly ClassInspector $inspector,
+    protected readonly ModuleExtensionList $moduleList,
+  ) {}
+
+  /**
+   * Builds the coverage of every bundle in a registry.
+   *
+   * @param \Drupal\bundle_class_generator\Registry\FieldRegistry $registry
+   *   The fields to check against.
+   * @param list<string> $bundles
+   *   Bundles to keep, or an empty list for every bundle.
+   * @param list<string> $exclude
+   *   Field names or patterns that need no accessor, in addition to the
+   *   exclusions in the layer settings of installed modules.
+   * @param string $detect
+   *   How to find field reads, one of the ClassInspector::DETECT_* constants.
+   * @param list<string> $site_modules
+   *   Modules whose stale accessors are errors.
+   */
+  public function build(FieldRegistry $registry, array $bundles, array $exclude, string $detect, array $site_modules): CoverageResult {
+    $exclude = [...$exclude, ...$this->layerExclusions()];
+    $classes = $this->inspector->bundleClasses(array_keys($registry->entityTypes()), $bundles);
+    $rows = [];
+
+    foreach ($registry->bundles() as $bundle) {
+      if ($bundles !== [] && !in_array($bundle->name, $bundles, TRUE)) {
+        continue;
+      }
+
+      $class = $classes[$bundle->entityType][$bundle->name] ?? '';
+      $known = array_map(static fn($field): string => $field->name, $registry->fields($bundle->entityType));
+      $reads = [];
+
+      foreach ($class === '' ? [] : $this->inspector->accessors($class, $detect) as $accessor) {
+        // A parsed read counts only when it names a field of the entity type,
+        // so base fields such as 'title' are not taken for stale accessors.
+        if ($accessor->marked || in_array($accessor->field, $known, TRUE)) {
+          $reads[$accessor->field][] = $accessor;
+        }
+      }
+
+      $base = ['entity_type' => $bundle->entityType, 'bundle' => $bundle->name, 'class' => $class];
+
+      foreach ($bundle->fields as $field_name) {
+        $accessors = $reads[$field_name] ?? [];
+        $status = match (TRUE) {
+          $accessors !== [] => CoverageResult::COVERED,
+          $this->matches($field_name, $exclude) => CoverageResult::EXCLUDED,
+          default => CoverageResult::UNCOVERED,
+        };
+        $rows[] = $base + ['field' => $field_name, 'status' => $status] + $this->describe($accessors);
+      }
+
+      foreach (array_diff_key($reads, array_flip($bundle->fields)) as $field_name => $accessors) {
+        $rows[] = $base + ['field' => (string) $field_name, 'status' => CoverageResult::STALE] + $this->describe($accessors);
+      }
+    }
+
+    return new CoverageResult($rows, $site_modules);
+  }
+
+  /**
+   * Renders a coverage result.
+   *
+   * @param \Drupal\bundle_class_generator\Analysis\CoverageResult $result
+   *   The result.
+   * @param string $format
+   *   'table', 'markdown' or 'json'.
+   * @param list<string> $modules
+   *   Modules to keep in the per-module section, or an empty list for all.
+   * @param string $show
+   *   Rows to keep in the combined section: 'all' or a status.
+   */
+  public function render(CoverageResult $result, string $format, array $modules = [], string $show = 'all'): string {
+    $per_module = [];
+
+    foreach ($result->rows as $row) {
+      if ($row['status'] !== CoverageResult::COVERED) {
+        continue;
+      }
+
+      foreach ($row['modules'] as $module) {
+        if ($modules === [] || in_array($module, $modules, TRUE)) {
+          $per_module[$module][$row['entity_type'] . '.' . $row['field']][] = $row['bundle'];
+        }
+      }
+    }
+
+    ksort($per_module);
+    $rows = array_values(array_filter($result->rows, static fn(array $row): bool => $show === 'all' || $row['status'] === $show));
+    $totals = $result->totals();
+
+    if ($format === 'json') {
+      return json_encode(['modules' => $per_module, 'bundles' => $rows, 'totals' => $totals, 'failures' => $result->failures()], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+    }
+
+    $markdown = $format === 'markdown';
+    $output = $markdown ? "## Coverage per module\n\n" : "Coverage per module\n\n";
+
+    foreach ($per_module as $module => $fields) {
+      ksort($fields);
+      $output .= ($markdown ? '### ' : '') . $module . "\n\n";
+      $output .= TextTable::render(['Field', 'Bundles'], array_map(static fn(string $field, array $bundles): array => [$field, implode(', ', array_unique($bundles))], array_keys($fields), $fields), $markdown) . "\n";
+    }
+
+    $output .= $markdown ? "## Coverage per bundle\n\n" : "Coverage per bundle\n\n";
+    $output .= TextTable::render(['Bundle', 'Class', 'Field', 'Status', 'Accessors', 'Modules'], array_map(static fn(array $row): array => [
+      $row['entity_type'] . '.' . $row['bundle'],
+      $row['class'] === '' ? '(none)' : $row['class'],
+      $row['field'],
+      $row['status'],
+      implode(', ', $row['accessors']),
+      implode(', ', $row['modules']),
+    ], $rows), $markdown);
+    $output .= "\n" . implode(', ', array_map(static fn(string $status, int $count): string => sprintf('%d %s', $count, $status), array_keys($totals), $totals)) . ".\n";
+
+    foreach ($result->failures() as $failure) {
+      $output .= '[error] ' . $failure . "\n";
+    }
+
+    return $output;
+  }
+
+  /**
+   * Describes the accessors of 1 field.
+   *
+   * @param list<\Drupal\bundle_class_generator\Analysis\AccessorInfo> $accessors
+   *   The accessors.
+   *
+   * @return array{accessors: list<string>, modules: list<string>}
+   *   The method names and the modules declaring them.
+   */
+  protected function describe(array $accessors): array {
+    $methods = array_values(array_unique(array_map(static fn(AccessorInfo $accessor): string => $accessor->method . '()', $accessors)));
+    $modules = array_values(array_unique(array_map(static fn(AccessorInfo $accessor): string => $accessor->module, $accessors)));
+    sort($methods);
+    sort($modules);
+
+    return ['accessors' => $methods, 'modules' => $modules];
+  }
+
+  /**
+   * Checks whether a field name matches any pattern.
+   *
+   * @param string $field_name
+   *   The field name.
+   * @param list<string> $patterns
+   *   Field names or patterns with '*'.
+   */
+  protected function matches(string $field_name, array $patterns): bool {
+    foreach ($patterns as $pattern) {
+      if (fnmatch($pattern, $field_name)) {
+        return TRUE;
+      }
+    }
+
+    return FALSE;
+  }
+
+  /**
+   * Collects the exclusions in the layer settings of installed modules.
+   *
+   * @return list<string>
+   *   The field names and patterns.
+   */
+  protected function layerExclusions(): array {
+    $exclude = [];
+
+    foreach ($this->moduleList->getAllInstalledInfo() as $info) {
+      $settings = $info[PlanExporter::INFO_KEY] ?? NULL;
+
+      if (is_array($settings) && is_array($settings['exclude'] ?? NULL)) {
+        array_push($exclude, ...array_map(strval(...), $settings['exclude']));
+      }
+    }
+
+    return $exclude;
+  }
+
+}

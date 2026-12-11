@@ -8,6 +8,7 @@ module:
   block: 0
   block_content: 0
   breakpoint: 0
+  bundle_class_generator: 0
   captcha: 0
   ckeditor5: 0
   clamav: 0

@@ -10,7 +10,9 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\TopicsFieldInterface;
 
 /**
- * Bundle class for the 'Snippet' paragraph type.
+ * Bundle class for the 'Snippet' paragraphs type.
+ *
+ * @generated bundle_class_generator
  */
 class Snippet extends AbstractParagraph implements LinkFieldInterface, SummaryFieldInterface, ThemeFieldInterface, TitleFieldInterface, TopicsFieldInterface {
 

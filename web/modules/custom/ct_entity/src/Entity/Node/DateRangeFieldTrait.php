@@ -4,19 +4,23 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity\Node;
 
+use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
 
 /**
- * Provides the date range fields of nodes.
+ * Provides the date range fields of content items.
  *
  * Implements \Drupal\ct_entity\Entity\DateRangeFieldInterface by reading
  * 'field_c_n_date_range'.
+ *
+ * @generated bundle_class_generator
  */
 trait DateRangeFieldTrait {
 
   /**
    * {@inheritdoc}
    */
+  #[ReadsField('field_c_n_date_range')]
   public function getDateRange(): ?DateRangeItem {
     $item = $this->getFieldItems('field_c_n_date_range')?->first();
 
@@ -26,6 +30,7 @@ trait DateRangeFieldTrait {
   /**
    * {@inheritdoc}
    */
+  #[ReadsField('field_c_n_date_range')]
   public function setDateRange(?string $start, ?string $end = NULL): static {
     if ($start !== NULL && $end === NULL) {
       throw new \InvalidArgumentException('A date range needs an end.');

@@ -8,6 +8,8 @@ use Drupal\node\NodeInterface;
 
 /**
  * Defines the reference fields of paragraphs.
+ *
+ * @generated bundle_class_generator
  */
 interface ReferenceFieldInterface {
 

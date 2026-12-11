@@ -1,0 +1,24 @@
+{# A single-value boolean field. #}
+{% block get %}
+{% embed 'partials/method.twig' with {summary: 'Checks the ' ~ a.label ~ ' setting.', fallback: 'Checks the setting.', return: 'bool', return_description: 'TRUE when the setting is on, FALSE when it is off or empty.'} %}
+{% block signature %}get{{ a.method }}(): bool{% endblock %}
+{% block body %}return $this->getFieldBoolean('{{ a.field }}');{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block set %}
+{% embed 'partials/method.twig' with {summary: 'Sets the ' ~ a.label ~ ' setting.', fallback: 'Sets the setting.', params: {'bool $value': 'TRUE to turn the setting on.'}} %}
+{% block signature %}set{{ a.method }}(bool $value): static{% endblock %}
+{% block body %}$this->set('{{ a.field }}', $value);
+
+    return $this;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block test_value %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'get{{ a.method }}', 'getFieldBoolean', '{{ a.field }}', TRUE];
+{% endblock %}
+
+{% block test_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', [TRUE], '{{ a.field }}', TRUE];
+{% endblock %}

@@ -8,7 +8,9 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'Manual list' paragraph type.
+ * Bundle class for the 'Manual list' paragraphs type.
+ *
+ * @generated bundle_class_generator
  */
 class ManualList extends AbstractParagraph implements
   BackgroundFieldInterface,

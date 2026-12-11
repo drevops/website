@@ -9,7 +9,9 @@ use Drupal\ct_entity\Entity\SummaryFieldInterface;
 use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
- * Bundle class for the 'Fast fact card' paragraph type.
+ * Bundle class for the 'Fast fact card' paragraphs type.
+ *
+ * @generated bundle_class_generator
  */
 class FastFactCard extends AbstractParagraph implements
   IconFieldInterface,

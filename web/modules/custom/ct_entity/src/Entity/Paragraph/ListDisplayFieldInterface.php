@@ -8,6 +8,8 @@ use Drupal\link\LinkItemInterface;
 
 /**
  * Defines the list display fields of paragraphs.
+ *
+ * @generated bundle_class_generator
  */
 interface ListDisplayFieldInterface {
 

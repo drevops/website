@@ -1,0 +1,46 @@
+{#
+  Lays out 1 accessor method. The embedding accessor template fills the
+  signature and body blocks, and passes the docblock parts as variables.
+
+  mode: 'declaration' for an interface, 'implementation' for a trait, or
+  'method' for a plain method on a bundle class.
+#}
+{% if mode == 'implementation' %}
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('{{ a.field }}')]
+  public function {{ block('signature') }} {
+    {{ block('body') }}
+  }
+{% else %}
+  /**
+   * {{ summary|length <= 77 ? summary : fallback }}
+{% if params|default([]) %}
+   *
+{% for param, description in params %}
+   * @param {{ param }}
+{{ description|bcg_wrap('   *   ') }}
+{% endfor %}
+{% endif %}
+{% if return|default('') %}
+   *
+   * @return {{ return }}
+{{ return_description|bcg_wrap('   *   ') }}
+{% endif %}
+{% if throws|default('') %}
+   *
+   * @throws \InvalidArgumentException
+{{ throws|bcg_wrap('   *   ') }}
+{% endif %}
+   */
+{% if mode == 'method' %}
+  #[ReadsField('{{ a.field }}')]
+  public function {{ block('signature') }} {
+    {{ block('body') }}
+  }
+{% else %}
+  public function {{ block('signature') }};
+{% endif %}
+{% endif %}
+{% if false %}{% block signature %}{% endblock %}{% block body %}{% endblock %}{% endif %}

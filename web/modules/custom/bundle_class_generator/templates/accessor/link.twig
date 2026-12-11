@@ -1,0 +1,24 @@
+{# A single-value link field. #}
+{% block get %}
+{% embed 'partials/method.twig' with {summary: 'Gets the ' ~ a.label ~ ' link.', fallback: 'Gets the link.', return: '\\Drupal\\link\\LinkItemInterface|null', return_description: 'The link item, or NULL when the field is empty.'} %}
+{% block signature %}get{{ a.method }}(): ?LinkItemInterface{% endblock %}
+{% block body %}return $this->getFieldLinks('{{ a.field }}')[0] ?? NULL;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block set %}
+{% embed 'partials/method.twig' with {summary: 'Sets the ' ~ a.label ~ ' link.', fallback: 'Sets the link.', params: {'string $uri': 'The link URI.', 'string $title': 'The link text.'}} %}
+{% block signature %}set{{ a.method }}(string $uri, string $title = ''): static{% endblock %}
+{% block body %}$this->set('{{ a.field }}', ['uri' => $uri, 'title' => $title]);
+
+    return $this;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block test_link %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'get{{ a.method }}', '{{ a.field }}'];
+{% endblock %}
+
+{% block test_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', ['https://example.com', '[TEST] Link'], '{{ a.field }}', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
+{% endblock %}

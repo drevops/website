@@ -1,0 +1,14 @@
+{# A <Concept>FieldTrait implementing 1 concept for 1 entity type. #}
+{% include 'partials/header.twig' %}
+/**
+ * Provides the {{ description }} fields of {{ entity_words }}.
+ *
+{{ ('Implements ' ~ interface ~ ' by reading ' ~ fields|bcg_sentence ~ '.')|bcg_wrap(' * ') }}
+ *
+ * @generated bundle_class_generator
+ */
+trait {{ name }}FieldTrait {
+
+{{ include('partials/accessors.twig', {mode: 'implementation'}) }}
+
+}

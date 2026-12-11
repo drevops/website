@@ -1,0 +1,35 @@
+{# A single-value date range field. #}
+{% block get %}
+{% embed 'partials/method.twig' with {summary: 'Gets the ' ~ a.label ~ ' date range.', fallback: 'Gets the date range.', return: '\\Drupal\\datetime_range\\Plugin\\Field\\FieldType\\DateRangeItem|null', return_description: 'The item carrying the start and end dates, or NULL when the field is empty.'} %}
+{% block signature %}get{{ a.method }}(): ?DateRangeItem{% endblock %}
+{% block body %}$item = $this->getFieldItems('{{ a.field }}')?->first();
+
+    return $item instanceof DateRangeItem && !$item->isEmpty() ? $item : NULL;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block set %}
+{% embed 'partials/method.twig' with {summary: 'Sets the ' ~ a.label ~ ' date range.', fallback: 'Sets the date range.', params: {'string|null $start': 'The start in the storage format of the field, or NULL to empty the field.', 'string|null $end': 'The end in the storage format of the field, required with a start.'}, throws: 'When a start is given without an end.'} %}
+{% block signature %}set{{ a.method }}(?string $start, ?string $end = NULL): static{% endblock %}
+{% block body %}if ($start !== NULL && $end === NULL) {
+      throw new \InvalidArgumentException('A date range needs an end.');
+    }
+
+    $this->set('{{ a.field }}', $start === NULL ? NULL : ['value' => $start, 'end_value' => $end]);
+
+    return $this;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block test_daterange %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'get{{ a.method }}', '{{ a.field }}'];
+{% endblock %}
+
+{% block test_daterange_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}'];
+{% endblock %}
+
+{% block test_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', ['2026-01-01T10:00:00', '2026-01-02T10:00:00'], '{{ a.field }}', ['value' => '2026-01-01T10:00:00', 'end_value' => '2026-01-02T10:00:00']];
+    yield '{{ r.alias }}::{{ a.method }} cleared' => [{{ r.alias }}::class, 'set{{ a.method }}', [NULL], '{{ a.field }}', NULL];
+{% endblock %}

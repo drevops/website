@@ -8,6 +8,8 @@ use Drupal\link\LinkItemInterface;
 
 /**
  * Defines the transcript fields of media items.
+ *
+ * @generated bundle_class_generator
  */
 interface TranscriptFieldInterface {
 

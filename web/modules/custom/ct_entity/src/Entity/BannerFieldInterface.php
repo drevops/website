@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity;
 use Drupal\media\MediaInterface;
 
 /**
- * Defines the banner appearance fields of nodes and content blocks.
+ * Defines the banner appearance fields of content items and content blocks.
+ *
+ * @generated bundle_class_generator
  */
 interface BannerFieldInterface {
 

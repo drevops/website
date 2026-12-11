@@ -16,7 +16,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 /**
  * Tests the hand-written paragraph image accessors.
  *
- * The generated field interfaces are covered by CivicthemeFieldAccessorTest.
+ * The generated field interfaces are covered by CtEntityFieldAccessorTest.
  */
 #[CoversClass(PromoCard::class)]
 #[Group('ct_entity')]

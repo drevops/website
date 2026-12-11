@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity\Paragraph;
 
+use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 use Drupal\taxonomy\TermInterface;
 
 /**
- * Bundle class for the 'Automated list' paragraph type.
+ * Bundle class for the 'Automated list' paragraphs type.
+ *
+ * @generated bundle_class_generator
  */
 class AutomatedList extends AbstractParagraph implements
   BackgroundFieldInterface,
@@ -37,6 +40,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_c_p_list_content_type')]
   public function getListContentType(): ?string {
     return $this->getFieldString('field_c_p_list_content_type');
   }
@@ -47,6 +51,7 @@ class AutomatedList extends AbstractParagraph implements
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_c_p_list_content_type')]
   public function setListContentType(?string $value): static {
     $this->set('field_c_p_list_content_type', $value);
 
@@ -59,6 +64,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return string[]
    *   The values, in field order.
    */
+  #[ReadsField('field_c_p_list_filters_exp')]
   public function getListFiltersExp(): array {
     return $this->getFieldStrings('field_c_p_list_filters_exp');
   }
@@ -69,6 +75,7 @@ class AutomatedList extends AbstractParagraph implements
    * @param string[] $values
    *   The values.
    */
+  #[ReadsField('field_c_p_list_filters_exp')]
   public function setListFiltersExp(array $values): static {
     $this->set('field_c_p_list_filters_exp', array_values($values));
 
@@ -81,6 +88,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_c_p_list_item_theme')]
   public function getListItemTheme(): ?string {
     return $this->getFieldString('field_c_p_list_item_theme');
   }
@@ -91,6 +99,7 @@ class AutomatedList extends AbstractParagraph implements
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_c_p_list_item_theme')]
   public function setListItemTheme(?string $value): static {
     $this->set('field_c_p_list_item_theme', $value);
 
@@ -103,6 +112,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_c_p_list_item_view_as')]
   public function getListItemViewAs(): ?string {
     return $this->getFieldString('field_c_p_list_item_view_as');
   }
@@ -113,6 +123,7 @@ class AutomatedList extends AbstractParagraph implements
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_c_p_list_item_view_as')]
   public function setListItemViewAs(?string $value): static {
     $this->set('field_c_p_list_item_view_as', $value);
 
@@ -125,6 +136,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return int|null
    *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_c_p_list_limit')]
   public function getListLimit(): ?int {
     return $this->getFieldInteger('field_c_p_list_limit');
   }
@@ -135,6 +147,7 @@ class AutomatedList extends AbstractParagraph implements
    * @param int|null $value
    *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_c_p_list_limit')]
   public function setListLimit(?int $value): static {
     $this->set('field_c_p_list_limit', $value);
 
@@ -147,6 +160,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_c_p_list_limit_type')]
   public function getListLimitType(): ?string {
     return $this->getFieldString('field_c_p_list_limit_type');
   }
@@ -157,6 +171,7 @@ class AutomatedList extends AbstractParagraph implements
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_c_p_list_limit_type')]
   public function setListLimitType(?string $value): static {
     $this->set('field_c_p_list_limit_type', $value);
 
@@ -169,6 +184,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return \Drupal\taxonomy\TermInterface[]
    *   The entities, keyed by field delta.
    */
+  #[ReadsField('field_c_p_list_site_sections')]
   public function getListSiteSections(): array {
     return array_filter($this->getFieldReferencedEntities('field_c_p_list_site_sections'), static fn(mixed $entity): bool => $entity instanceof TermInterface);
   }
@@ -179,6 +195,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return int[]
    *   The target IDs, in field order, without loading the entities.
    */
+  #[ReadsField('field_c_p_list_site_sections')]
   public function getListSiteSectionIds(): array {
     return $this->getFieldTargetIds('field_c_p_list_site_sections');
   }
@@ -189,6 +206,7 @@ class AutomatedList extends AbstractParagraph implements
    * @param \Drupal\taxonomy\TermInterface[] $values
    *   The entities.
    */
+  #[ReadsField('field_c_p_list_site_sections')]
   public function setListSiteSections(array $values): static {
     $this->set('field_c_p_list_site_sections', array_values($values));
 
@@ -201,6 +219,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return \Drupal\taxonomy\TermInterface[]
    *   The entities, keyed by field delta.
    */
+  #[ReadsField('field_c_p_list_topics')]
   public function getListTopics(): array {
     return array_filter($this->getFieldReferencedEntities('field_c_p_list_topics'), static fn(mixed $entity): bool => $entity instanceof TermInterface);
   }
@@ -211,6 +230,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return int[]
    *   The target IDs, in field order, without loading the entities.
    */
+  #[ReadsField('field_c_p_list_topics')]
   public function getListTopicIds(): array {
     return $this->getFieldTargetIds('field_c_p_list_topics');
   }
@@ -221,6 +241,7 @@ class AutomatedList extends AbstractParagraph implements
    * @param \Drupal\taxonomy\TermInterface[] $values
    *   The entities.
    */
+  #[ReadsField('field_c_p_list_topics')]
   public function setListTopics(array $values): static {
     $this->set('field_c_p_list_topics', array_values($values));
 
@@ -233,6 +254,7 @@ class AutomatedList extends AbstractParagraph implements
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_c_p_list_type')]
   public function getListType(): ?string {
     return $this->getFieldString('field_c_p_list_type');
   }
@@ -243,6 +265,7 @@ class AutomatedList extends AbstractParagraph implements
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_c_p_list_type')]
   public function setListType(?string $value): static {
     $this->set('field_c_p_list_type', $value);
 

@@ -1,0 +1,451 @@
+{#
+  The unit test of a layer's generated accessors. Each accessor kind adds
+  rows to the providers it names through its test_* blocks. A provider
+  without rows fails, so its test and the imports only it uses are dropped.
+#}
+{% set names = ['value', 'link', 'date', 'daterange', 'daterange_setter', 'image', 'image_setter', 'entity', 'entity_setter', 'entities', 'entities_setter', 'setter'] %}
+{% set rows_by = {} %}
+{% for name in names %}
+{% set lines = [] %}
+{% for r in rows %}
+{% set a = r.a %}
+{% set kind = 'accessor/' ~ a.kind ~ '.twig' %}
+{% if block('test_' ~ name, kind) is defined %}
+{% set line = block('test_' ~ name, kind)|trim("\n") %}
+{% if line %}
+{% set lines = lines|merge([line]) %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% set rows_by = rows_by|merge({(name): lines|join("\n")}) %}
+{% endfor %}
+{% set has = {
+  value: rows_by.value != '',
+  link: rows_by.link != '',
+  date: rows_by.date != '',
+  daterange: rows_by.daterange != '',
+  image: rows_by.image != '',
+  entity: rows_by.entity != '',
+  entities: rows_by.entities != '',
+  setter: rows_by.setter != '',
+} %}
+{% set all = imports|merge(['Drupal\\Tests\\UnitTestCase', 'PHPUnit\\Framework\\Attributes\\CoversClass', 'PHPUnit\\Framework\\Attributes\\DataProvider', 'PHPUnit\\Framework\\Attributes\\Group', 'PHPUnit\\Framework\\MockObject\\MockObject']) %}
+{% if has.date %}{% set all = all|merge(['Drupal\\Core\\Datetime\\DrupalDateTime']) %}{% endif %}
+{% if has.entity or has.entities %}{% set all = all|merge(['Drupal\\Core\\Entity\\EntityInterface']) %}{% endif %}
+{% if has.daterange or has.image %}{% set all = all|merge(['Drupal\\Core\\Field\\FieldItemListInterface']) %}{% endif %}
+{% if has.daterange %}{% set all = all|merge(['Drupal\\datetime_range\\Plugin\\Field\\FieldType\\DateRangeItem']) %}{% endif %}
+{% if has.image %}{% set all = all|merge(['Drupal\\image\\Plugin\\Field\\FieldType\\ImageItem', 'Drupal\\file\\FileInterface']) %}{% endif %}
+{% if has.link %}{% set all = all|merge(['Drupal\\link\\LinkItemInterface']) %}{% endif %}
+{% include 'partials/header.twig' with {imports: all|bcg_sort_imports} %}
+/**
+ * Tests the accessors of the generated {{ module }} bundle classes.
+ *
+ * @generated bundle_class_generator
+ */
+{% for alias in covers %}
+#[CoversClass({{ alias }}::class)]
+{% endfor %}
+#[Group('{{ module }}')]
+class {{ class_name }} extends UnitTestCase {
+
+{% if has.value %}
+  /**
+   * Tests a getter that returns the value its typed reader resolves.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param non-empty-string $reader
+   *   The typed reader the getter delegates to.
+   * @param string $field_name
+   *   The field the getter reads.
+   * @param mixed $value
+   *   The value the reader returns.
+   */
+  #[DataProvider('dataProviderValueGetter')]
+  public function testValueGetter(string $class, string $getter, string $reader, string $field_name, mixed $value): void {
+    $entity = $this->mockEntity($class, [$reader]);
+    $entity->expects($this->once())->method($reader)->with($field_name)->willReturn($value);
+
+    $this->assertSame($value, $entity->{$getter}());
+  }
+
+  /**
+   * Data provider for testValueGetter.
+   */
+  public static function dataProviderValueGetter(): \Iterator {
+{{ rows_by.value }}
+  }
+
+{% endif %}
+{% if has.link %}
+  /**
+   * Tests a single-link getter returns the first link item.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param string $field_name
+   *   The field the getter reads.
+   */
+  #[DataProvider('dataProviderLinkGetter')]
+  public function testLinkGetter(string $class, string $getter, string $field_name): void {
+    $link = $this->createMock(LinkItemInterface::class);
+
+    $entity = $this->mockEntity($class, ['getFieldLinks']);
+    $entity->method('getFieldLinks')->with($field_name)->willReturnOnConsecutiveCalls([$link], []);
+
+    $this->assertSame($link, $entity->{$getter}());
+    $this->assertNull($entity->{$getter}(), 'An empty field resolves to NULL.');
+  }
+
+  /**
+   * Data provider for testLinkGetter.
+   */
+  public static function dataProviderLinkGetter(): \Iterator {
+{{ rows_by.link }}
+  }
+
+{% endif %}
+{% if has.date %}
+  /**
+   * Tests a date getter returns the date its reader resolves.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param string $field_name
+   *   The field the getter reads.
+   */
+  #[DataProvider('dataProviderDateGetter')]
+  public function testDateGetter(string $class, string $getter, string $field_name): void {
+    $date = $this->createMock(DrupalDateTime::class);
+
+    $entity = $this->mockEntity($class, ['getFieldDate']);
+    $entity->method('getFieldDate')->with($field_name)->willReturnOnConsecutiveCalls($date, NULL);
+
+    $this->assertSame($date, $entity->{$getter}());
+    $this->assertNull($entity->{$getter}(), 'An empty field resolves to NULL.');
+  }
+
+  /**
+   * Data provider for testDateGetter.
+   */
+  public static function dataProviderDateGetter(): \Iterator {
+{{ rows_by.date }}
+  }
+
+{% endif %}
+{% if has.daterange %}
+  /**
+   * Tests a date range getter returns only a filled item.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param string $field_name
+   *   The field the getter reads.
+   */
+  #[DataProvider('dataProviderDateRangeGetter')]
+  public function testDateRangeGetter(string $class, string $getter, string $field_name): void {
+    $filled = $this->createMock(DateRangeItem::class);
+    $filled->method('isEmpty')->willReturn(FALSE);
+    $empty = $this->createMock(DateRangeItem::class);
+    $empty->method('isEmpty')->willReturn(TRUE);
+    $filled_list = $this->createMock(FieldItemListInterface::class);
+    $filled_list->method('first')->willReturn($filled);
+    $empty_list = $this->createMock(FieldItemListInterface::class);
+    $empty_list->method('first')->willReturn($empty);
+
+    $entity = $this->mockEntity($class, ['getFieldItems']);
+    $entity->method('getFieldItems')->with($field_name)->willReturnOnConsecutiveCalls($filled_list, $empty_list, NULL);
+
+    $this->assertSame($filled, $entity->{$getter}());
+    $this->assertNull($entity->{$getter}(), 'An empty item resolves to NULL.');
+    $this->assertNull($entity->{$getter}(), 'A missing field resolves to NULL.');
+  }
+
+  /**
+   * Data provider for testDateRangeGetter.
+   */
+  public static function dataProviderDateRangeGetter(): \Iterator {
+{{ rows_by.daterange }}
+  }
+
+  /**
+   * Tests a date range setter refuses a start without an end.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   */
+  #[DataProvider('dataProviderDateRangeSetterRejectsMissingEnd')]
+  public function testDateRangeSetterRejectsMissingEnd(string $class, string $setter): void {
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->never())->method('set');
+
+    $this->expectException(\InvalidArgumentException::class);
+
+    $entity->{$setter}('2026-01-01T10:00:00');
+  }
+
+  /**
+   * Data provider for testDateRangeSetterRejectsMissingEnd.
+   */
+  public static function dataProviderDateRangeSetterRejectsMissingEnd(): \Iterator {
+{{ rows_by.daterange_setter }}
+  }
+
+{% endif %}
+{% if has.image %}
+  /**
+   * Tests an image getter returns only a filled item.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param string $field_name
+   *   The field the getter reads.
+   */
+  #[DataProvider('dataProviderImageGetter')]
+  public function testImageGetter(string $class, string $getter, string $field_name): void {
+    $filled = $this->createMock(ImageItem::class);
+    $filled->method('isEmpty')->willReturn(FALSE);
+    $empty = $this->createMock(ImageItem::class);
+    $empty->method('isEmpty')->willReturn(TRUE);
+    $filled_list = $this->createMock(FieldItemListInterface::class);
+    $filled_list->method('first')->willReturn($filled);
+    $empty_list = $this->createMock(FieldItemListInterface::class);
+    $empty_list->method('first')->willReturn($empty);
+
+    $entity = $this->mockEntity($class, ['getFieldItems']);
+    $entity->method('getFieldItems')->with($field_name)->willReturnOnConsecutiveCalls($filled_list, $empty_list, NULL);
+
+    $this->assertSame($filled, $entity->{$getter}());
+    $this->assertNull($entity->{$getter}(), 'An empty item resolves to NULL.');
+    $this->assertNull($entity->{$getter}(), 'A missing field resolves to NULL.');
+  }
+
+  /**
+   * Data provider for testImageGetter.
+   */
+  public static function dataProviderImageGetter(): \Iterator {
+{{ rows_by.image }}
+  }
+
+  /**
+   * Tests an image setter writes the file and its alternative text.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param string $field_name
+   *   The field the setter writes.
+   */
+  #[DataProvider('dataProviderImageSetter')]
+  public function testImageSetter(string $class, string $setter, string $field_name): void {
+    $file = $this->createMock(FileInterface::class);
+    $file->method('id')->willReturn(42);
+
+    $expected = [['target_id' => 42, 'alt' => '[TEST] Alt'], NULL];
+
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->exactly(2))->method('set')->willReturnCallback(function (string $name, mixed $value) use ($entity, $field_name, &$expected): MockObject {
+      $this->assertSame($field_name, $name);
+      $this->assertSame(array_shift($expected), $value);
+
+      return $entity;
+    });
+
+    $this->assertSame($entity, $entity->{$setter}($file, '[TEST] Alt'));
+    $this->assertSame($entity, $entity->{$setter}(NULL));
+  }
+
+  /**
+   * Data provider for testImageSetter.
+   */
+  public static function dataProviderImageSetter(): \Iterator {
+{{ rows_by.image_setter }}
+  }
+
+{% endif %}
+{% if has.entity %}
+  /**
+   * Tests a single-reference getter keeps only an entity of its own type.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param string $field_name
+   *   The field the getter reads.
+   * @param class-string<\Drupal\Core\Entity\EntityInterface> $type
+   *   The entity type the getter returns.
+   */
+  #[DataProvider('dataProviderEntityGetter')]
+  public function testEntityGetter(string $class, string $getter, string $field_name, string $type): void {
+    $expected = $this->createMock($type);
+
+    $entity = $this->mockEntity($class, ['getFieldReferencedEntity']);
+    $entity->method('getFieldReferencedEntity')->with($field_name)->willReturnOnConsecutiveCalls($expected, $this->createMock(EntityInterface::class), NULL);
+
+    $this->assertSame($expected, $entity->{$getter}());
+    $this->assertNull($entity->{$getter}(), 'An entity of another type is dropped.');
+    $this->assertNull($entity->{$getter}(), 'An empty field resolves to NULL.');
+  }
+
+  /**
+   * Data provider for testEntityGetter.
+   */
+  public static function dataProviderEntityGetter(): \Iterator {
+{{ rows_by.entity }}
+  }
+
+  /**
+   * Tests a single-reference setter writes the entity it receives.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param string $field_name
+   *   The field the setter writes.
+   * @param class-string<\Drupal\Core\Entity\EntityInterface> $type
+   *   The entity type the setter accepts.
+   */
+  #[DataProvider('dataProviderEntitySetter')]
+  public function testEntitySetter(string $class, string $setter, string $field_name, string $type): void {
+    $value = $this->createMock($type);
+
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->once())->method('set')->with($field_name, $value)->willReturnSelf();
+
+    $this->assertSame($entity, $entity->{$setter}($value));
+  }
+
+  /**
+   * Data provider for testEntitySetter.
+   */
+  public static function dataProviderEntitySetter(): \Iterator {
+{{ rows_by.entity_setter }}
+  }
+
+{% endif %}
+{% if has.entities %}
+  /**
+   * Tests a multi-reference getter keeps only entities of its own type.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param string $field_name
+   *   The field the getter reads.
+   * @param class-string<\Drupal\Core\Entity\EntityInterface> $type
+   *   The entity type the getter returns.
+   */
+  #[DataProvider('dataProviderEntitiesGetter')]
+  public function testEntitiesGetter(string $class, string $getter, string $field_name, string $type): void {
+    $first = $this->createMock($type);
+    $last = $this->createMock($type);
+
+    $entity = $this->mockEntity($class, ['getFieldReferencedEntities']);
+    $entity->method('getFieldReferencedEntities')->with($field_name)->willReturn([0 => $first, 1 => $this->createMock(EntityInterface::class), 2 => $last]);
+
+    $this->assertSame([0 => $first, 2 => $last], $entity->{$getter}());
+  }
+
+  /**
+   * Data provider for testEntitiesGetter.
+   */
+  public static function dataProviderEntitiesGetter(): \Iterator {
+{{ rows_by.entities }}
+  }
+
+  /**
+   * Tests a multi-reference setter writes the entities it receives in order.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param string $field_name
+   *   The field the setter writes.
+   * @param class-string<\Drupal\Core\Entity\EntityInterface> $type
+   *   The entity type the setter accepts.
+   */
+  #[DataProvider('dataProviderEntitiesSetter')]
+  public function testEntitiesSetter(string $class, string $setter, string $field_name, string $type): void {
+    $first = $this->createMock($type);
+    $last = $this->createMock($type);
+
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->once())->method('set')->with($field_name, [$first, $last])->willReturnSelf();
+
+    $this->assertSame($entity, $entity->{$setter}([3 => $first, 7 => $last]));
+  }
+
+  /**
+   * Data provider for testEntitiesSetter.
+   */
+  public static function dataProviderEntitiesSetter(): \Iterator {
+{{ rows_by.entities_setter }}
+  }
+
+{% endif %}
+{% if has.setter %}
+  /**
+   * Tests a setter writes the value it receives to its field.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param array $arguments
+   *   The arguments passed to the setter.
+   * @param string $field_name
+   *   The field the setter writes.
+   * @param mixed $expected
+   *   The value written to the field.
+   */
+  #[DataProvider('dataProviderSetter')]
+  public function testSetter(string $class, string $setter, array $arguments, string $field_name, mixed $expected): void {
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->once())->method('set')->with($field_name, $expected)->willReturnSelf();
+
+    $this->assertSame($entity, $entity->{$setter}(...$arguments));
+  }
+
+  /**
+   * Data provider for testSetter.
+   */
+  public static function dataProviderSetter(): \Iterator {
+{{ rows_by.setter }}
+  }
+
+{% endif %}
+  /**
+   * Creates a bundle class mock that stubs only the given methods.
+   *
+   * @param class-string<T> $class
+   *   The bundle class.
+   * @param list<non-empty-string> $methods
+   *   The methods to stub.
+   *
+   * @return T&\PHPUnit\Framework\MockObject\MockObject
+   *   The mock.
+   *
+   * @template T of object
+   */
+  protected function mockEntity(string $class, array $methods): MockObject {
+    return $this->getMockBuilder($class)->disableOriginalConstructor()->onlyMethods($methods)->getMock();
+  }
+
+}

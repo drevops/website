@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity\Paragraph;
 
+use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\link\LinkItemInterface;
 
 /**
@@ -11,12 +12,15 @@ use Drupal\link\LinkItemInterface;
  *
  * Implements \Drupal\ct_entity\Entity\LinkFieldInterface by reading
  * 'field_c_p_link'.
+ *
+ * @generated bundle_class_generator
  */
 trait LinkFieldTrait {
 
   /**
    * {@inheritdoc}
    */
+  #[ReadsField('field_c_p_link')]
   public function getLink(): ?LinkItemInterface {
     return $this->getFieldLinks('field_c_p_link')[0] ?? NULL;
   }
@@ -24,6 +28,7 @@ trait LinkFieldTrait {
   /**
    * {@inheritdoc}
    */
+  #[ReadsField('field_c_p_link')]
   public function setLink(string $uri, string $title = ''): static {
     $this->set('field_c_p_link', ['uri' => $uri, 'title' => $title]);
 

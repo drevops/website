@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity\Paragraph;
 
+use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'iFrame' paragraph type.
+ * Bundle class for the 'iFrame' paragraphs type.
+ *
+ * @generated bundle_class_generator
  */
 class Iframe extends AbstractParagraph implements BackgroundFieldInterface, ThemeFieldInterface, VerticalSpacingFieldInterface {
 
@@ -27,6 +30,7 @@ class Iframe extends AbstractParagraph implements BackgroundFieldInterface, Them
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_c_p_height')]
   public function getHeight(): ?string {
     return $this->getFieldString('field_c_p_height');
   }
@@ -37,6 +41,7 @@ class Iframe extends AbstractParagraph implements BackgroundFieldInterface, Them
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_c_p_height')]
   public function setHeight(?string $value): static {
     $this->set('field_c_p_height', $value);
 
@@ -49,6 +54,7 @@ class Iframe extends AbstractParagraph implements BackgroundFieldInterface, Them
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_c_p_url')]
   public function getUrl(): ?string {
     return $this->getFieldString('field_c_p_url');
   }
@@ -59,6 +65,7 @@ class Iframe extends AbstractParagraph implements BackgroundFieldInterface, Them
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_c_p_url')]
   public function setUrl(?string $value): static {
     $this->set('field_c_p_url', $value);
 
@@ -71,6 +78,7 @@ class Iframe extends AbstractParagraph implements BackgroundFieldInterface, Them
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
+  #[ReadsField('field_c_p_width')]
   public function getWidth(): ?string {
     return $this->getFieldString('field_c_p_width');
   }
@@ -81,6 +89,7 @@ class Iframe extends AbstractParagraph implements BackgroundFieldInterface, Them
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
+  #[ReadsField('field_c_p_width')]
   public function setWidth(?string $value): static {
     $this->set('field_c_p_width', $value);
 

@@ -1,0 +1,16 @@
+{# The abstract base class of 1 entity type's bundle classes. #}
+{% include 'partials/header.twig' %}
+/**
+ * Base class for {{ label }} bundle classes.
+ */
+abstract class {{ name }} extends {{ core_class }} implements {{ interface }} {
+
+  use BundleGuardTrait;
+  use FieldTrait;
+
+  /**
+   * The machine name of the bundle the class represents.
+   */
+  public const ?string BUNDLE = NULL;
+
+}

@@ -8,7 +8,9 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\TopicsFieldInterface;
 
 /**
- * Bundle class for the 'Slider slide' paragraph type.
+ * Bundle class for the 'Slider slide' paragraphs type.
+ *
+ * @generated bundle_class_generator
  */
 class SliderSlide extends AbstractParagraph implements
   ContentFieldInterface,

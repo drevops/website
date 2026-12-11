@@ -6,6 +6,8 @@ namespace Drupal\ct_entity\Entity;
 
 /**
  * Defines the component theme fields of content blocks and paragraphs.
+ *
+ * @generated bundle_class_generator
  */
 interface ThemeFieldInterface {
 

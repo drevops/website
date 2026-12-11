@@ -8,6 +8,8 @@ use Drupal\Core\Datetime\DrupalDateTime;
 
 /**
  * Defines the date fields of paragraphs.
+ *
+ * @generated bundle_class_generator
  */
 interface DateFieldInterface {
 

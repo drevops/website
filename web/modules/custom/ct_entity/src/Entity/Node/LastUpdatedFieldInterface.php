@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\Core\Datetime\DrupalDateTime;
 
 /**
- * Defines the last updated fields of nodes.
+ * Defines the last updated fields of content items.
+ *
+ * @generated bundle_class_generator
  */
 interface LastUpdatedFieldInterface {
 

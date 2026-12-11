@@ -1,0 +1,12 @@
+{# A <Concept>FieldInterface declaring the accessors of 1 concept. #}
+{% include 'partials/header.twig' %}
+/**
+ * Defines the {{ description }} fields of {{ entity_words|bcg_sentence }}.
+ *
+ * @generated bundle_class_generator
+ */
+interface {{ name }}FieldInterface {
+
+{{ include('partials/accessors.twig', {mode: 'declaration'}) }}
+
+}
