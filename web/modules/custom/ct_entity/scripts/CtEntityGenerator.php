@@ -238,6 +238,7 @@ final class CtEntityGenerator {
       $interfaces++;
 
       foreach (array_keys($concept['entity_types']) as $entity_type) {
+        $entity_type = (string) $entity_type;
         $this->write('/src/Entity/' . self::ENTITY_TYPES[$entity_type][0] . '/' . $name . 'FieldTrait.php', $this->renderTrait($name, $concept, $entity_type));
       }
     }
