@@ -99,7 +99,7 @@ The `docs/` directory contains **what** applies to this project:
 
 - `docs/development.md` - Coding agreements: function visibility and using `drupal_helpers`
 - `docs/content-types.md` - Adding custom node bundles and the theme layer they need
-- `docs/bundle-classes.md` - The `ct_entity` and `do_entity` layers: bundle classes, field interfaces and what belongs in them
+- `docs/bundle-classes.md` - The `ct_entity` and `do_entity` layers: bundle classes, field interfaces, what belongs in them and the `bundle_class_generator` commands that generate them
 - `docs/brand-colours.md` - The brand palette, where it lives and how to change it
 - `docs/automated-lists.md` - Automated list component and its pagination
 - `docs/testing.md` - Testing conventions and agreements

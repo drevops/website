@@ -1,0 +1,15 @@
+{#
+  Renders the methods of every accessor in the given mode, separated by a
+  blank line. Every interface, trait and class renders its methods here, so
+  a signature cannot differ between the files.
+#}
+{% set parts = [] %}
+{% for a in accessors %}
+{% set kind = 'accessor/' ~ a.kind ~ '.twig' %}
+{% set parts = parts|merge([block('get', kind)|trim('\n')]) %}
+{% if a.id_getter %}
+{% set parts = parts|merge([block('ids', kind)|trim('\n')]) %}
+{% endif %}
+{% set parts = parts|merge([block('set', kind)|trim('\n')]) %}
+{% endfor %}
+{{- parts|join('\n\n') -}}

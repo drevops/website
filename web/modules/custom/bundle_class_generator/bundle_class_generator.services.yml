@@ -1,0 +1,67 @@
+services:
+  _defaults:
+    autowire: true
+
+  bundle_class_generator.entity_type_resolver:
+    class: Drupal\bundle_class_generator\Registry\EntityTypeResolver
+  Drupal\bundle_class_generator\Registry\EntityTypeResolverInterface: '@bundle_class_generator.entity_type_resolver'
+
+  bundle_class_generator.site_source:
+    class: Drupal\bundle_class_generator\Registry\SiteFieldSource
+
+  bundle_class_generator.registry_factory:
+    class: Drupal\bundle_class_generator\Registry\RegistryFactory
+    arguments:
+      $fieldSource: '@bundle_class_generator.site_source'
+      $root: '%app.root%'
+  Drupal\bundle_class_generator\Registry\RegistryFactory: '@bundle_class_generator.registry_factory'
+
+  bundle_class_generator.plan_loader:
+    class: Drupal\bundle_class_generator\Plan\PlanLoader
+  Drupal\bundle_class_generator\Plan\PlanLoader: '@bundle_class_generator.plan_loader'
+
+  bundle_class_generator.manifest_repository:
+    class: Drupal\bundle_class_generator\Manifest\ManifestRepository
+    arguments:
+      $moduleExtensionList: '@extension.list.module'
+      $root: '%app.root%'
+  Drupal\bundle_class_generator\Manifest\ManifestRepository: '@bundle_class_generator.manifest_repository'
+
+  bundle_class_generator.plan_exporter:
+    class: Drupal\bundle_class_generator\Plan\PlanExporter
+  Drupal\bundle_class_generator\Plan\PlanExporter: '@bundle_class_generator.plan_exporter'
+
+  bundle_class_generator.scheme.concept_trait:
+    class: Drupal\bundle_class_generator\Scheme\ConceptTraitScheme
+  Drupal\bundle_class_generator\Scheme\ConceptTraitScheme: '@bundle_class_generator.scheme.concept_trait'
+
+  bundle_class_generator.plan_runner:
+    class: Drupal\bundle_class_generator\PlanRunner
+    arguments:
+      $moduleExtensionList: '@extension.list.module'
+      $root: '%app.root%'
+  Drupal\bundle_class_generator\PlanRunner: '@bundle_class_generator.plan_runner'
+
+  bundle_class_generator.class_inspector:
+    class: Drupal\bundle_class_generator\Analysis\ClassInspector
+    arguments:
+      $root: '%app.root%'
+  Drupal\bundle_class_generator\Analysis\ClassInspector: '@bundle_class_generator.class_inspector'
+
+  bundle_class_generator.coverage_report:
+    class: Drupal\bundle_class_generator\Analysis\CoverageReport
+  Drupal\bundle_class_generator\Analysis\CoverageReport: '@bundle_class_generator.coverage_report'
+
+  bundle_class_generator.diagram_builder:
+    class: Drupal\bundle_class_generator\Analysis\DiagramBuilder
+  Drupal\bundle_class_generator\Analysis\DiagramBuilder: '@bundle_class_generator.diagram_builder'
+
+  bundle_class_generator.migration_report:
+    class: Drupal\bundle_class_generator\Analysis\MigrationReport
+    arguments:
+      $root: '%app.root%'
+  Drupal\bundle_class_generator\Analysis\MigrationReport: '@bundle_class_generator.migration_report'
+
+  bundle_class_generator.generator:
+    class: Drupal\bundle_class_generator\Generator\Generator
+  Drupal\bundle_class_generator\Generator\Generator: '@bundle_class_generator.generator'

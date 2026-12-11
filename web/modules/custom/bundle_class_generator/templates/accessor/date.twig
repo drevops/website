@@ -1,0 +1,24 @@
+{# A single-value date field. #}
+{% block get %}
+{% embed 'partials/method.twig' with {summary: 'Gets the ' ~ a.label ~ ' date.', fallback: 'Gets the date.', return: '\\Drupal\\Core\\Datetime\\DrupalDateTime|null', return_description: 'The date, or NULL when the field is empty.'} %}
+{% block signature %}get{{ a.method }}(): ?{{ a.names.DrupalDateTime }}{% endblock %}
+{% block body %}return $this->getFieldDate('{{ a.field }}');{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block set %}
+{% embed 'partials/method.twig' with {summary: 'Sets the ' ~ a.label ~ ' date.', fallback: 'Sets the date.', params: {'string|null $value': 'The date in the storage format of the field, or NULL to empty the field.'}} %}
+{% block signature %}set{{ a.method }}(?string $value): static{% endblock %}
+{% block body %}$this->set('{{ a.field }}', $value);
+
+    return $this;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block test_date %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'get{{ a.method }}', '{{ a.field }}'];
+{% endblock %}
+
+{% block test_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', ['2026-01-01'], '{{ a.field }}', '2026-01-01'];
+{% endblock %}

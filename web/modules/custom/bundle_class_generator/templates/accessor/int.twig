@@ -1,0 +1,24 @@
+{# A single-value integer or list_integer field. #}
+{% block get %}
+{% embed 'partials/method.twig' with {summary: 'Gets the ' ~ a.label ~ ' value.', fallback: 'Gets the value.', return: 'int|null', return_description: 'The value, or NULL when the field is empty.'} %}
+{% block signature %}get{{ a.method }}(): ?int{% endblock %}
+{% block body %}return $this->getFieldInteger('{{ a.field }}');{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block set %}
+{% embed 'partials/method.twig' with {summary: 'Sets the ' ~ a.label ~ ' value.', fallback: 'Sets the value.', params: {'int|null $value': 'The value, or NULL to empty the field.'}} %}
+{% block signature %}set{{ a.method }}(?int $value): static{% endblock %}
+{% block body %}$this->set('{{ a.field }}', $value);
+
+    return $this;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block test_value %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'get{{ a.method }}', 'getFieldInteger', '{{ a.field }}', 3];
+{% endblock %}
+
+{% block test_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', [3], '{{ a.field }}', 3];
+{% endblock %}

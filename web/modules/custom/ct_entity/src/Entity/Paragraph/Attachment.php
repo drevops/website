@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 use Drupal\media\MediaInterface;
 
 /**
- * Bundle class for the 'Attachment' paragraph type.
+ * Bundle class for the 'Attachment' paragraphs type.
  */
 class Attachment extends AbstractParagraph implements
   BackgroundFieldInterface,

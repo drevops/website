@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\media\MediaInterface;
 
 /**
- * Bundle class for the 'Publication card' paragraph type.
+ * Bundle class for the 'Publication card' paragraphs type.
  */
 class PublicationCard extends AbstractParagraph implements ImageFieldInterface, SummaryFieldInterface, ThemeFieldInterface, TitleFieldInterface {
 

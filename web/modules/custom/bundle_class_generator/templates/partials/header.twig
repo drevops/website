@@ -1,0 +1,13 @@
+{# Opens a PHP file: strict types, the namespace and the sorted imports. #}
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+{% for import in imports %}
+use {{ import }};
+{% endfor %}
+{% if imports %}
+
+{% endif %}

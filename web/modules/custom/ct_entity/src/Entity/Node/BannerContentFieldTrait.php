@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\paragraphs\ParagraphInterface;
 
 /**
- * Provides the banner content fields of nodes.
+ * Provides the banner content fields of content items.
  *
  * Implements BannerContentFieldInterface by reading 'field_c_n_banner_title',
  * 'field_c_n_banner_hide_breadcrumb', 'field_c_n_banner_components' and

@@ -21,4 +21,28 @@ class Basic extends AbstractBlockContent {
    */
   public const string BUNDLE = 'basic';
 
+  /**
+   * Gets the 'Body' markup.
+   *
+   * @return string|null
+   *   The unfiltered markup, or NULL when the field is empty.
+   */
+  public function getBody(): ?string {
+    return $this->getFieldString('body');
+  }
+
+  /**
+   * Sets the 'Body' markup.
+   *
+   * @param string|null $value
+   *   The markup, or NULL to empty the field.
+   * @param string|null $format
+   *   The text format ID, or NULL for the fallback format.
+   */
+  public function setBody(?string $value, ?string $format = NULL): static {
+    $this->set('body', $value === NULL ? NULL : ['value' => $value, 'format' => $format]);
+
+    return $this;
+  }
+
 }

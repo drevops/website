@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity;
 
 /**
- * Defines the summary fields of nodes and paragraphs.
+ * Defines the summary fields of content items and paragraphs.
  */
 interface SummaryFieldInterface {
 

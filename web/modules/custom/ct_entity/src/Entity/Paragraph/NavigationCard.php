@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\SummaryFieldInterface;
 use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
- * Bundle class for the 'Navigation card' paragraph type.
+ * Bundle class for the 'Navigation card' paragraphs type.
  */
 class NavigationCard extends AbstractParagraph implements
   ImageFieldInterface,

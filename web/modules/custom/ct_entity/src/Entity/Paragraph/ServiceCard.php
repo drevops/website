@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
- * Bundle class for the 'Service card' paragraph type.
+ * Bundle class for the 'Service card' paragraphs type.
  */
 class ServiceCard extends AbstractParagraph implements LinksFieldInterface, ThemeFieldInterface, TitleFieldInterface {
 

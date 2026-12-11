@@ -52,16 +52,16 @@ use Drupal\ct_entity\Entity\Paragraph\SubjectCardRef;
 use Drupal\ct_entity\Entity\Paragraph\Webform;
 
 /**
- * Assigns the CivicTheme bundle classes to bundles no other class claims.
+ * Assigns this module's bundle classes to bundles no other class claims.
  *
  * The classes carry no #[Bundle] attribute: core applies attributes before
- * this alter hook, so a site class declared with #[Bundle] for the same bundle
- * is already in place and is kept.
+ * this alter hook, so a class declared with #[Bundle] for the same bundle is
+ * already in place and is kept.
  */
 final class EntityBundleInfoAlterHook {
 
   /**
-   * CivicTheme bundle classes, keyed by entity type ID.
+   * The bundle classes of this module, keyed by entity type ID.
    */
   public const array CLASSES = [
     'block_content' => [
@@ -132,7 +132,7 @@ final class EntityBundleInfoAlterHook {
       }
 
       foreach ($classes as $class) {
-        // A site without this CivicTheme bundle gets no class entry for it.
+        // A site without the bundle gets no class entry for it.
         if (isset($bundles[$entity_type_id][$class::BUNDLE])) {
           $bundles[$entity_type_id][$class::BUNDLE]['class'] ??= $class;
         }

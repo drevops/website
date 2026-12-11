@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 use Drupal\webform\WebformInterface;
 
 /**
- * Bundle class for the 'Webform' paragraph type.
+ * Bundle class for the 'Webform' paragraphs type.
  */
 class Webform extends AbstractParagraph implements BackgroundFieldInterface, ThemeFieldInterface, VerticalSpacingFieldInterface {
 

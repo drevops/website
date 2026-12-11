@@ -1,0 +1,66 @@
+format: 1
+generated_at: '2026-01-01T00:00:00Z'
+plan:
+  scheme: concept_trait
+  source: dir
+  source_dir: modules/custom/bundle_class_generator/tests/fixtures/config
+  registration: fill_in
+  entity_types:
+    node:
+      prefixes:
+        - field_bcg_
+  bundle_prefixes:
+    - bcg_
+  concepts:
+    Subtitle:
+      scope: node
+      methods:
+        Subtitle:
+          node: field_bcg_subtitle
+files:
+  src/Entity/Node/Event.php:
+    hash: e52d4de684d768bf
+    members:
+      'import Drupal\user\UserInterface': 6b6077dbf3e4a2d6
+      doc: 55c1bc9f5cd35725
+      declaration: 0c1a6ac909cde19c
+      'implements SubtitleFieldInterface': e59976b4f81e1617
+      'trait SubtitleFieldTrait': 64b5bf1a713f4c15
+      'const BUNDLE': ff9ed9745c006cb6
+      'method getOrganiser': 7f7c18559cbe46de
+      'method setOrganiser': 31355bda524776a0
+  src/Entity/Node/Story.php:
+    hash: e56d0f2912050196
+    members:
+      doc: e6e58596e688e7b1
+      declaration: f6ebad91d918d28b
+      'implements SubtitleFieldInterface': e59976b4f81e1617
+      'trait SubtitleFieldTrait': 64b5bf1a713f4c15
+      'const BUNDLE': fba4bbe3833d0a93
+      'method getFeatured': 4bb3694a98e87ea9
+      'method setFeatured': 6cd743f8550a98d1
+  src/Entity/Node/SubtitleFieldInterface.php:
+    hash: bfa76add1bfb9724
+    members:
+      doc: 60c26feece9f719a
+      declaration: 59daca8a42c0030f
+      'method getSubtitle': 6fecb1fe86e6558e
+      'method setSubtitle': 1a23380991569df5
+  src/Entity/Node/SubtitleFieldTrait.php:
+    hash: 3864ed0f4e4da3da
+    members:
+      doc: d4cfc437e42954fc
+      declaration: 8906182d64014d8e
+      'method getSubtitle': 3673a9fbd4efd73e
+      'method setSubtitle': babd8da29917f5a2
+  src/Hook/EntityBundleInfoAlterHook.php:
+    hash: eb0cf374e75a0311
+    members:
+      'import Drupal\bcg_test_generated\Entity\Node\Event': 391a5f3beb80f03b
+      'import Drupal\bcg_test_generated\Entity\Node\Story': 2a30e1c15db76a85
+      'import Drupal\Core\Hook\Attribute\Hook': 5d960b9b23947cba
+      doc: 278da970899b5e39
+      declaration: f8f632edbb6f5968
+      'const CLASSES': 066077d2f5dd0bd6
+      'method alter': 92dda06bf1e3bc05
+checksum: 8a929c3cbc9a4aaf

@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 use Drupal\paragraphs\ParagraphInterface as UpstreamParagraphInterface;
 
 /**
- * Bundle class for the 'Accordion' paragraph type.
+ * Bundle class for the 'Accordion' paragraphs type.
  */
 class Accordion extends AbstractParagraph implements BackgroundFieldInterface, ExpandFieldInterface, ThemeFieldInterface, VerticalSpacingFieldInterface {
 

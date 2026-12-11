@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
- * Bundle class for the 'Slider reference slide' paragraph type.
+ * Bundle class for the 'Slider reference slide' paragraphs type.
  */
 class SliderSlideRef extends AbstractParagraph implements ImagePositionFieldInterface, ReferenceFieldInterface, ThemeFieldInterface {
 

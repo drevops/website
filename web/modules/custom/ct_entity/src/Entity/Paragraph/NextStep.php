@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'Next step' paragraph type.
+ * Bundle class for the 'Next step' paragraphs type.
  */
 class NextStep extends AbstractParagraph implements
   ContentFieldInterface,

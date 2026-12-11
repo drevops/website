@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
- * Bundle class for the 'Snippet reference' paragraph type.
+ * Bundle class for the 'Snippet reference' paragraphs type.
  */
 class SnippetRef extends AbstractParagraph implements ReferenceFieldInterface, ThemeFieldInterface {
 

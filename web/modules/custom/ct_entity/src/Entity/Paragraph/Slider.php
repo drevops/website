@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 use Drupal\paragraphs\ParagraphInterface as UpstreamParagraphInterface;
 
 /**
- * Bundle class for the 'Slider' paragraph type.
+ * Bundle class for the 'Slider' paragraphs type.
  */
 class Slider extends AbstractParagraph implements BackgroundFieldInterface, ThemeFieldInterface, TitleFieldInterface, VerticalSpacingFieldInterface {
 

@@ -8,7 +8,7 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'Message' paragraph type.
+ * Bundle class for the 'Message' paragraphs type.
  */
 class Message extends AbstractParagraph implements
   BackgroundFieldInterface,

@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
 
 /**
- * Provides the date range fields of nodes.
+ * Provides the date range fields of content items.
  *
  * Implements \Drupal\ct_entity\Entity\DateRangeFieldInterface by reading
  * 'field_c_n_date_range'.

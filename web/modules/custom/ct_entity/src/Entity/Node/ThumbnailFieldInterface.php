@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\media\MediaInterface;
 
 /**
- * Defines the thumbnail fields of nodes.
+ * Defines the thumbnail fields of content items.
  */
 interface ThumbnailFieldInterface {
 

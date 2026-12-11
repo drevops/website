@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Node;
 
 /**
- * Defines the body fields of nodes.
+ * Defines the body fields of content items.
  */
 interface BodyFieldInterface {
 

@@ -1,0 +1,8 @@
+langcode: en
+status: true
+id: node.bcg_story.field_bcg_featured
+field_name: field_bcg_featured
+entity_type: node
+bundle: bcg_story
+label: '[TEST] Featured'
+field_type: boolean

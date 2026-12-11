@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 use Drupal\taxonomy\TermInterface;
 
 /**
- * Bundle class for the 'Automated list' paragraph type.
+ * Bundle class for the 'Automated list' paragraphs type.
  */
 class AutomatedList extends AbstractParagraph implements
   BackgroundFieldInterface,

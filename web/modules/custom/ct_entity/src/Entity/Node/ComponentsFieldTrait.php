@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\paragraphs\ParagraphInterface;
 
 /**
- * Provides the components fields of nodes.
+ * Provides the components fields of content items.
  *
  * Implements \Drupal\ct_entity\Entity\ComponentsFieldInterface by reading
  * 'field_c_n_components'.

@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 use Drupal\link\LinkItemInterface;
 
 /**
- * Bundle class for the 'Map' paragraph type.
+ * Bundle class for the 'Map' paragraphs type.
  */
 class Map extends AbstractParagraph implements BackgroundFieldInterface, ThemeFieldInterface, VerticalSpacingFieldInterface {
 

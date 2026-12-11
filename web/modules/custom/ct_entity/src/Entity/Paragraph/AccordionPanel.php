@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
- * Bundle class for the 'Accordion panel' paragraph type.
+ * Bundle class for the 'Accordion panel' paragraphs type.
  */
 class AccordionPanel extends AbstractParagraph implements ContentFieldInterface, ExpandFieldInterface, TitleFieldInterface {
 

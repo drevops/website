@@ -8,7 +8,7 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'Content' paragraph type.
+ * Bundle class for the 'Content' paragraphs type.
  */
 class Content extends AbstractParagraph implements BackgroundFieldInterface, ContentFieldInterface, ThemeFieldInterface, VerticalSpacingFieldInterface {
 

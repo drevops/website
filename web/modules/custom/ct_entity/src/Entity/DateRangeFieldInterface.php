@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity;
 use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
 
 /**
- * Defines the date range fields of nodes and paragraphs.
+ * Defines the date range fields of content items and paragraphs.
  */
 interface DateRangeFieldInterface {
 

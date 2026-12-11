@@ -8,7 +8,7 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'Callout' paragraph type.
+ * Bundle class for the 'Callout' paragraphs type.
  */
 class Callout extends AbstractParagraph implements
   ContentFieldInterface,

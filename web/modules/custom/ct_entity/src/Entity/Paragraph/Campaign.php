@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\TopicsFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'Campaign' paragraph type.
+ * Bundle class for the 'Campaign' paragraphs type.
  */
 class Campaign extends AbstractParagraph implements
   ContentFieldInterface,

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity;
 
 /**
- * Defines the vertical spacing fields of nodes and paragraphs.
+ * Defines the vertical spacing fields of content items and paragraphs.
  */
 interface VerticalSpacingFieldInterface {
 

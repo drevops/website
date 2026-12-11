@@ -1,0 +1,281 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\ct_entity\Entity;
+
+use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
+use Drupal\file\FileInterface;
+use Drupal\image\Plugin\Field\FieldType\ImageItem;
+use Drupal\link\LinkItemInterface;
+use Drupal\node\NodeInterface as UpstreamNodeInterface;
+use Drupal\user\UserInterface;
+
+/**
+ * Defines the example fields of content items and paragraphs.
+ */
+interface ExampleFieldInterface {
+
+  /**
+   * Gets the 'Heading' value.
+   *
+   * @return string|null
+   *   The value, or NULL when the field is empty.
+   */
+  public function getTitle(): ?string;
+
+  /**
+   * Sets the 'Heading' value.
+   *
+   * @param string|null $value
+   *   The value, or NULL to empty the field.
+   */
+  public function setTitle(?string $value): static;
+
+  /**
+   * Gets the value.
+   *
+   * @return string|null
+   *   The value, or NULL when the field is empty.
+   */
+  public function getLongLabel(): ?string;
+
+  /**
+   * Sets the value.
+   *
+   * @param string|null $value
+   *   The value, or NULL to empty the field.
+   */
+  public function setLongLabel(?string $value): static;
+
+  /**
+   * Gets the 'Body' markup.
+   *
+   * @return string|null
+   *   The unfiltered markup, or NULL when the field is empty.
+   */
+  public function getBody(): ?string;
+
+  /**
+   * Sets the 'Body' markup.
+   *
+   * @param string|null $value
+   *   The markup, or NULL to empty the field.
+   * @param string|null $format
+   *   The text format ID, or NULL for the fallback format.
+   */
+  public function setBody(?string $value, ?string $format = NULL): static;
+
+  /**
+   * Gets the 'Keywords' values.
+   *
+   * @return string[]
+   *   The values, in field order.
+   */
+  public function getKeywords(): array;
+
+  /**
+   * Sets the 'Keywords' values.
+   *
+   * @param string[] $values
+   *   The values.
+   */
+  public function setKeywords(array $values): static;
+
+  /**
+   * Gets the 'Weight' value.
+   *
+   * @return int|null
+   *   The value, or NULL when the field is empty.
+   */
+  public function getWeight(): ?int;
+
+  /**
+   * Sets the 'Weight' value.
+   *
+   * @param int|null $value
+   *   The value, or NULL to empty the field.
+   */
+  public function setWeight(?int $value): static;
+
+  /**
+   * Checks the 'Featured' setting.
+   *
+   * @return bool
+   *   TRUE when the setting is on, FALSE when it is off or empty.
+   */
+  public function getFeatured(): bool;
+
+  /**
+   * Sets the 'Featured' setting.
+   *
+   * @param bool $value
+   *   TRUE to turn the setting on.
+   */
+  public function setFeatured(bool $value): static;
+
+  /**
+   * Gets the 'Link' link.
+   *
+   * @return \Drupal\link\LinkItemInterface|null
+   *   The link item, or NULL when the field is empty.
+   */
+  public function getLink(): ?LinkItemInterface;
+
+  /**
+   * Sets the 'Link' link.
+   *
+   * @param string $uri
+   *   The link URI.
+   * @param string $title
+   *   The link text.
+   */
+  public function setLink(string $uri, string $title = ''): static;
+
+  /**
+   * Gets the 'Links' links.
+   *
+   * @return \Drupal\link\LinkItemInterface[]
+   *   The link items, in field order.
+   */
+  public function getLinks(): array;
+
+  /**
+   * Sets the 'Links' links.
+   *
+   * @param array<int, array{uri: string, title?: string}> $values
+   *   The links, each with a URI and optional title.
+   */
+  public function setLinks(array $values): static;
+
+  /**
+   * Gets the 'Date' date.
+   *
+   * @return \Drupal\Core\Datetime\DrupalDateTime|null
+   *   The date, or NULL when the field is empty.
+   */
+  public function getDate(): ?DrupalDateTime;
+
+  /**
+   * Sets the 'Date' date.
+   *
+   * @param string|null $value
+   *   The date in the storage format of the field, or NULL to empty the field.
+   */
+  public function setDate(?string $value): static;
+
+  /**
+   * Gets the 'Period' date range.
+   *
+   * @return \Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem|null
+   *   The item carrying the start and end dates, or NULL when the field is
+   *   empty.
+   */
+  public function getPeriod(): ?DateRangeItem;
+
+  /**
+   * Sets the 'Period' date range.
+   *
+   * @param string|null $start
+   *   The start in the storage format of the field, or NULL to empty the field.
+   * @param string|null $end
+   *   The end in the storage format of the field, required with a start.
+   *
+   * @throws \InvalidArgumentException
+   *   When a start is given without an end.
+   */
+  public function setPeriod(?string $start, ?string $end = NULL): static;
+
+  /**
+   * Gets the 'Image' image.
+   *
+   * @return \Drupal\image\Plugin\Field\FieldType\ImageItem|null
+   *   The item carrying the file and its alternative text, or NULL when the
+   *   field is empty.
+   */
+  public function getImage(): ?ImageItem;
+
+  /**
+   * Sets the 'Image' image.
+   *
+   * @param \Drupal\file\FileInterface|null $file
+   *   The image file, or NULL to empty the field.
+   * @param string $alt
+   *   The alternative text.
+   */
+  public function setImage(?FileInterface $file, string $alt = ''): static;
+
+  /**
+   * Gets the entity 'Author' references.
+   *
+   * @return \Drupal\user\UserInterface|null
+   *   The entity, or NULL when the field is empty or the entity is gone.
+   */
+  public function getAuthor(): ?UserInterface;
+
+  /**
+   * Sets the entity 'Author' references.
+   *
+   * @param \Drupal\user\UserInterface|null $value
+   *   The entity, or NULL to empty the field.
+   */
+  public function setAuthor(?UserInterface $value): static;
+
+  /**
+   * Gets the entity 'Parent page' references.
+   *
+   * @return \Drupal\node\NodeInterface|null
+   *   The entity, or NULL when the field is empty or the entity is gone.
+   */
+  public function getParentPage(): ?UpstreamNodeInterface;
+
+  /**
+   * Sets the entity 'Parent page' references.
+   *
+   * @param \Drupal\node\NodeInterface|null $value
+   *   The entity, or NULL to empty the field.
+   */
+  public function setParentPage(?UpstreamNodeInterface $value): static;
+
+  /**
+   * Gets the entities 'Topics' references.
+   *
+   * @return \Drupal\taxonomy\TermInterface[]
+   *   The entities, keyed by field delta.
+   */
+  public function getTopics(): array;
+
+  /**
+   * Sets the entities 'Topics' references.
+   *
+   * @param \Drupal\taxonomy\TermInterface[] $values
+   *   The entities.
+   */
+  public function setTopics(array $values): static;
+
+  /**
+   * Gets the entities 'Related' references.
+   *
+   * @return \Drupal\node\NodeInterface[]
+   *   The entities, keyed by field delta.
+   */
+  public function getRelated(): array;
+
+  /**
+   * Gets the IDs of the entities 'Related' references.
+   *
+   * @return int[]
+   *   The target IDs, in field order, without loading the entities.
+   */
+  public function getRelatedIds(): array;
+
+  /**
+   * Sets the entities 'Related' references.
+   *
+   * @param \Drupal\node\NodeInterface[] $values
+   *   The entities.
+   */
+  public function setRelated(array $values): static;
+
+}

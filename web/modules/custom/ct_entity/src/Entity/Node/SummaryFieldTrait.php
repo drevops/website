@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Node;
 
 /**
- * Provides the summary fields of nodes.
+ * Provides the summary fields of content items.
  *
  * Implements \Drupal\ct_entity\Entity\SummaryFieldInterface by reading
  * 'field_c_n_summary'.

@@ -11,7 +11,7 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\TopicsFieldInterface;
 
 /**
- * Bundle class for the 'Event card' paragraph type.
+ * Bundle class for the 'Event card' paragraphs type.
  */
 class EventCard extends AbstractParagraph implements
   DateRangeFieldInterface,

@@ -14,7 +14,7 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'Divider' paragraph type.
+ * Bundle class for the 'Divider' paragraphs type.
  */
 #[Bundle(
   entityType: 'paragraph',
@@ -32,20 +32,20 @@ class Divider extends AbstractParagraph implements ImageFieldInterface, ThemeFie
   public const string BUNDLE = 'divider';
 
   /**
-   * Gets the alignment.
+   * Gets the 'Alignment' value.
    *
    * @return string|null
-   *   The alignment, or NULL when the field is empty.
+   *   The value, or NULL when the field is empty.
    */
   public function getAlignment(): ?string {
     return $this->getFieldString('field_p_alignment');
   }
 
   /**
-   * Sets the alignment.
+   * Sets the 'Alignment' value.
    *
    * @param string|null $value
-   *   The alignment, or NULL to empty the field.
+   *   The value, or NULL to empty the field.
    */
   public function setAlignment(?string $value): static {
     $this->set('field_p_alignment', $value);
@@ -54,20 +54,20 @@ class Divider extends AbstractParagraph implements ImageFieldInterface, ThemeFie
   }
 
   /**
-   * Gets the size.
+   * Gets the 'Size' value.
    *
    * @return string|null
-   *   The size, or NULL when the field is empty.
+   *   The value, or NULL when the field is empty.
    */
   public function getSize(): ?string {
     return $this->getFieldString('field_p_size');
   }
 
   /**
-   * Sets the size.
+   * Sets the 'Size' value.
    *
    * @param string|null $value
-   *   The size, or NULL to empty the field.
+   *   The value, or NULL to empty the field.
    */
   public function setSize(?string $value): static {
     $this->set('field_p_size', $value);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Node;
 
 /**
- * Provides the vertical spacing fields of nodes.
+ * Provides the vertical spacing fields of content items.
  *
  * Implements \Drupal\ct_entity\Entity\VerticalSpacingFieldInterface by reading
  * 'field_c_n_vertical_spacing'.

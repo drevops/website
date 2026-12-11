@@ -12,7 +12,7 @@ use Drupal\ct_entity\Entity\Paragraph\TitleFieldTrait;
 use Drupal\ct_entity\Entity\SummaryFieldInterface;
 
 /**
- * Bundle class for the 'Step' paragraph type.
+ * Bundle class for the 'Step' paragraphs type.
  */
 #[Bundle(
   entityType: 'paragraph',
@@ -29,20 +29,20 @@ class StepsItem extends AbstractParagraph implements SummaryFieldInterface, Titl
   public const string BUNDLE = 'steps_item';
 
   /**
-   * Gets the outcome text.
+   * Gets the 'You receive' value.
    *
    * @return string|null
-   *   The outcome text, or NULL when the field is empty.
+   *   The value, or NULL when the field is empty.
    */
   public function getReceive(): ?string {
     return $this->getFieldString('field_p_receive');
   }
 
   /**
-   * Sets the outcome text.
+   * Sets the 'You receive' value.
    *
    * @param string|null $value
-   *   The outcome text, or NULL to empty the field.
+   *   The value, or NULL to empty the field.
    */
   public function setReceive(?string $value): static {
     $this->set('field_p_receive', $value);

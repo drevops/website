@@ -20,7 +20,7 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'Image list' paragraph type.
+ * Bundle class for the 'Image list' paragraphs type.
  */
 #[Bundle(
   entityType: 'paragraph',

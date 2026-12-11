@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Node;
 
 /**
- * Defines the page layout fields of nodes.
+ * Defines the page layout fields of content items.
  */
 interface PageLayoutFieldInterface {
 

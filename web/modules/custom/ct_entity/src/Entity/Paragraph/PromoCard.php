@@ -10,7 +10,7 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\TopicsFieldInterface;
 
 /**
- * Bundle class for the 'Promo card' paragraph type.
+ * Bundle class for the 'Promo card' paragraphs type.
  */
 class PromoCard extends AbstractParagraph implements
   ImageFieldInterface,

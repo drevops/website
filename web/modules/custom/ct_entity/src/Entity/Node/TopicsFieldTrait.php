@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\taxonomy\TermInterface;
 
 /**
- * Provides the topics fields of nodes.
+ * Provides the topics fields of content items.
  *
  * Implements \Drupal\ct_entity\Entity\TopicsFieldInterface by reading
  * 'field_c_n_topics'.

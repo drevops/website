@@ -1,0 +1,8 @@
+langcode: en
+status: true
+id: node.field_bcg_featured
+field_name: field_bcg_featured
+entity_type: node
+type: boolean
+settings: {  }
+cardinality: 1

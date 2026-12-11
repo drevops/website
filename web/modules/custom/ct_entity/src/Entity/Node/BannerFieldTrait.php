@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\media\MediaInterface;
 
 /**
- * Provides the banner appearance fields of nodes.
+ * Provides the banner appearance fields of content items.
  *
  * Implements \Drupal\ct_entity\Entity\BannerFieldInterface by reading
  * 'field_c_n_banner_type', 'field_c_n_banner_theme',

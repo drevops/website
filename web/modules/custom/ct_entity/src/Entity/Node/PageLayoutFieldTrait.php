@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Node;
 
 /**
- * Provides the page layout fields of nodes.
+ * Provides the page layout fields of content items.
  *
  * Implements PageLayoutFieldInterface by reading 'field_c_n_show_toc' and
  * 'field_c_n_hide_sidebar'.

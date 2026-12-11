@@ -8,7 +8,7 @@ use Drupal\ct_entity\Entity\LinkFieldInterface;
 use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
- * Bundle class for the 'Subject card' paragraph type.
+ * Bundle class for the 'Subject card' paragraphs type.
  */
 class SubjectCard extends AbstractParagraph implements ImageFieldInterface, LinkFieldInterface, ThemeFieldInterface, TitleFieldInterface {
 

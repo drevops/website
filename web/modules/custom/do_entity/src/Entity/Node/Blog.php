@@ -37,8 +37,8 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
   bundle: self::BUNDLE,
 )]
 class Blog extends AbstractNode implements
-  BannerFieldInterface,
   BannerContentFieldInterface,
+  BannerFieldInterface,
   ComponentsFieldInterface,
   HideTagsFieldInterface,
   LastUpdatedFieldInterface,

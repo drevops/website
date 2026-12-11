@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
- * Bundle class for the 'Subject reference card' paragraph type.
+ * Bundle class for the 'Subject reference card' paragraphs type.
  */
 class SubjectCardRef extends AbstractParagraph implements ReferenceFieldInterface, ThemeFieldInterface {
 

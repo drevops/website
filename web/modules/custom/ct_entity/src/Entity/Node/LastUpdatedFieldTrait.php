@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\Core\Datetime\DrupalDateTime;
 
 /**
- * Provides the last updated fields of nodes.
+ * Provides the last updated fields of content items.
  *
  * Implements LastUpdatedFieldInterface by reading 'field_c_n_show_last_updated'
  * and 'field_c_n_custom_last_updated'.

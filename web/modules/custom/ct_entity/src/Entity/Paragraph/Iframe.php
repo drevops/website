@@ -8,7 +8,7 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
- * Bundle class for the 'iFrame' paragraph type.
+ * Bundle class for the 'iFrame' paragraphs type.
  */
 class Iframe extends AbstractParagraph implements BackgroundFieldInterface, ThemeFieldInterface, VerticalSpacingFieldInterface {
 

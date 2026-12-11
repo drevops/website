@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\taxonomy\TermInterface;
 
 /**
- * Defines the site section fields of nodes.
+ * Defines the site section fields of content items.
  */
 interface SiteSectionFieldInterface {
 

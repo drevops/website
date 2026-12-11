@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity;
 
 /**
- * Defines the components fields of nodes and content blocks.
+ * Defines the components fields of content items and content blocks.
  */
 interface ComponentsFieldInterface {
 
