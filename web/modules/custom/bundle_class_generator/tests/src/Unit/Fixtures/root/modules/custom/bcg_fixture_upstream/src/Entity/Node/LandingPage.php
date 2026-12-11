@@ -7,7 +7,7 @@ namespace Drupal\bcg_fixture_upstream\Entity\Node;
 /**
  * Bundle class for the 'Home' content type.
  */
-class LandingPage extends AbstractNode {
+final class LandingPage extends AbstractNode {
 
   /**
    * {@inheritdoc}

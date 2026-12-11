@@ -348,6 +348,27 @@ class PlanResolverTest extends UnitTestCase {
   }
 
   /**
+   * Tests a field the upstream layer excludes may change shape in the site.
+   *
+   * No upstream accessor reads the field, so the site generates its own.
+   */
+  public function testResolveExcludedUpstreamFieldStoredDifferently(): void {
+    // Prepare.
+    $site = self::registry([self::nodeType(), self::paragraphType()], [
+      self::field('node.field_n_summary', 'string_long', ['event', 'page']),
+      self::field('node.field_n_body', 'integer', ['page']),
+      self::field('paragraph.field_p_title', 'string', ['card', 'teaser']),
+    ]);
+    $plan = new Plan('concept_trait', [self::upstreamLayer(['exclude' => ['field_n_body']]), self::layer('site', ['node' => ['field_n_']], ['concepts' => []])]);
+
+    // Act.
+    $layers = new PlanResolver()->resolve($plan, ['ct' => self::upstreamRegistry(), 'site' => $site]);
+
+    // Assert.
+    $this->assertSame(['node.page' => ['class' => 'Page', 'parent' => 'ct:Page', 'concepts' => [], 'plain' => ['field_n_body:Body:int:'], 'traits' => []]], self::describeBundles($layers[1]->bundles));
+  }
+
+  /**
    * Tests a bundle field the source does not describe gets no accessor.
    */
   public function testResolveSkipsUndescribedField(): void {

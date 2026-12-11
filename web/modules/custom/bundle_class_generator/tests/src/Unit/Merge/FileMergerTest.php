@@ -11,6 +11,7 @@ use Drupal\bundle_class_generator\Merge\Members;
 use Drupal\bundle_class_generator\Merge\Merged;
 use Drupal\bundle_class_generator\Merge\MergePolicy;
 use Drupal\Tests\UnitTestCase;
+use Drupal\user\UserInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -74,9 +75,16 @@ class FileMergerTest extends UnitTestCase {
     $keep_deleted = new MergePolicy(missing: MergePolicy::KEEP_DELETED);
     $keep_obsolete = new MergePolicy(obsolete: MergePolicy::KEEP);
     $unparsable = "<?php\n\nreturn 1;\n";
+    $user = "  public function getUser(): ?UserInterface {\n    return NULL;\n  }";
+    $user_edited = "  public function getUser(): ?UserInterface {\n    return \$this->user;\n  }";
+    $with_user = self::build(['imports' => ['Drupal\x\A', UserInterface::class], 'members' => [self::method('getA', 'a'), $user]]);
+    $with_user_edited = self::build(['imports' => ['Drupal\x\A', UserInterface::class], 'members' => [self::method('getA', 'a'), $user_edited]]);
+    $kept_user = self::build(['imports' => [UserInterface::class, 'Drupal\x\A'], 'members' => [self::method('getA', 'a'), $user_edited]]);
+
+    yield 'obsolete import kept for a kept method' => [$base, $with_user_edited, $with_user, $keep, MemberState::CONFLICT, $kept_user, ['import Drupal\user\UserInterface' => MemberState::OBSOLETE, 'method getUser' => MemberState::OBSOLETE_MODIFIED]];
 
     yield 'current' => [$base, $base, $base, $keep, MemberState::CURRENT, $base];
-    yield 'current, whitespace only' => [$base, str_replace('{', "{  ", $base), NULL, $keep, MemberState::CURRENT, $base];
+    yield 'trailing whitespace is an edit' => [$base, str_replace('{', "{  ", $base), NULL, $keep, MemberState::MODIFIED, str_replace('getA(): string {', 'getA(): string {  ', $base), ['method getA' => MemberState::MODIFIED]];
     yield 'stale' => [$changed, $base, $base, $keep, MemberState::STALE, $changed];
     yield 'new' => [$base, NULL, NULL, $keep, MemberState::NEW, $base];
     yield 'missing, restored' => [$base, NULL, $base, $keep, MemberState::MISSING, $base];

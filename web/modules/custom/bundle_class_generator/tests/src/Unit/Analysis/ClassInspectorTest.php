@@ -234,6 +234,8 @@ class ClassInspectorTest extends UnitTestCase {
       'setHero|field_fx_hero|' . LandingPage::class . '|' . $upstream,
     ]];
     yield 'hand-written class with inline reads' => [LegacyStory::class, [
+      'getIntro|field_fx_teaser|' . LegacyFormatTrait::class . '|' . $legacy,
+      'getLabels|field_fx_tags|' . LegacyStory::class . '|' . $legacy,
       'getSubtitle|field_fx_subtitle|' . LegacyStory::class . '|' . $legacy,
       'getTags|field_fx_categories|' . LegacyStory::class . '|' . $legacy,
       'getTeaser|field_fx_teaser|' . LegacyFormatTrait::class . '|' . $legacy,
@@ -242,6 +244,19 @@ class ClassInspectorTest extends UnitTestCase {
       'setWriter|field_fx_author_name|' . LegacyStory::class . '|' . $legacy,
     ]];
     yield 'core class' => [CoreEntity::class, []];
+  }
+
+  /**
+   * Tests finding the class or trait that declares a method.
+   */
+  public function testDeclarer(): void {
+    // Prepare.
+    $inspector = $this->createInspector();
+    $alias = new \ReflectionMethod(LegacyStory::class, 'getIntro');
+
+    // Act and assert.
+    $this->assertSame(LegacyFormatTrait::class, $inspector->declarer($alias, [LegacyFormatTrait::class]), 'An alias resolves to the trait method it renames.');
+    $this->assertNull($inspector->declarer($alias, []), 'A trait method without its trait in the list has no declarer.');
   }
 
   /**

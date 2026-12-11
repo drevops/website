@@ -69,12 +69,12 @@ final readonly class Members {
   }
 
   /**
-   * Hashes text, ignoring line endings and trailing whitespace.
+   * Hashes text, ignoring line endings and the newlines around it.
+   *
+   * Whitespace inside a line counts, because it can sit in a string literal.
    */
   public static function hash(string $text): string {
-    $lines = array_map(rtrim(...), explode("\n", str_replace("\r\n", "\n", $text)));
-
-    return substr(hash('sha256', trim(implode("\n", $lines), "\n")), 0, 16);
+    return substr(hash('sha256', trim(str_replace("\r\n", "\n", $text), "\n")), 0, 16);
   }
 
 }

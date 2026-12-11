@@ -120,6 +120,7 @@ final readonly class FileMerger {
       }
     }
 
+    $choices = $this->keepUsedImports($choices, $old);
     $edits = [];
     $removed = FALSE;
     $imports = [];
@@ -177,6 +178,43 @@ final readonly class FileMerger {
     }
 
     return new Merged($state, $content, $states, $failures);
+  }
+
+  /**
+   * Keeps a dropped disk import that a member kept from disk still names.
+   *
+   * @param array<string, string> $choices
+   *   The version each member takes, keyed by member key.
+   * @param \Drupal\bundle_class_generator\Merge\Members $old
+   *   The file on disk.
+   *
+   * @return array<string, string>
+   *   The choices, with those imports taken from disk.
+   */
+  protected function keepUsedImports(array $choices, Members $old): array {
+    $kept = '';
+
+    foreach ($choices as $key => $choice) {
+      if ($choice === self::DISK && !str_starts_with($key, 'import ')) {
+        $kept .= $old->text($key) . "\n";
+      }
+    }
+
+    foreach ($choices as $key => $choice) {
+      if ($choice !== self::NONE || !str_starts_with($key, 'import ') || !isset($old->ranges[$key])) {
+        continue;
+      }
+
+      foreach (explode(', ', substr($key, strlen('import '))) as $import) {
+        $name = (string) preg_replace('/^.* as |^.*\\\\/', '', $import);
+
+        if (preg_match('/\b' . preg_quote($name, '/') . '\b/', $kept) === 1) {
+          $choices[$key] = self::DISK;
+        }
+      }
+    }
+
+    return $choices;
   }
 
   /**

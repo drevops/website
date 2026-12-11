@@ -24,6 +24,19 @@ trait RelatedFieldTrait {
   }
 
   /**
+   * Sets the related content and its fallback together.
+   *
+   * @param array<int, mixed> $values
+   *   The related content.
+   */
+  public function setRelatedPair(array $values): static {
+    $this->set('field_fx_related', $values);
+    $this->set('field_fx_fallback', $values);
+
+    return $this;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function setRelated(array $values): static {

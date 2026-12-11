@@ -153,8 +153,11 @@ final class ClassInspector {
         continue;
       }
 
-      foreach ($this->fieldReadParser->parse($this->source($method)) as $field) {
-        $accessors[] = new AccessorInfo($method->getName(), $field, $declarer, self::moduleOf($declarer));
+      $source = $this->source($method);
+      $direct = $this->fieldReadParser->directReads($source);
+
+      foreach ($this->fieldReadParser->parse($source) as $field) {
+        $accessors[] = new AccessorInfo($method->getName(), $field, $declarer, self::moduleOf($declarer), in_array($field, $direct, TRUE));
       }
     }
 
@@ -185,8 +188,12 @@ final class ClassInspector {
       return $method->getDeclaringClass()->getName();
     }
 
+    // An alias such as 'getTeaser as getIntro' names a method the trait lacks.
+    $aliases = $method->getDeclaringClass()->getTraitAliases();
+    $name = isset($aliases[$method->getName()]) ? explode('::', $aliases[$method->getName()])[1] : $method->getName();
+
     foreach ($traits as $trait) {
-      if (new \ReflectionClass($trait)->getFileName() === $file && method_exists($trait, $method->getName())) {
+      if (new \ReflectionClass($trait)->getFileName() === $file && method_exists($trait, $name)) {
         return $trait;
       }
     }

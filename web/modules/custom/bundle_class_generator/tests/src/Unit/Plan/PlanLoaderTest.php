@@ -111,6 +111,11 @@ class PlanLoaderTest extends UnitTestCase {
     yield 'non-scalar registration' => [['layers' => [$valid + ['registration' => ['fill_in']]]], ['Layer foo has registration "array". Use "fill_in" or "attribute".']];
     yield 'no entity types' => [['layers' => [['module' => 'foo']]], ['Layer foo lists no entity types under "entity_types".']];
     yield 'entity types not a mapping' => [['layers' => [['module' => 'foo', 'entity_types' => 'node']]], ['Layer foo lists no entity types under "entity_types".']];
+    yield 'prefixes not a list' => [['layers' => [['module' => 'foo', 'entity_types' => ['node' => ['prefixes' => 'field_site_']]]]], ['Layer foo has "prefixes" for node that is not a list. Write it as a list, such as "prefixes: [field_n_]".']];
+    yield 'concept method keyed by a number' => [
+      ['layers' => [$valid + ['concepts' => ['Title' => ['methods' => ['Title' => ['field_title']]]]]]],
+      ['Layer foo: method Title of concept "Title" maps a field to "0". Key each field by entity type ID, such as "Title: { node: field_name }".'],
+    ];
     yield 'concept with a lowercase name' => [
       ['layers' => [$valid + ['concepts' => ['banner' => ['methods' => ['Title' => ['node' => 'field_title']]]]]]],
       ['Layer foo: concept "banner" needs a PascalCase name and at least 1 method.'],
@@ -287,7 +292,7 @@ class PlanLoaderTest extends UnitTestCase {
           'namespace' => 'Drupal\\site_entity\\Bundle',
           'source' => 'site',
           'registration' => 'fill_in',
-          'entity_types' => ['node' => ['prefixes' => 'not a list']],
+          'entity_types' => ['node' => []],
         ],
       ],
     ];

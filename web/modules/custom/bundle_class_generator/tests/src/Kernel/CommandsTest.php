@@ -88,17 +88,21 @@ class CommandsTest extends BundleClassGeneratorKernelTestBase {
     $this->assertSame(1, $command->export('bcg_test_generated', $options));
     $this->assertStringContainsString('[error] Module bcg_test_generated already has a bundle_class_generator.manifest.yml.', $this->buffer->fetch());
 
-    $this->assertSame(0, $command->export('bcg_test_generated', ['force' => TRUE] + $options));
-    $this->assertStringContainsString('bcg_test_generated/bundle_class_generator.manifest.yml.', $this->buffer->fetch());
-    $this->assertStringContainsString('source_dir: ' . self::FIXTURE_DIR, (string) file_get_contents($manifest), 'Settings not given as options are kept from the manifest.');
-    $this->assertStringContainsString('Subtitle:', (string) file_get_contents($manifest));
+    try {
+      $this->assertSame(0, $command->export('bcg_test_generated', ['force' => TRUE] + $options));
+      $this->assertStringContainsString('bcg_test_generated/bundle_class_generator.manifest.yml.', $this->buffer->fetch());
+      $this->assertStringContainsString('source_dir: ' . self::FIXTURE_DIR, (string) file_get_contents($manifest), 'Settings not given as options are kept from the manifest.');
+      $this->assertStringContainsString('Subtitle:', (string) file_get_contents($manifest));
 
-    unlink($manifest);
-    $this->container->get('bundle_class_generator.manifest_repository')->reset();
-    $this->assertSame(0, $command->export('bcg_test_generated', ['source-dir' => self::FIXTURE_DIR, 'entity-types' => 'node', 'exclude' => 'field_bcg_x', 'manual' => ''] + $options));
-    $this->assertStringContainsString('Created bcg_test_generated/bundle_class_generator.manifest.yml.', $this->buffer->fetch());
-    $this->assertStringContainsString('- field_bcg_x', (string) file_get_contents($manifest));
-    file_put_contents($manifest, $original);
+      unlink($manifest);
+      $this->container->get('bundle_class_generator.manifest_repository')->reset();
+      $this->assertSame(0, $command->export('bcg_test_generated', ['source-dir' => self::FIXTURE_DIR, 'entity-types' => 'node', 'exclude' => 'field_bcg_x', 'manual' => ''] + $options));
+      $this->assertStringContainsString('Created bcg_test_generated/bundle_class_generator.manifest.yml.', $this->buffer->fetch());
+      $this->assertStringContainsString('- field_bcg_x', (string) file_get_contents($manifest));
+    }
+    finally {
+      file_put_contents($manifest, $original);
+    }
 
     $this->assertSame(1, $command->export('bcg_test_missing', $options));
     $this->assertStringContainsString('[error] Module bcg_test_missing does not exist.', $this->buffer->fetch());

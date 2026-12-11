@@ -48,10 +48,10 @@ final readonly class CoverageReport {
       $reads = [];
 
       foreach ($class === '' ? [] : $this->classInspector->accessors($class) as $accessor) {
-        // A read counts when it names a field of the entity type or a field_
-        // name, so a deleted field still shows as stale while base fields
-        // such as 'title' do not.
-        if (in_array($accessor->field, $known, TRUE) || str_starts_with($accessor->field, 'field_')) {
+        // A read counts when it names a field of the entity type, or a field_
+        // name read on $this, so a deleted field still shows as stale while
+        // base fields and fields of referenced entities do not.
+        if (in_array($accessor->field, $known, TRUE) || ($accessor->direct && str_starts_with($accessor->field, 'field_'))) {
           $reads[$accessor->field][] = $accessor;
         }
       }

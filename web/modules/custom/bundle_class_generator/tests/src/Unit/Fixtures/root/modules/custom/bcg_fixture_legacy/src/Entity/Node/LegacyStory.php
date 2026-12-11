@@ -13,6 +13,7 @@ class LegacyStory extends CoreEntity {
 
   use LegacyFormatTrait {
     trimText as protected shortenText;
+    getTeaser as getIntro;
   }
 
   /**
@@ -58,6 +59,16 @@ class LegacyStory extends CoreEntity {
    */
   public function getTags(): array {
     return array_values((array) $this->get('field_fx_categories'));
+  }
+
+  /**
+   * Gets the tags.
+   *
+   * @return list<mixed>
+   *   The tags.
+   */
+  public function getLabels(): array {
+    return array_values((array) $this->get('field_fx_tags'));
   }
 
   /**

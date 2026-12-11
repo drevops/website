@@ -254,7 +254,7 @@ final class PlanResolver {
   /**
    * Reports lower-owned fields whose storage differs between the sources.
    *
-   * The lower layer generates the accessor from its own source, so a field
+   * A lower layer generates its accessors from its own source, so a field
    * whose cardinality or target differs in this layer's source would be read
    * through an accessor of the wrong shape.
    *
@@ -275,8 +275,9 @@ final class PlanResolver {
             continue;
           }
 
-          // Hand-written accessors decide for themselves how to read a field.
-          if ($this->isManualField($below, $upstream)) {
+          // Hand-written accessors decide for themselves how to read a field,
+          // and a field no lower accessor reads gets an accessor in this layer.
+          if (!in_array(FALSE, $this->lowerReaders($below, $upstream), TRUE)) {
             break;
           }
 
@@ -293,18 +294,35 @@ final class PlanResolver {
   }
 
   /**
-   * Checks whether a manual concept of a layer reads a field.
+   * Lists the accessors a layer's classes read a field through.
+   *
+   * @return list<bool>
+   *   For each accessor, whether a manual concept declares it.
    */
-  protected function isManualField(ResolvedLayer $layer, Field $field): bool {
-    foreach ($layer->concepts as $concept) {
-      foreach ($concept->manual ? $concept->accessors[$field->entityType] ?? [] : [] as $accessor) {
+  protected function lowerReaders(ResolvedLayer $layer, Field $field): array {
+    $readers = [];
+
+    foreach ($layer->bundles as $bundle) {
+      if ($bundle->bundle->entityType !== $field->entityType) {
+        continue;
+      }
+
+      foreach ($bundle->concepts as $concept) {
+        foreach ($concept->accessors[$field->entityType] ?? [] as $accessor) {
+          if ($accessor->field->name === $field->name) {
+            $readers[] = $concept->manual;
+          }
+        }
+      }
+
+      foreach ($bundle->plain as $accessor) {
         if ($accessor->field->name === $field->name) {
-          return TRUE;
+          $readers[] = FALSE;
         }
       }
     }
 
-    return FALSE;
+    return $readers;
   }
 
   /**
@@ -559,7 +577,7 @@ final class PlanResolver {
     $sources = [];
 
     foreach ($accessors as [$accessor, $label]) {
-      foreach (array_filter([$accessor->method, $accessor->idGetter]) as $method) {
+      foreach (array_filter([$accessor->method, $accessor->idGetter], static fn(?string $method): bool => $method !== NULL && $method !== '') as $method) {
         $sources[strtolower($method)][] = ['method' => $method, 'field' => $accessor->field->name, 'label' => $label];
       }
     }

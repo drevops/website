@@ -37,19 +37,12 @@ class PlanRunnerTest extends UnitTestCase {
    */
   #[DataProvider('dataProviderPlansWithoutManifests')]
   public function testPlansWithoutManifests(array $modules, string $message): void {
-    // Prepare.
-    $module_list = $this->createMock(ModuleExtensionList::class);
-    $module_list->method('getList')->willReturn([]);
-    $registry_factory = new RegistryFactory($this->createMock(EntityTypeResolverInterface::class), $this->createMock(FieldSourceInterface::class), '/[TEST] root');
-    $repository = new ManifestRepository($module_list, '/[TEST] root', $this->createMock(TimeInterface::class));
-    $runner = new PlanRunner($module_list, $registry_factory, new PlanExporter(), new Generator(), new ConceptTraitScheme(), $repository, '/[TEST] root');
-
     // Assert.
     $this->expectException(PlanException::class);
     $this->expectExceptionMessage($message);
 
     // Act.
-    $runner->plans($modules);
+    $this->createRunner()->plans($modules);
   }
 
   /**
@@ -58,6 +51,30 @@ class PlanRunnerTest extends UnitTestCase {
   public static function dataProviderPlansWithoutManifests(): \Iterator {
     yield 'every chain' => [[], 'No module has a bundle_class_generator.manifest.yml. Run "drush bcg:export MODULE" to create one.'];
     yield 'a named module' => [['site_entity'], 'Module site_entity has no bundle_class_generator.manifest.yml.'];
+  }
+
+  /**
+   * Tests a check without manifests fails instead of reporting no changes.
+   */
+  public function testCompareWithoutManifests(): void {
+    // Assert.
+    $this->expectException(PlanException::class);
+    $this->expectExceptionMessage('No module has a bundle_class_generator.manifest.yml. Run "drush bcg:export MODULE" to create one.');
+
+    // Act.
+    $this->createRunner()->compare();
+  }
+
+  /**
+   * Creates a runner over a project whose modules hold no manifest.
+   */
+  protected function createRunner(): PlanRunner {
+    $module_list = $this->createMock(ModuleExtensionList::class);
+    $module_list->method('getList')->willReturn([]);
+    $registry_factory = new RegistryFactory($this->createMock(EntityTypeResolverInterface::class), $this->createMock(FieldSourceInterface::class), '/[TEST] root');
+    $repository = new ManifestRepository($module_list, '/[TEST] root', $this->createMock(TimeInterface::class));
+
+    return new PlanRunner($module_list, $registry_factory, new PlanExporter(), new Generator(), new ConceptTraitScheme(), $repository, '/[TEST] root');
   }
 
 }

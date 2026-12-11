@@ -48,6 +48,8 @@ class MigrationReportTest extends UnitTestCase {
         'module' => 'bcg_fixture_legacy',
         'generated' => Story::class,
         'methods' => [
+          ['method' => 'getIntro', 'fields' => ['field_fx_teaser'], 'replacement' => $none],
+          ['method' => 'getLabels', 'fields' => ['field_fx_tags'], 'replacement' => $none],
           ['method' => 'getSubtitle', 'fields' => ['field_fx_subtitle'], 'replacement' => 'getSubtitle'],
           ['method' => 'getSummaryLine', 'fields' => [], 'replacement' => $none],
           ['method' => 'getTags', 'fields' => ['field_fx_categories'], 'replacement' => $none],
@@ -57,6 +59,7 @@ class MigrationReportTest extends UnitTestCase {
           ['method' => 'setWriter', 'fields' => ['field_fx_author_name'], 'replacement' => 'setAuthorName'],
         ],
         'collisions' => [
+          sprintf('getLabels() reads field_fx_tags, which getTagIds(), getTags() all read in %s. Pick the replacement by hand.', Story::class),
           sprintf('getTags() reads field_fx_categories in %s but field_fx_tags in %s.', LegacyStory::class, Story::class),
         ],
         'call_sites' => [

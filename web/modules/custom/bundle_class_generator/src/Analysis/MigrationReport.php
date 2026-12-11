@@ -187,8 +187,13 @@ final class MigrationReport {
     foreach ($declared as $method) {
       $name = $method->getName();
       $fields = $existing_reads[$name] ?? [];
-      $replacement = $this->replacement($name, $fields, $generated_reads);
+      $candidates = $this->replacements($name, $fields, $generated_reads);
+      $replacement = count($candidates) === 1 ? $candidates[0] : NULL;
       $methods[] = ['method' => $name, 'fields' => $fields, 'replacement' => $replacement];
+
+      if (count($candidates) > 1) {
+        $collisions[] = sprintf('%s() reads %s, which %s() all read in %s. Pick the replacement by hand.', $name, $fields[0], implode('(), ', $candidates), $generated);
+      }
 
       if (isset($generated_reads[$name]) && $fields !== [] && array_diff($fields, $generated_reads[$name]) !== []) {
         $collisions[] = sprintf('%s() reads %s in %s but %s in %s.', $name, implode(', ', $fields), $existing, implode(', ', $generated_reads[$name]), $generated);
@@ -215,7 +220,7 @@ final class MigrationReport {
   }
 
   /**
-   * Finds the generated method that replaces an existing one.
+   * Lists the generated methods that could replace an existing one.
    *
    * @param string $name
    *   The existing method name.
@@ -223,25 +228,30 @@ final class MigrationReport {
    *   The fields it reads.
    * @param array<string, list<string>> $generated_reads
    *   The fields each generated method reads, keyed by method name.
+   *
+   * @return list<string>
+   *   The method of the same name when it reads the same fields, otherwise
+   *   every generated method with the same verb that reads the 1 field.
    */
-  protected function replacement(string $name, array $fields, array $generated_reads): ?string {
+  protected function replacements(string $name, array $fields, array $generated_reads): array {
     if ($fields === []) {
-      return NULL;
+      return [];
     }
 
     if (isset($generated_reads[$name]) && array_diff($fields, $generated_reads[$name]) === []) {
-      return $name;
+      return [$name];
     }
 
     $verb = str_starts_with($name, 'set') ? 'set' : 'get';
+    $candidates = [];
 
     foreach ($generated_reads as $method => $generated_fields) {
       if (str_starts_with($method, $verb) && count($fields) === 1 && in_array($fields[0], $generated_fields, TRUE)) {
-        return $method;
+        $candidates[] = $method;
       }
     }
 
-    return NULL;
+    return $candidates;
   }
 
   /**
@@ -332,7 +342,7 @@ final class MigrationReport {
       $file = $manifest->directory . '/' . $path;
       $content = is_file($file) ? (string) file_get_contents($file) : '';
 
-      if (str_starts_with($path, 'src/') && preg_match('/^namespace ([^;]+);/m', $content, $namespace) && preg_match('/^class (\w+)/m', $content, $match)) {
+      if (str_starts_with($path, 'src/') && preg_match('/^namespace ([^;]+);/m', $content, $namespace) && preg_match('/^(?:(?:abstract|final|readonly) )*class (\w+)/m', $content, $match)) {
         $class = $namespace[1] . '\\' . $match[1];
 
         if (class_exists($class) && defined($class . '::BUNDLE') && constant($class . '::BUNDLE') !== NULL) {

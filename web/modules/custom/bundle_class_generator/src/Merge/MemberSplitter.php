@@ -12,6 +12,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\PropertyItem;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -37,8 +38,8 @@ final class MemberSplitter {
    * Splits code into members.
    *
    * @return \Drupal\bundle_class_generator\Merge\Members|null
-   *   The members, or NULL when the code does not parse or does not hold
-   *   exactly 1 class, interface or trait in 1 namespace.
+   *   The members, or NULL when the code does not parse, does not hold
+   *   exactly 1 class, interface or trait in 1 namespace, or groups imports.
    */
   public function split(string $code): ?Members {
     try {
@@ -61,6 +62,11 @@ final class MemberSplitter {
       return NULL;
     }
 
+    // A grouped import has no member key, so the file merges as a whole.
+    if (array_filter($namespace->stmts, static fn(Node $node): bool => $node instanceof GroupUse) !== []) {
+      return NULL;
+    }
+
     $class = $classes[0];
     $ranges = [];
     $imports_at = $namespace->name->getEndFilePos() + 2;
@@ -68,7 +74,7 @@ final class MemberSplitter {
     foreach ($namespace->stmts as $statement) {
       if ($statement instanceof Use_) {
         $names = array_map(static fn(UseItem $item): string => $item->name->toString() . ($item->alias instanceof Identifier ? ' as ' . $item->alias->toString() : ''), $statement->uses);
-        $start = $this->lineStart($code, $statement->getStartFilePos());
+        $start = $this->memberStart($code, $statement->getStartFilePos());
         $ranges['import ' . implode(', ', $names)] = [$start, $statement->getEndFilePos() + 1];
         $imports_at = $statement->getEndFilePos() + 1;
       }
@@ -77,14 +83,14 @@ final class MemberSplitter {
     $doc = $class->getDocComment();
 
     if ($doc instanceof Doc) {
-      $ranges['doc'] = [$this->lineStart($code, $doc->getStartFilePos()), $doc->getEndFilePos() + 1];
+      $ranges['doc'] = [$this->memberStart($code, $doc->getStartFilePos()), $doc->getEndFilePos() + 1];
     }
 
     $declaration_start = $class->getStartFilePos();
 
     if ($class->attrGroups !== []) {
       $last = $class->attrGroups[array_key_last($class->attrGroups)];
-      $start = $this->lineStart($code, $class->attrGroups[0]->getStartFilePos());
+      $start = $this->memberStart($code, $class->attrGroups[0]->getStartFilePos());
       $ranges['attributes'] = [$start, $last->getEndFilePos() + 1];
       $declaration_start = max($declaration_start, $last->getEndFilePos() + 1);
       $declaration_start += strspn($code, " \t\r\n", $declaration_start);
@@ -125,10 +131,21 @@ final class MemberSplitter {
         $start = min($start, $comment->getStartFilePos());
       }
 
-      $ranges[$key] = [$this->lineStart($code, $start), $statement->getEndFilePos() + 1];
+      $ranges[$key] = [$this->memberStart($code, $start), $statement->getEndFilePos() + 1];
     }
 
-    return new Members($code, $ranges, $imports_at, $implements_at, $interfaces !== [], $separator, $this->lineStart($code, $class->getEndFilePos()));
+    return new Members($code, $ranges, $imports_at, $implements_at, $interfaces !== [], $separator, $this->memberStart($code, $class->getEndFilePos()));
+  }
+
+  /**
+   * Finds where a member starting at a position begins.
+   *
+   * A member includes its indentation, but not code that shares its line.
+   */
+  protected function memberStart(string $code, int $position): int {
+    $line_start = $this->lineStart($code, $position);
+
+    return trim(substr($code, $line_start, $position - $line_start)) === '' ? $line_start : $position;
   }
 
   /**

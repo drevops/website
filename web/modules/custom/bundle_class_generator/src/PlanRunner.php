@@ -197,6 +197,11 @@ final readonly class PlanRunner {
    */
   public function compare(array $modules = [], ?string $destination = NULL, ?string $templates = NULL, bool $tests = TRUE, MergePolicy $policy = new MergePolicy()): array {
     $manifests = $this->manifests();
+
+    if ($manifests === []) {
+      throw new PlanException([sprintf('No module has a %s. Run "drush bcg:export MODULE" to create one.', Manifest::FILENAME)]);
+    }
+
     $modules = $modules === [] ? array_keys($manifests) : $modules;
 
     foreach (array_diff($modules, array_keys($manifests)) as $module) {

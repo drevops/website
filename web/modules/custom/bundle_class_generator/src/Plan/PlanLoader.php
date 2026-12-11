@@ -81,7 +81,13 @@ final class PlanLoader {
           continue;
         }
 
-        $entity_types[$entity_type_id] = $this->strings(is_array($settings) ? ($settings['prefixes'] ?? []) : []);
+        $prefixes = is_array($settings) ? ($settings['prefixes'] ?? []) : [];
+
+        if (!is_array($prefixes) || !array_is_list($prefixes)) {
+          $errors[] = sprintf('%s has "prefixes" for %s that is not a list. Write it as a list, such as "prefixes: [field_n_]".', $label, $entity_type_id);
+        }
+
+        $entity_types[$entity_type_id] = $this->strings($prefixes);
       }
 
       foreach (['bundle_prefixes', 'manual', 'exclude'] as $key) {
@@ -105,6 +111,12 @@ final class PlanLoader {
           if (!is_string($method) || !preg_match('/^[A-Z][A-Za-z0-9]*$/', $method)) {
             $errors[] = sprintf('%s: concept "%s" has the method "%s". Use a PascalCase name, such as "Title".', $label, $name, $method);
             continue;
+          }
+
+          foreach (array_keys($this->map($by_type)) as $entity_type_id) {
+            if (!is_string($entity_type_id)) {
+              $errors[] = sprintf('%s: method %s of concept "%s" maps a field to "%s". Key each field by entity type ID, such as "%s: { node: field_name }".', $label, $method, $name, $entity_type_id, $method);
+            }
           }
 
           $methods[$method] = $this->stringMap($by_type);

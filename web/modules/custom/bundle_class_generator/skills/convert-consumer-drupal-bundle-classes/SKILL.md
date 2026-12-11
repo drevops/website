@@ -22,6 +22,8 @@ Every Bash call is 1 simple command. Run Drush through `ahoy drush`. Paths insid
 
 ## Phase 1: Discover (3 agents in parallel)
 
+Before Phase 1, copy every existing manifest to `/app/.artifacts/tmp/bcg/original/<module>.manifest.yml`, and record in `/app/.artifacts/tmp/bcg/original/created.txt` each manifest the skill creates. The copies hold any edits the developer had not committed.
+
 Spawn these agents in 1 message. Each writes its result to `/app/.artifacts/tmp/bcg/`.
 
 1. **Registry agent.** Runs `ahoy drush bcg:fields --groups --format=json` for the site, and `ahoy drush bcg:fields --source=dir --dir=<source_dir> --groups --format=json` for each layer whose plan reads a directory. Writes `registry-<module>.json`.
@@ -40,11 +42,11 @@ Give 1 agent the registries, the coverage, the diagram, the status and the curre
 - Concept names are nouns, never bundle names. Interfaces are `<Concept>FieldInterface`.
 - A method that would replace a core entity method gets another name, such as `SummaryText`, because `Paragraph::getSummary()` exists.
 - A field belongs to the lowest layer whose source ships it. A site bundle cloned from an upstream bundle composes the upstream concepts instead of copying them.
-- Logic that is not a plain getter or setter goes into a hand-written trait listed under `bundles.<entity_type>.<bundle>.traits`, never into generated code.
+- Logic that is not a plain getter or setter goes into a hand-written trait listed under the bundle's single `<entity_type>.<bundle>` key, such as `bundles: { node.project: { traits: [ProjectStatusLabelTrait] } }`, never into generated code.
 - A field that needs no accessor goes into the layer's `exclude` list.
 - In `refresh` mode, change only what the fields force. Keep every existing concept and method name.
 
-The agent runs `ahoy drush bcg:validate` and fixes every error. It returns the plan diff from `git diff` on the manifests, and the judgment calls: names, borderline groupings and fields it couldn't place.
+The agent runs `ahoy drush bcg:validate` and fixes every error. It returns a plan diff against the copies in `/app/.artifacts/tmp/bcg/original/`, with the whole plan of each manifest listed in `created.txt` shown as an addition, and the judgment calls: names, borderline groupings and fields it couldn't place.
 
 ## Phase 3: Approve (the human)
 
@@ -55,7 +57,7 @@ Show the human:
 - the plan diff;
 - the judgment calls, as 1 `AskUserQuestion` call with up to 4 questions, including the workflow when the project documents none.
 
-Apply the answers, validate again and repeat until the human approves. Only the `plan` sections change before approval. On rejection, restore the manifests with `git checkout -- <manifest>`.
+Apply the answers, validate again and repeat until the human approves. Only the `plan` sections change before approval. On rejection, copy each manifest back from `/app/.artifacts/tmp/bcg/original/`, and delete only the manifests listed in `created.txt`.
 
 ## Phase 4: Generate
 
@@ -72,8 +74,9 @@ Run `ahoy drush bcg:migration <module> --format=json` and split the result by en
 
 1. Moves logic with no generated replacement into the feature module that uses it, or into a hand-written trait when it reads only the entity's own fields.
 2. Rewrites call sites to the generated accessors and the concept interfaces.
-3. Removes the old class's registration, 1 bundle at a time, so the generated class takes over.
-4. Runs the project's lint and unit tests on the files it touched. It stops and reports instead of guessing when a method's meaning is unclear.
+3. Adds each new hand-written trait to the plan, runs `ahoy drush bcg:generate` with the workflow's option and `ahoy drush cr`, and confirms the generated class exposes every method the old class's callers use.
+4. Removes the old class's registration, 1 bundle at a time, so the generated class takes over.
+5. Runs the project's lint and unit tests on the files it touched. It stops and reports instead of guessing when a method's meaning is unclear.
 
 ## Phase 6: Verify (1 agent)
 

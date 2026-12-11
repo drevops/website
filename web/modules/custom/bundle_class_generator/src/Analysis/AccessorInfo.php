@@ -20,12 +20,16 @@ final readonly class AccessorInfo {
    *   The class or trait declaring the method.
    * @param string $module
    *   The module of the declarer.
+   * @param bool $direct
+   *   Whether the method reads the field on $this rather than on another
+   *   entity, such as a referenced one.
    */
   public function __construct(
     public string $method,
     public string $field,
     public string $declarer,
     public string $module,
+    public bool $direct = TRUE,
   ) {}
 
 }

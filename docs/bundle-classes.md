@@ -186,6 +186,8 @@ The generator compares 3 versions of each file and member: the code on disk, the
 
 A file without a record is compared with the render alone: an identical file is `current`, and a file that differs is `modified`. When the checksum doesn't match `files`, the run ignores the record the same way and writes a fresh one. A run never deletes a member or file the manifest doesn't record.
 
+`bcg:validate` reports a checksum mismatch as an error. To recover, run `ahoy drush bcg:status` and review every `modified` file it lists, then run `ahoy drush bcg:generate` to write a fresh record before you return to the regeneration steps.
+
 Merging works member by member. A run replaces an unedited method and keeps an edited one in the same file, along with custom methods, imports and interfaces. A member is kept or replaced whole, so resolve a `conflict` member by hand.
 
 To list every file and member that isn't current:
@@ -281,7 +283,7 @@ Run `ahoy drush help <command>` for every option. The following table lists the 
 
 ## Convert hand-written bundle classes
 
-On a site whose bundle classes were written by hand, create a new module with a manifest whose plan uses `fill_in` registration. Generate its classes, then install the module. Its fill-in hook leaves the existing classes in charge. Then compare each existing class with its replacement:
+On a site whose bundle classes were written by hand, create a new module with a manifest whose plan uses `fill_in` registration. Generate its classes, then install the module. Core applies `#[Bundle]` attributes before any alter hook runs, so the fill-in hook leaves the existing classes that carry `#[Bundle]` in charge. An existing class that registers through its own `hook_entity_bundle_info_alter()` has no such guarantee, because the order of the 2 hooks decides which class claims the bundle. Move that registration to `#[Bundle]` before you install the new module. Then compare each existing class with its replacement:
 
 ```bash
 ahoy drush bcg:migration ct_entity --format=markdown

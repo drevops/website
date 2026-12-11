@@ -55,7 +55,7 @@ class MembersTest extends UnitTestCase {
   public static function dataProviderHash(): \Iterator {
     yield 'identical' => ["a\nb", "a\nb", TRUE];
     yield 'line endings' => ["a\r\nb", "a\nb", TRUE];
-    yield 'trailing whitespace' => ["a  \nb\t", "a\nb", TRUE];
+    yield 'trailing whitespace, which a string literal can hold' => ["a  \nb\t", "a\nb", FALSE];
     yield 'surrounding newlines' => ["\n\na\nb\n", "a\nb", TRUE];
     yield 'indentation' => ["  a\nb", "a\nb", FALSE];
     yield 'content' => ["a\nc", "a\nb", FALSE];

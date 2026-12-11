@@ -54,7 +54,7 @@ final readonly class ConfigDirectoryFieldSource implements FieldSourceInterface 
           (int) ($storage['cardinality'] ?? 1),
           $target_type,
           $target_type === NULL ? NULL : $this->entityTypeResolver->targetInterface($target_type),
-          array_keys($instances[$field_name]),
+          array_map(strval(...), array_keys($instances[$field_name])),
         );
       }
 

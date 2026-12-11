@@ -68,6 +68,34 @@ class FieldReadParserTest extends UnitTestCase {
   }
 
   /**
+   * Tests listing only the fields a body writes through set().
+   */
+  public function testWrites(): void {
+    // Prepare.
+    $code = self::method("if (\$this->hasField('field_c') && \$this->field_d) {\n      \$this->set('field_a', \$this->get('field_b'));\n    }\n    return \$this;", 'setA');
+
+    // Act.
+    $writes = new FieldReadParser()->writes($code);
+
+    // Assert.
+    $this->assertSame(['field_a'], $writes);
+  }
+
+  /**
+   * Tests listing only the fields a body reads on $this.
+   */
+  public function testDirectReads(): void {
+    // Prepare.
+    $code = self::method("return \$this->get('field_author')->entity->get('field_name')->value . \$this?->field_title . \$node->field_body;");
+
+    // Act.
+    $reads = new FieldReadParser()->directReads($code);
+
+    // Assert.
+    $this->assertSame(['field_author', 'field_title'], $reads);
+  }
+
+  /**
    * Wraps a body in a method declaration.
    */
   protected static function method(string $body, string $name = 'read'): string {

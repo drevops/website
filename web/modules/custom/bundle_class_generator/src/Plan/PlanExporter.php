@@ -95,7 +95,13 @@ final readonly class PlanExporter {
       $concepts[$concept]['methods'] = $this->sortMethods($name, $methods);
     }
 
-    [$bundle_prefixes, $class_names, $traits, $plain, $attribute] = $this->bundles($declarations, $namespace, $by_namespace);
+    [$bundle_prefixes, $class_names, $traits, $plain, $registrations] = $this->bundles($declarations, $namespace, $by_namespace);
+    $attributed = array_keys(array_filter($registrations));
+    $hook = is_file($path . '/src/Hook/EntityBundleInfoAlterHook.php');
+
+    if ($hook && $attributed !== [] && count($attributed) < count($registrations)) {
+      throw new PlanException([sprintf('Module %s registers %s with #[Bundle] and its other bundle classes through EntityBundleInfoAlterHook. A layer uses 1 registration, so give every class #[Bundle] or none before you export it.', $module, implode(', ', $attributed))]);
+    }
     [$prefixes, $method_names] = $this->methodNames($plain, $entity_types);
 
     foreach ($plain as $accessors) {
@@ -124,7 +130,7 @@ final readonly class PlanExporter {
       'namespace' => $namespace,
       'source' => $source_dir === NULL ? Layer::SOURCE_SITE : Layer::SOURCE_DIR,
       'source_dir' => $source_dir,
-      'registration' => $attribute || !is_file($path . '/src/Hook/EntityBundleInfoAlterHook.php') ? Layer::REGISTRATION_ATTRIBUTE : Layer::REGISTRATION_FILL_IN,
+      'registration' => $attributed !== [] || !$hook ? Layer::REGISTRATION_ATTRIBUTE : Layer::REGISTRATION_FILL_IN,
       'entity_types' => array_combine($entity_types, array_map(static fn(string $entity_type_id): array => ['prefixes' => $prefixes[$entity_type_id] ?? []], $entity_types)),
       'bundle_prefixes' => $bundle_prefixes,
       'concepts' => $concepts,
@@ -207,8 +213,9 @@ final readonly class PlanExporter {
   /**
    * Reads the accessors a class or trait declares itself.
    *
-   * A setter names the field it writes, and a getter reading the same field
-   * under another name is its ID getter.
+   * A setter names the 1 field it writes through set(), and a getter reading
+   * the same field under another name is its ID getter. A setter that writes
+   * several fields is hand-written, so it maps no field.
    *
    * @param class-string $class
    *   The class or trait.
@@ -227,15 +234,16 @@ final readonly class PlanExporter {
         continue;
       }
 
-      $verb = substr($method->getName(), 0, 3);
+      $base = substr($method->getName(), 3);
 
-      foreach (in_array($verb, ['get', 'set'], TRUE) ? $this->fieldReadParser->parse($this->source($method)) : [] as $field_name) {
-        if ($verb === 'set') {
-          $setters[$field_name] = substr($method->getName(), 3);
-        }
-        else {
-          $getters[$field_name][] = substr($method->getName(), 3);
-        }
+      if (str_starts_with($method->getName(), 'set')) {
+        $writes = $this->fieldReadParser->writes($this->source($method));
+        $setters += count($writes) === 1 ? [$writes[0] => $base] : [];
+        continue;
+      }
+
+      foreach (str_starts_with($method->getName(), 'get') ? $this->fieldReadParser->parse($this->source($method)) : [] as $field_name) {
+        $getters[$field_name][] = $base;
       }
     }
 
@@ -305,9 +313,9 @@ final readonly class PlanExporter {
    * @param array<string, string> $by_namespace
    *   Entity type IDs, keyed by sub-namespace.
    *
-   * @return array{list<string>, array<string, string>, array<string, list<string>>, array<string, array<string, array{method: string, id_getter: string|null}>>, bool}
+   * @return array{list<string>, array<string, string>, array<string, list<string>>, array<string, array<string, array{method: string, id_getter: string|null}>>, array<class-string, bool>}
    *   The bundle prefixes, class names that differ from the derived name,
-   *   hand-written traits, plain accessors by entity type, and whether any
+   *   hand-written traits, plain accessors by entity type, and whether each
    *   class registers itself with the #[Bundle] attribute.
    */
   protected function bundles(array $declarations, string $namespace, array $by_namespace): array {
@@ -340,7 +348,7 @@ final readonly class PlanExporter {
     $class_names = [];
     $traits = [];
     $plain = [];
-    $attribute = FALSE;
+    $registrations = [];
 
     foreach ($classes as $name => $entity_type_id) {
       /** @var class-string $name */
@@ -361,13 +369,13 @@ final readonly class PlanExporter {
       }
 
       $plain[$entity_type_id] = ($plain[$entity_type_id] ?? []) + $this->accessors($name);
-      $attribute = $attribute || new \ReflectionClass($name)->getAttributes(Bundle::class) !== [];
+      $registrations[$name] = new \ReflectionClass($name)->getAttributes(Bundle::class) !== [];
     }
 
     ksort($class_names);
     ksort($traits);
 
-    return [$prefixes, $class_names, $traits, $plain, $attribute];
+    return [$prefixes, $class_names, $traits, $plain, $registrations];
   }
 
   /**

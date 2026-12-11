@@ -196,11 +196,14 @@ final class BundleClassGeneratorCommands extends DrushCommands {
     $errors = [];
 
     try {
+      $selected = [];
+
       foreach ($this->planRunner->plans($this->list($modules)) as $plan) {
         $this->planRunner->resolve($plan);
+        $selected = [...$selected, ...array_map(static fn(Layer $layer): string => $layer->module, $plan->layers)];
       }
 
-      foreach ($this->planRunner->untrusted() as $module) {
+      foreach (array_intersect($this->planRunner->untrusted(), $selected) as $module) {
         $errors[] = sprintf('The files section of %s/%s does not match its checksum. Generation falls back to comparing renders, and the next run rewrites the record.', $module, Manifest::FILENAME);
       }
     }
@@ -234,7 +237,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Option(name: 'dry-run', description: 'Render and merge, but write nothing.')]
   #[CLI\Option(name: 'diff', description: 'With --dry-run or --check, print a unified diff of each changed file.')]
   #[CLI\Option(name: 'check', description: 'Write nothing, and exit with code 2 when a file or manifest would change.')]
-  #[CLI\Option(name: 'destination', description: "Write into this directory, 1 subdirectory per module, instead of the modules' paths. No manifest is read or written.")]
+  #[CLI\Option(name: 'destination', description: "Write into this directory, 1 subdirectory per module, instead of the modules' paths. The plans still come from the modules' manifests, but their records are neither read nor updated.")]
   #[CLI\Option(name: 'templates', description: "Look up templates in this directory first, then fall back to the module's own templates.")]
   #[CLI\Option(name: 'no-tests', description: 'Skip the generated accessor test.')]
   #[CLI\Usage(name: 'drush bcg:generate', description: 'Generate every layer, upstream first, keeping edits to generated code.')]
@@ -500,7 +503,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
    */
   protected function warnUntrusted(): void {
     foreach ($this->planRunner->untrusted() as $module) {
-      $this->output()->writeln(sprintf('[warning] The record in %s/%s does not match its checksum, so files were compared with fresh renders.', $module, Manifest::FILENAME));
+      $this->stderr()->writeln(sprintf('[warning] The record in %s/%s does not match its checksum, so files were compared with fresh renders.', $module, Manifest::FILENAME));
     }
   }
 

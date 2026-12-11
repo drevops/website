@@ -136,9 +136,9 @@ class MemberSplitterTest extends UnitTestCase {
 
     // Assert.
     $this->assertInstanceOf(Members::class, $members);
-    $this->assertSame([0, strlen('<?php namespace A; use B\C;')], $members->ranges['import B\C']);
-    $this->assertSame(0, $members->ranges['method e'][0]);
-    $this->assertSame(0, $members->bodyEnd);
+    $this->assertSame([strpos($code, 'use B'), strlen('<?php namespace A; use B\C;')], $members->ranges['import B\C']);
+    $this->assertSame(strpos($code, 'public function e'), $members->ranges['method e'][0]);
+    $this->assertSame(strrpos($code, '}'), $members->bodyEnd);
   }
 
   /**
@@ -163,6 +163,7 @@ class MemberSplitterTest extends UnitTestCase {
     yield '2 namespaces' => ["<?php\n\nnamespace A {\n  class B {\n  }\n}\n\nnamespace C {\n  class D {\n  }\n}\n"];
     yield 'no class' => ["<?php\n\nnamespace A;\n\nfunction b(): void {\n}\n"];
     yield '2 classes' => ["<?php\n\nnamespace A;\n\nclass B {\n}\n\nclass C {\n}\n"];
+    yield 'grouped import' => ["<?php\n\nnamespace A;\n\nuse B\\{C, D};\n\nclass E {\n}\n"];
     yield 'not PHP' => ['plain text'];
   }
 

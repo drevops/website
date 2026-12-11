@@ -140,7 +140,7 @@ class PlanExporterTest extends UnitTestCase {
   }
 
   /**
-   * Tests a module without bundle classes or concept traits is refused.
+   * Tests a module whose code holds no plan the exporter can write is refused.
    *
    * @param string $module
    *   The module.
@@ -149,8 +149,8 @@ class PlanExporterTest extends UnitTestCase {
    * @param string $message
    *   The expected error.
    */
-  #[DataProvider('dataProviderExportEmpty')]
-  public function testExportEmpty(string $module, string $path, string $message): void {
+  #[DataProvider('dataProviderExportRefused')]
+  public function testExportRefused(string $module, string $path, string $message): void {
     // Prepare.
     FixtureRoot::register();
 
@@ -163,11 +163,12 @@ class PlanExporterTest extends UnitTestCase {
   }
 
   /**
-   * Data provider for testExportEmpty.
+   * Data provider for testExportRefused.
    */
-  public static function dataProviderExportEmpty(): \Iterator {
+  public static function dataProviderExportRefused(): \Iterator {
     yield 'hand-written classes only' => ['bcg_fixture_legacy', '/modules/custom/bcg_fixture_legacy', 'Module bcg_fixture_legacy contains no bundle class or concept trait under Drupal\bcg_fixture_legacy\Entity.'];
     yield 'no src directory' => ['bcg_fixture_nosrc', '/core', 'Module bcg_fixture_nosrc contains no bundle class or concept trait under Drupal\bcg_fixture_nosrc\Entity.'];
+    yield 'mixed registration' => ['bcg_fixture_mixed', '/modules/custom/bcg_fixture_mixed', 'Module bcg_fixture_mixed registers Drupal\bcg_fixture_mixed\Entity\Node\Article with #[Bundle] and its other bundle classes through EntityBundleInfoAlterHook. A layer uses 1 registration, so give every class #[Bundle] or none before you export it.'];
     yield 'concept interface without a trait' => ['bcg_fixture_orphan', '/modules/custom/bcg_fixture_orphan', 'Module bcg_fixture_orphan contains no bundle class or concept trait under Drupal\bcg_fixture_orphan\Entity.'];
   }
 
