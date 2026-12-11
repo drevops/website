@@ -135,6 +135,7 @@ final class CtEntityGenerator {
     $fields = $this->readFields();
     $bundles = $this->readBundles($fields);
     $test_rows = [];
+    $interfaces = 0;
 
     foreach ($fields as $field) {
       if (in_array($field['ns'] . '\\' . $field['name'], self::MANUAL, TRUE)) {
@@ -144,6 +145,7 @@ final class CtEntityGenerator {
       [$interface, $trait] = $this->renderField($field);
       $this->write('/src/Entity/' . $field['ns'] . '/' . $field['name'] . 'FieldInterface.php', $interface);
       $this->write('/src/Entity/' . $field['ns'] . '/' . $field['name'] . 'FieldTrait.php', $trait);
+      $interfaces++;
     }
 
     foreach ($bundles as $bundle) {
@@ -163,7 +165,7 @@ final class CtEntityGenerator {
 
     $this->write('/tests/src/Unit/CivicthemeFieldAccessorTest.php', $this->renderTest(array_values($test_rows)));
 
-    return sprintf("Generated %d field interfaces and %d bundle classes.\n", count($fields) - count(self::MANUAL), count($bundles));
+    return sprintf("Generated %d field interfaces and %d bundle classes.\n", $interfaces, count($bundles));
   }
 
   /**
@@ -175,9 +177,9 @@ final class CtEntityGenerator {
   protected function readFields(): array {
     $fields = [];
 
-    foreach (glob($this->source . '/field.storage.*.yml') ?: [] as $file) {
+    foreach ($this->files('field.storage.*.yml') as $file) {
       [, , $entity_type, $field_name] = explode('.', basename($file, '.yml'));
-      $instances = glob($this->source . '/field.field.' . $entity_type . '.*.' . $field_name . '.yml') ?: [];
+      $instances = $this->files('field.field.' . $entity_type . '.*.' . $field_name . '.yml');
 
       if (!isset(self::ENTITY_TYPES[$entity_type]) || $instances === []) {
         continue;
@@ -228,12 +230,12 @@ final class CtEntityGenerator {
     $bundles = [];
 
     foreach (self::ENTITY_TYPES as $entity_type => [$ns, , , , $config_prefix, $type_word]) {
-      foreach (glob($this->source . '/' . $config_prefix . '.*.yml') ?: [] as $file) {
+      foreach ($this->files($config_prefix . '.*.yml') as $file) {
         $bundle = substr(basename($file, '.yml'), strlen($config_prefix) + 1);
         $yaml = $this->yaml($file);
         $bundle_fields = [];
 
-        foreach (glob($this->source . '/field.field.' . $entity_type . '.' . $bundle . '.*.yml') ?: [] as $instance) {
+        foreach ($this->files('field.field.' . $entity_type . '.' . $bundle . '.*.yml') as $instance) {
           $field_name = explode('.', basename($instance, '.yml'))[4];
           if (isset($fields[$entity_type . '.' . $field_name])) {
             $bundle_fields[] = $fields[$entity_type . '.' . $field_name];
@@ -607,6 +609,22 @@ final class CtEntityGenerator {
    */
   protected function camel(string $name): string {
     return str_replace(' ', '', ucwords(str_replace('_', ' ', $name)));
+  }
+
+  /**
+   * Lists the source files whose names match a pattern, in name order.
+   *
+   * Reads the directory rather than calling glob(), which cannot list a stream
+   * wrapper.
+   *
+   * @return string[]
+   *   The file paths.
+   */
+  protected function files(string $pattern): array {
+    $regex = '/^' . str_replace('\\*', '.*', preg_quote($pattern, '/')) . '$/';
+    $names = preg_grep($regex, scandir($this->source) ?: []) ?: [];
+
+    return array_map(fn(string $name): string => $this->source . '/' . $name, array_values($names));
   }
 
   /**

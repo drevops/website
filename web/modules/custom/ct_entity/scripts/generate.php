@@ -11,11 +11,14 @@
  * @code
  * ahoy drush php:script web/modules/custom/ct_entity/scripts/generate.php
  * @endcode
+ *
+ * An optional argument after '--' writes to another directory instead of the
+ * module.
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/CtEntityGenerator.php';
 
-$ct_entity_generator = new CtEntityGenerator(dirname(__DIR__), DRUPAL_ROOT . '/' . \Drupal::service('extension.list.theme')->getPath('civictheme') . '/config/install');
+$ct_entity_generator = new CtEntityGenerator($extra[0] ?? dirname(__DIR__), \Drupal::root() . '/' . \Drupal::service('extension.list.theme')->getPath('civictheme') . '/config/install');
 echo $ct_entity_generator->generate();

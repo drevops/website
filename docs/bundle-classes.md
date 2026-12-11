@@ -84,7 +84,7 @@ After a CivicTheme upgrade, regenerate `ct_entity` from the new `config/install`
 ahoy drush php:script web/modules/custom/ct_entity/scripts/generate.php
 ```
 
-The script rewrites every generated interface, trait and bundle class, `AbstractPage` and `tests/src/Unit/CivicthemeFieldAccessorTest.php`. Edit `scripts/CtEntityGenerator.php` or `scripts/CivicthemeFieldAccessorTest.php.tpl` instead of the generated files.
+The script rewrites every generated interface, trait and bundle class, `AbstractPage` and `tests/src/Unit/CivicthemeFieldAccessorTest.php`. Edit `scripts/CtEntityGenerator.php` or `scripts/CivicthemeFieldAccessorTest.php.tpl` instead of the generated files. `CtEntityGeneratorTest` fails when a committed file differs from what the script writes, so a hand edit or a missed regeneration shows up in the unit tests.
 
 The script stops with an error in 2 cases:
 
