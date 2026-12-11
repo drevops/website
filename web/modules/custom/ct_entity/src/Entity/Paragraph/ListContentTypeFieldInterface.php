@@ -10,18 +10,18 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 interface ListContentTypeFieldInterface {
 
   /**
-   * Gets the listed content type.
+   * Gets the 'Content type' value.
    *
    * @return string|null
-   *   The listed content type, or NULL when the field is empty.
+   *   The value, or NULL when the field is empty.
    */
   public function getListContentType(): ?string;
 
   /**
-   * Sets the listed content type.
+   * Sets the 'Content type' value.
    *
    * @param string|null $value
-   *   The listed content type, or NULL to empty the field.
+   *   The value, or NULL to empty the field.
    */
   public function setListContentType(?string $value): static;
 

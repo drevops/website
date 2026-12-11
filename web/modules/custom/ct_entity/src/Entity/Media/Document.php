@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\Media;
 /**
  * Bundle class for the 'Document' media type.
  */
-class Document extends AbstractMedia {
+class Document extends AbstractMedia implements DocumentFieldInterface, MediaTagsFieldInterface {
+
+  use DocumentFieldTrait;
+  use MediaTagsFieldTrait;
 
   /**
    * {@inheritdoc}

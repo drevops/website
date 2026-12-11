@@ -7,10 +7,17 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Publication card' paragraph type.
  */
-class PublicationCard extends AbstractParagraph implements ImageFieldInterface, SummaryFieldInterface, TitleFieldInterface {
+class PublicationCard extends AbstractParagraph implements
+  DocumentFieldInterface,
+  ImageFieldInterface,
+  SummaryFieldInterface,
+  ThemeFieldInterface,
+  TitleFieldInterface {
 
+  use DocumentFieldTrait;
   use ImageFieldTrait;
   use SummaryFieldTrait;
+  use ThemeFieldTrait;
   use TitleFieldTrait;
 
   /**

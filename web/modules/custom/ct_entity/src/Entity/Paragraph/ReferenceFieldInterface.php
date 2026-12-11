@@ -12,19 +12,18 @@ use Drupal\node\NodeInterface;
 interface ReferenceFieldInterface {
 
   /**
-   * Gets the referenced content.
+   * Gets the entity 'Reference' references.
    *
    * @return \Drupal\node\NodeInterface|null
-   *   The referenced content, or NULL when the field is empty or the entity is
-   *   gone.
+   *   The entity, or NULL when the field is empty or the entity is gone.
    */
   public function getReference(): ?NodeInterface;
 
   /**
-   * Sets the referenced content.
+   * Sets the entity 'Reference' references.
    *
    * @param \Drupal\node\NodeInterface|null $value
-   *   The referenced content, or NULL to empty the field.
+   *   The entity, or NULL to empty the field.
    */
   public function setReference(?NodeInterface $value): static;
 

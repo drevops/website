@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\BlockContent;
 /**
  * Bundle class for the 'Search' block type.
  */
-class Search extends AbstractBlockContent {
+class Search extends AbstractBlockContent implements LinkFieldInterface, LinkInMobileMenuFieldInterface {
+
+  use LinkFieldTrait;
+  use LinkInMobileMenuFieldTrait;
 
   /**
    * {@inheritdoc}

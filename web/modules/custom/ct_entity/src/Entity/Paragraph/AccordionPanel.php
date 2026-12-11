@@ -7,9 +7,10 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Accordion panel' paragraph type.
  */
-class AccordionPanel extends AbstractParagraph implements ContentFieldInterface, TitleFieldInterface {
+class AccordionPanel extends AbstractParagraph implements ContentFieldInterface, ExpandFieldInterface, TitleFieldInterface {
 
   use ContentFieldTrait;
+  use ExpandFieldTrait;
   use TitleFieldTrait;
 
   /**

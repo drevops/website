@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\Media;
 /**
  * Bundle class for the 'Audio' media type.
  */
-class Audio extends AbstractMedia {
+class Audio extends AbstractMedia implements AudioFileFieldInterface, MediaTagsFieldInterface {
+
+  use AudioFileFieldTrait;
+  use MediaTagsFieldTrait;
 
   /**
    * {@inheritdoc}

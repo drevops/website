@@ -7,9 +7,10 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Subject reference card' paragraph type.
  */
-class SubjectCardRef extends AbstractParagraph implements ReferenceFieldInterface {
+class SubjectCardRef extends AbstractParagraph implements ReferenceFieldInterface, ThemeFieldInterface {
 
   use ReferenceFieldTrait;
+  use ThemeFieldTrait;
 
   /**
    * {@inheritdoc}

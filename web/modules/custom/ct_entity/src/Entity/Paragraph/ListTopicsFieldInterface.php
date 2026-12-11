@@ -10,26 +10,26 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 interface ListTopicsFieldInterface {
 
   /**
-   * Gets the listed topics.
+   * Gets the entities 'Topics' references.
    *
    * @return \Drupal\taxonomy\TermInterface[]
-   *   The listed topics, keyed by field delta.
+   *   The entities, keyed by field delta.
    */
   public function getListTopics(): array;
 
   /**
-   * Gets the IDs of the listed topics without loading them.
+   * Gets the IDs of the entities 'Topics' references.
    *
    * @return int[]
-   *   The target IDs, in field order.
+   *   The target IDs, in field order, without loading the entities.
    */
   public function getListTopicIds(): array;
 
   /**
-   * Sets the listed topics.
+   * Sets the entities 'Topics' references.
    *
    * @param \Drupal\taxonomy\TermInterface[] $values
-   *   The listed topics.
+   *   The entities.
    */
   public function setListTopics(array $values): static;
 

@@ -10,18 +10,18 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 interface ListItemsFieldInterface {
 
   /**
-   * Gets the list items.
+   * Gets the entities 'List items' references.
    *
    * @return \Drupal\paragraphs\ParagraphInterface[]
-   *   The list items, keyed by field delta.
+   *   The entities, keyed by field delta.
    */
   public function getListItems(): array;
 
   /**
-   * Sets the list items.
+   * Sets the entities 'List items' references.
    *
    * @param \Drupal\paragraphs\ParagraphInterface[] $values
-   *   The list items.
+   *   The entities.
    */
   public function setListItems(array $values): static;
 

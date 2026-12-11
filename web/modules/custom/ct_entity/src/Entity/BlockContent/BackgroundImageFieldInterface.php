@@ -7,24 +7,23 @@ namespace Drupal\ct_entity\Entity\BlockContent;
 use Drupal\media\MediaInterface;
 
 /**
- * Defines a block content with 'field_c_b_background_image'.
+ * Defines a content block with 'field_c_b_background_image'.
  */
 interface BackgroundImageFieldInterface {
 
   /**
-   * Gets the background image.
+   * Gets the entity 'Background image' references.
    *
    * @return \Drupal\media\MediaInterface|null
-   *   The background image, or NULL when the field is empty or the entity is
-   *   gone.
+   *   The entity, or NULL when the field is empty or the entity is gone.
    */
   public function getBackgroundImage(): ?MediaInterface;
 
   /**
-   * Sets the background image.
+   * Sets the entity 'Background image' references.
    *
    * @param \Drupal\media\MediaInterface|null $value
-   *   The background image, or NULL to empty the field.
+   *   The entity, or NULL to empty the field.
    */
   public function setBackgroundImage(?MediaInterface $value): static;
 

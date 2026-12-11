@@ -7,9 +7,10 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Event reference card' paragraph type.
  */
-class EventCardRef extends AbstractParagraph implements ReferenceFieldInterface {
+class EventCardRef extends AbstractParagraph implements ReferenceFieldInterface, ThemeFieldInterface {
 
   use ReferenceFieldTrait;
+  use ThemeFieldTrait;
 
   /**
    * {@inheritdoc}

@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\Media;
 /**
  * Bundle class for the 'Icon' media type.
  */
-class Icon extends AbstractMedia {
+class Icon extends AbstractMedia implements IconFieldInterface, MediaTagsFieldInterface {
+
+  use IconFieldTrait;
+  use MediaTagsFieldTrait;
 
   /**
    * {@inheritdoc}

@@ -7,7 +7,12 @@ namespace Drupal\ct_entity\Entity\Node;
 /**
  * Bundle class for the 'Alert' content type.
  */
-class Alert extends AbstractNode {
+class Alert extends AbstractNode implements AlertPageVisibilityFieldInterface, AlertTypeFieldInterface, BodyFieldInterface, DateRangeFieldInterface {
+
+  use AlertPageVisibilityFieldTrait;
+  use AlertTypeFieldTrait;
+  use BodyFieldTrait;
+  use DateRangeFieldTrait;
 
   /**
    * {@inheritdoc}

@@ -10,18 +10,18 @@ namespace Drupal\ct_entity\Entity\Node;
 interface ShowTocFieldInterface {
 
   /**
-   * Checks whether the table of contents is shown.
+   * Checks the 'Show Table of Contents' setting.
    *
    * @return bool
-   *   TRUE when the table of contents is shown.
+   *   TRUE when the setting is on, FALSE when it is off or empty.
    */
   public function getShowToc(): bool;
 
   /**
-   * Sets whether the table of contents is shown.
+   * Sets the 'Show Table of Contents' setting.
    *
    * @param bool $value
-   *   TRUE when the table of contents is shown.
+   *   TRUE to turn the setting on.
    */
   public function setShowToc(bool $value): static;
 

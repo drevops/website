@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity;
 
+use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
 use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
 use Drupal\link\LinkItemInterface;
 
 /**
@@ -96,6 +98,22 @@ trait FieldTrait {
    */
   protected function getFieldBoolean(string $field_name): bool {
     return (bool) (($this->getFieldItems($field_name)?->getValue() ?? [])[0]['value'] ?? FALSE);
+  }
+
+  /**
+   * Gets the first value of a date field as a date object.
+   *
+   * @param string $field_name
+   *   The field name.
+   *
+   * @return \Drupal\Core\Datetime\DrupalDateTime|null
+   *   The date, or NULL when the field is empty.
+   */
+  protected function getFieldDate(string $field_name): ?DrupalDateTime {
+    $item = $this->getFieldItems($field_name)?->first();
+    $date = $item instanceof DateTimeItemInterface && !$item->isEmpty() ? $item->get('date')->getValue() : NULL;
+
+    return $date instanceof DrupalDateTime ? $date : NULL;
   }
 
   /**

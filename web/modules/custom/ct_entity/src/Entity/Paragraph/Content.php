@@ -7,9 +7,12 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Content' paragraph type.
  */
-class Content extends AbstractParagraph implements ContentFieldInterface {
+class Content extends AbstractParagraph implements BackgroundFieldInterface, ContentFieldInterface, ThemeFieldInterface, VerticalSpacingFieldInterface {
 
+  use BackgroundFieldTrait;
   use ContentFieldTrait;
+  use ThemeFieldTrait;
+  use VerticalSpacingFieldTrait;
 
   /**
    * {@inheritdoc}

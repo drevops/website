@@ -7,10 +7,19 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Navigation card' paragraph type.
  */
-class NavigationCard extends AbstractParagraph implements ImageFieldInterface, SummaryFieldInterface, TitleFieldInterface {
+class NavigationCard extends AbstractParagraph implements
+  ImageFieldInterface,
+  LinkFieldInterface,
+  ShowImageAsIconFieldInterface,
+  SummaryFieldInterface,
+  ThemeFieldInterface,
+  TitleFieldInterface {
 
   use ImageFieldTrait;
+  use LinkFieldTrait;
+  use ShowImageAsIconFieldTrait;
   use SummaryFieldTrait;
+  use ThemeFieldTrait;
   use TitleFieldTrait;
 
   /**

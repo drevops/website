@@ -7,9 +7,10 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Navigation reference card' paragraph type.
  */
-class NavigationCardRef extends AbstractParagraph implements ReferenceFieldInterface {
+class NavigationCardRef extends AbstractParagraph implements ReferenceFieldInterface, ThemeFieldInterface {
 
   use ReferenceFieldTrait;
+  use ThemeFieldTrait;
 
   /**
    * {@inheritdoc}

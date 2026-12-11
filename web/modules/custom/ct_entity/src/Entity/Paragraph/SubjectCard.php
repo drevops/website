@@ -7,9 +7,11 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Subject card' paragraph type.
  */
-class SubjectCard extends AbstractParagraph implements ImageFieldInterface, TitleFieldInterface {
+class SubjectCard extends AbstractParagraph implements ImageFieldInterface, LinkFieldInterface, ThemeFieldInterface, TitleFieldInterface {
 
   use ImageFieldTrait;
+  use LinkFieldTrait;
+  use ThemeFieldTrait;
   use TitleFieldTrait;
 
   /**

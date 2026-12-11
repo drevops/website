@@ -8,12 +8,14 @@ The bundle classes live in 2 modules. Feature modules depend on them and hold al
 
 | Module | Holds | Registers its classes with |
 |---|---|---|
-| `ct_entity` | Base classes, the field readers and a class with interfaces for every bundle CivicTheme ships. It references no site code, so another CivicTheme site can reuse it. | A fill-in `hook_entity_bundle_info_alter()` that assigns a class only to a bundle no other class claims |
+| `ct_entity` | Base classes, the field readers, an interface and a trait for every field CivicTheme ships, and a class for every CivicTheme bundle. It references no site code, so another CivicTheme site can reuse it. | A fill-in `hook_entity_bundle_info_alter()` that assigns a class only to a bundle no other class claims |
 | `do_entity` | The site's own bundles (`Blog`, `Project`, `Package`, `Divider`, `ImageList`, `Steps`, `StepsItem`, `FromLibrary`, `Basic`) and overrides of the CivicTheme bundles the site adds fields to (`AutomatedList`, `ManualList`) | The core `#[Bundle]` attribute |
 
 Core applies `#[Bundle]` attributes before alter hooks run, so a `do_entity` override always wins over the `ct_entity` default for the same bundle. Only `do_entity` declares `#[Bundle]` on a CivicTheme bundle. That keeps 1 owner per bundle, because PHP allows a class 1 parent and core allows a bundle 1 class.
 
-Each field that custom code reads has 2 files in the layer that owns the field: a `<Name>FieldInterface` that declares the getter and setter, and a `<Name>FieldTrait` that implements them. The interface docblock names its field, as in `Defines a node with 'field_c_n_topics'.`
+A field has 2 files in the layer that owns it: a `<Name>FieldInterface` that declares the getter and setter, and a `<Name>FieldTrait` that implements them. The interface docblock names its field, as in `Defines a node with 'field_c_n_topics'.` `ct_entity` covers every CivicTheme field, and `do_entity` covers the site fields that custom code reads.
+
+A script generates the `ct_entity` interfaces, traits and bundle classes from CivicTheme's `config/install`. Only the 2 image fields, `Media\ImageFieldInterface` and `Paragraph\ImageFieldInterface`, are written by hand.
 
 The following table lists the base classes in `ct_entity`:
 
@@ -56,9 +58,12 @@ A feature module that needs several fields of 1 bundle defines nothing itself. I
 
 Getters return typed values. An empty field returns `NULL` from a single-value getter, an empty array from a multi-value getter and `FALSE` from a boolean getter. A reference getter returns only entities of its own type and drops a target that no longer exists. A getter for a field missing from the bundle returns the same empty value, so deleting a field from configuration ahead of the code that reads it leaves pages rendering. Setters still throw for a missing field.
 
-2 getters are named differently from their fields:
+A date getter returns a `DrupalDateTime`, and a date range getter returns the `DateRangeItem` that holds both dates.
+
+The following getters are named differently from their fields:
 
 - On paragraphs, `getSummaryText()` reads `field_c_p_summary`, because `Paragraph::getSummary()` already exists.
+- On content blocks, `getComponentTheme()` reads `field_c_b_theme`, because `BlockContent::getTheme()` already exists. Paragraphs use the same name for `field_c_p_theme`.
 - On `Project`, `getProjectStatus()` reads `field_do_n_status`. `getProjectStatusLabel()` returns the label of the stored key.
 
 ## Render referenced entities in the theme
@@ -71,22 +76,39 @@ $terms = _drevops_viewable_entities($node->getTopics(), $variables);
 
 Both helpers drop entities the current user can't view. They add each entity and its access result to the cacheability of `$variables`, so renaming a referenced term invalidates every page that shows it.
 
-## Add a field
+## Regenerate the CivicTheme layer
 
-Put the field's interface and trait in the layer that owns the field: `ct_entity` for a field CivicTheme ships, `do_entity` for a field the site adds.
+After a CivicTheme upgrade, regenerate `ct_entity` from the new `config/install`:
+
+```bash
+ahoy drush php:script web/modules/custom/ct_entity/scripts/generate.php
+```
+
+The script rewrites every generated interface, trait and bundle class, `AbstractPage` and `tests/src/Unit/CivicthemeFieldAccessorTest.php`. Edit `scripts/CtEntityGenerator.php` or `scripts/CivicthemeFieldAccessorTest.php.tpl` instead of the generated files.
+
+The script stops with an error in 2 cases:
+
+- A getter or setter would replace a method of the core entity class. Add the field to `CtEntityGenerator::METHOD_NAMES` with another name.
+- A field has a type or a reference target the script can't map. Add it to `CtEntityGenerator::kind()` or `CtEntityGenerator::TARGETS`.
+
+Review the diff, then add a new bundle class to `EntityBundleInfoAlterHook::CLASSES`.
+
+## Add a site field
+
+A site field lives in `do_entity`:
 
 1. Create `<Name>FieldInterface.php` in the sub-namespace of the field's entity type, such as `Entity/Paragraph`. Name the field in its docblock in the form `Defines a <entity> with '<field_name>'.`, because the config tests read the field name from that line.
-2. Create `<Name>FieldTrait.php` next to it. Read the field with the `FieldTrait` reader for its type: `getFieldString()`, `getFieldStrings()`, `getFieldInteger()`, `getFieldBoolean()`, `getFieldTargetIds()`, `getFieldLinks()`, `getFieldReferencedEntity()` or `getFieldReferencedEntities()`.
+2. Create `<Name>FieldTrait.php` next to it. Read the field with the `FieldTrait` reader for its type: `getFieldString()`, `getFieldStrings()`, `getFieldInteger()`, `getFieldBoolean()`, `getFieldDate()`, `getFieldTargetIds()`, `getFieldLinks()`, `getFieldReferencedEntity()` or `getFieldReferencedEntities()`.
 3. Implement the interface and use the trait in every bundle class whose bundle carries the field. A site field on a CivicTheme bundle goes on that bundle's `do_entity` override. Create the override if the bundle has none yet, as described in the next section.
-4. Add a getter case and a setter case to the `FieldAccessorTest` of the layer.
+4. Add a getter case and a setter case to `do_entity/tests/src/Unit/FieldAccessorTest.php`.
 
 ## Add a bundle or an override
 
 Pick the case that matches the bundle:
 
-- **For a site bundle**, create the class in `do_entity`. Extend the `ct_entity` base class (`AbstractPage` for a clone of `civictheme_page`), set `BUNDLE` and add `#[Bundle(entityType: '<type>', bundle: self::BUNDLE)]`.
+- **For a site bundle**, create the class in `do_entity`. Extend the `ct_entity` base class (`AbstractPage` for a clone of `civictheme_page`), set `BUNDLE` and add `#[Bundle(entityType: '<type>', bundle: self::BUNDLE)]`. Implement the `ct_entity` interface of every CivicTheme field the bundle carries.
 - **For site fields on a CivicTheme bundle**, create an override in `do_entity` that extends the `ct_entity` class and carries `#[Bundle]`. `AutomatedList` and `ManualList` are the examples.
-- **For a CivicTheme bundle**, create the class in `ct_entity` without the attribute, and add it to `EntityBundleInfoAlterHook::CLASSES`.
+- **For a CivicTheme bundle**, regenerate the CivicTheme layer, then add the new class to `EntityBundleInfoAlterHook::CLASSES`.
 
 Then rebuild the caches, so core discovers the class:
 

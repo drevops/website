@@ -7,9 +7,12 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Slider reference slide' paragraph type.
  */
-class SliderSlideRef extends AbstractParagraph implements ReferenceFieldInterface {
+class SliderSlideRef extends AbstractParagraph implements ImagePositionFieldInterface, LinkTextFieldInterface, ReferenceFieldInterface, ThemeFieldInterface {
 
+  use ImagePositionFieldTrait;
+  use LinkTextFieldTrait;
   use ReferenceFieldTrait;
+  use ThemeFieldTrait;
 
   /**
    * {@inheritdoc}

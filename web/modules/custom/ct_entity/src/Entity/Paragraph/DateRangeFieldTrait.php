@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\ct_entity\Entity\Paragraph;
+
+use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
+
+/**
+ * Provides the {@see DateRangeFieldInterface} methods.
+ */
+trait DateRangeFieldTrait {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getDateRange(): ?DateRangeItem {
+    $item = $this->getFieldItems('field_c_p_date_range')?->first();
+
+    return $item instanceof DateRangeItem && !$item->isEmpty() ? $item : NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setDateRange(?string $start, ?string $end = NULL): static {
+    $this->set('field_c_p_date_range', $start === NULL ? NULL : ['value' => $start, 'end_value' => $end]);
+
+    return $this;
+  }
+
+}

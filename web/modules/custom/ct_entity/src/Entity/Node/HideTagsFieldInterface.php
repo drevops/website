@@ -10,18 +10,18 @@ namespace Drupal\ct_entity\Entity\Node;
 interface HideTagsFieldInterface {
 
   /**
-   * Checks whether the topic tags are hidden.
+   * Checks the 'Hide tags' setting.
    *
    * @return bool
-   *   TRUE when the topic tags are hidden.
+   *   TRUE when the setting is on, FALSE when it is off or empty.
    */
   public function getHideTags(): bool;
 
   /**
-   * Sets whether the topic tags are hidden.
+   * Sets the 'Hide tags' setting.
    *
    * @param bool $value
-   *   TRUE when the topic tags are hidden.
+   *   TRUE to turn the setting on.
    */
   public function setHideTags(bool $value): static;
 

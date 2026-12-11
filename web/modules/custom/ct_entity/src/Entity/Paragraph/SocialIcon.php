@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Social icon' paragraph type.
  */
-class SocialIcon extends AbstractParagraph {
+class SocialIcon extends AbstractParagraph implements IconFieldInterface, LinkFieldInterface {
+
+  use IconFieldTrait;
+  use LinkFieldTrait;
 
   /**
    * {@inheritdoc}

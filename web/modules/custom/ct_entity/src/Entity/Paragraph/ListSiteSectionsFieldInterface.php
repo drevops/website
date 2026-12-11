@@ -10,26 +10,26 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 interface ListSiteSectionsFieldInterface {
 
   /**
-   * Gets the listed site sections.
+   * Gets the entities 'Site sections' references.
    *
    * @return \Drupal\taxonomy\TermInterface[]
-   *   The listed site sections, keyed by field delta.
+   *   The entities, keyed by field delta.
    */
   public function getListSiteSections(): array;
 
   /**
-   * Gets the IDs of the listed site sections without loading them.
+   * Gets the IDs of the entities 'Site sections' references.
    *
    * @return int[]
-   *   The target IDs, in field order.
+   *   The target IDs, in field order, without loading the entities.
    */
   public function getListSiteSectionIds(): array;
 
   /**
-   * Sets the listed site sections.
+   * Sets the entities 'Site sections' references.
    *
    * @param \Drupal\taxonomy\TermInterface[] $values
-   *   The listed site sections.
+   *   The entities.
    */
   public function setListSiteSections(array $values): static;
 

@@ -12,18 +12,18 @@ use Drupal\media\MediaInterface;
 interface ThumbnailFieldInterface {
 
   /**
-   * Gets the thumbnail.
+   * Gets the entity 'Thumbnail' references.
    *
    * @return \Drupal\media\MediaInterface|null
-   *   The thumbnail, or NULL when the field is empty or the entity is gone.
+   *   The entity, or NULL when the field is empty or the entity is gone.
    */
   public function getThumbnail(): ?MediaInterface;
 
   /**
-   * Sets the thumbnail.
+   * Sets the entity 'Thumbnail' references.
    *
    * @param \Drupal\media\MediaInterface|null $value
-   *   The thumbnail, or NULL to empty the field.
+   *   The entity, or NULL to empty the field.
    */
   public function setThumbnail(?MediaInterface $value): static;
 

@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity\BlockContent;
 /**
  * Bundle class for the 'Component' block type.
  */
-class ComponentBlock extends AbstractBlockContent {
+class ComponentBlock extends AbstractBlockContent implements ComponentsFieldInterface {
+
+  use ComponentsFieldTrait;
 
   /**
    * {@inheritdoc}

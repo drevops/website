@@ -7,24 +7,23 @@ namespace Drupal\ct_entity\Entity\BlockContent;
 use Drupal\media\MediaInterface;
 
 /**
- * Defines a block content with 'field_c_b_featured_image'.
+ * Defines a content block with 'field_c_b_featured_image'.
  */
 interface FeaturedImageFieldInterface {
 
   /**
-   * Gets the featured image.
+   * Gets the entity 'Featured image' references.
    *
    * @return \Drupal\media\MediaInterface|null
-   *   The featured image, or NULL when the field is empty or the entity is
-   *   gone.
+   *   The entity, or NULL when the field is empty or the entity is gone.
    */
   public function getFeaturedImage(): ?MediaInterface;
 
   /**
-   * Sets the featured image.
+   * Sets the entity 'Featured image' references.
    *
    * @param \Drupal\media\MediaInterface|null $value
-   *   The featured image, or NULL to empty the field.
+   *   The entity, or NULL to empty the field.
    */
   public function setFeaturedImage(?MediaInterface $value): static;
 

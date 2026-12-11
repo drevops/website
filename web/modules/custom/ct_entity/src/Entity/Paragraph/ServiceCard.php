@@ -7,8 +7,10 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Service card' paragraph type.
  */
-class ServiceCard extends AbstractParagraph implements TitleFieldInterface {
+class ServiceCard extends AbstractParagraph implements LinksFieldInterface, ThemeFieldInterface, TitleFieldInterface {
 
+  use LinksFieldTrait;
+  use ThemeFieldTrait;
   use TitleFieldTrait;
 
   /**

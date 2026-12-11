@@ -10,18 +10,18 @@ namespace Drupal\ct_entity\Entity\Node;
 interface BannerTypeFieldInterface {
 
   /**
-   * Gets the banner type.
+   * Gets the 'Banner type' value.
    *
    * @return string|null
-   *   The banner type, or NULL when the field is empty.
+   *   The value, or NULL when the field is empty.
    */
   public function getBannerType(): ?string;
 
   /**
-   * Sets the banner type.
+   * Sets the 'Banner type' value.
    *
    * @param string|null $value
-   *   The banner type, or NULL to empty the field.
+   *   The value, or NULL to empty the field.
    */
   public function setBannerType(?string $value): static;
 

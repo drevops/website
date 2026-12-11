@@ -17,6 +17,7 @@ class FieldTraitHost {
     getFieldStrings as public;
     getFieldInteger as public;
     getFieldBoolean as public;
+    getFieldDate as public;
     getFieldTargetIds as public;
     getFieldLinks as public;
     getFieldReferencedEntities as public;

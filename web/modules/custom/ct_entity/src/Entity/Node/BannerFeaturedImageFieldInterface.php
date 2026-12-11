@@ -12,19 +12,18 @@ use Drupal\media\MediaInterface;
 interface BannerFeaturedImageFieldInterface {
 
   /**
-   * Gets the banner featured image.
+   * Gets the entity 'Banner featured image' references.
    *
    * @return \Drupal\media\MediaInterface|null
-   *   The banner featured image, or NULL when the field is empty or the entity
-   *   is gone.
+   *   The entity, or NULL when the field is empty or the entity is gone.
    */
   public function getBannerFeaturedImage(): ?MediaInterface;
 
   /**
-   * Sets the banner featured image.
+   * Sets the entity 'Banner featured image' references.
    *
    * @param \Drupal\media\MediaInterface|null $value
-   *   The banner featured image, or NULL to empty the field.
+   *   The entity, or NULL to empty the field.
    */
   public function setBannerFeaturedImage(?MediaInterface $value): static;
 

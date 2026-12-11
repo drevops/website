@@ -4,11 +4,16 @@ description: 'Typed bundle classes, field interfaces and field traits for the bu
 core_version_requirement: ^11
 package: website
 dependencies:
+  - drupal:block
   - drupal:block_content
+  - drupal:datetime
+  - drupal:datetime_range
   - drupal:file
   - drupal:image
   - drupal:link
   - drupal:media
   - drupal:node
+  - drupal:options
   - drupal:taxonomy
   - paragraphs:paragraphs
+  - webform:webform

@@ -7,7 +7,18 @@ namespace Drupal\ct_entity\Entity\BlockContent;
 /**
  * Bundle class for the 'Mobile Navigation' block type.
  */
-class MobileNavigation extends AbstractBlockContent {
+class MobileNavigation extends AbstractBlockContent implements
+  BottomFieldInterface,
+  ThemeFieldInterface,
+  TopFieldInterface,
+  TriggerTextFieldInterface,
+  TriggerThemeFieldInterface {
+
+  use BottomFieldTrait;
+  use ThemeFieldTrait;
+  use TopFieldTrait;
+  use TriggerTextFieldTrait;
+  use TriggerThemeFieldTrait;
 
   /**
    * {@inheritdoc}

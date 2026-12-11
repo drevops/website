@@ -12,19 +12,18 @@ use Drupal\media\MediaInterface;
 interface BannerBackgroundFieldInterface {
 
   /**
-   * Gets the banner background.
+   * Gets the entity 'Banner background' references.
    *
    * @return \Drupal\media\MediaInterface|null
-   *   The banner background, or NULL when the field is empty or the entity is
-   *   gone.
+   *   The entity, or NULL when the field is empty or the entity is gone.
    */
   public function getBannerBackground(): ?MediaInterface;
 
   /**
-   * Sets the banner background.
+   * Sets the entity 'Banner background' references.
    *
    * @param \Drupal\media\MediaInterface|null $value
-   *   The banner background, or NULL to empty the field.
+   *   The entity, or NULL to empty the field.
    */
   public function setBannerBackground(?MediaInterface $value): static;
 

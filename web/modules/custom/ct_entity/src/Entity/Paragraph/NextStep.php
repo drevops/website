@@ -7,10 +7,18 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Next step' paragraph type.
  */
-class NextStep extends AbstractParagraph implements ContentFieldInterface, TitleFieldInterface {
+class NextStep extends AbstractParagraph implements
+  ContentFieldInterface,
+  LinkFieldInterface,
+  ThemeFieldInterface,
+  TitleFieldInterface,
+  VerticalSpacingFieldInterface {
 
   use ContentFieldTrait;
+  use LinkFieldTrait;
+  use ThemeFieldTrait;
   use TitleFieldTrait;
+  use VerticalSpacingFieldTrait;
 
   /**
    * {@inheritdoc}

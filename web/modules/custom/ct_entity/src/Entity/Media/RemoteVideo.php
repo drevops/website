@@ -7,7 +7,12 @@ namespace Drupal\ct_entity\Entity\Media;
 /**
  * Bundle class for the 'Remote video' media type.
  */
-class RemoteVideo extends AbstractMedia {
+class RemoteVideo extends AbstractMedia implements MediaTagsFieldInterface, OembedVideoFieldInterface, TranscriptFieldInterface, TranscriptLinkFieldInterface {
+
+  use MediaTagsFieldTrait;
+  use OembedVideoFieldTrait;
+  use TranscriptFieldTrait;
+  use TranscriptLinkFieldTrait;
 
   /**
    * {@inheritdoc}

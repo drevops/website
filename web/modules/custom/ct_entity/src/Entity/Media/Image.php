@@ -7,9 +7,11 @@ namespace Drupal\ct_entity\Entity\Media;
 /**
  * Bundle class for the 'Image' media type.
  */
-class Image extends AbstractMedia implements ImageFieldInterface {
+class Image extends AbstractMedia implements CaptionFieldInterface, ImageFieldInterface, MediaTagsFieldInterface {
 
+  use CaptionFieldTrait;
   use ImageFieldTrait;
+  use MediaTagsFieldTrait;
 
   /**
    * {@inheritdoc}

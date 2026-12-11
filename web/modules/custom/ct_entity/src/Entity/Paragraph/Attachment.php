@@ -7,10 +7,20 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Attachment' paragraph type.
  */
-class Attachment extends AbstractParagraph implements ContentFieldInterface, TitleFieldInterface {
+class Attachment extends AbstractParagraph implements
+  AttachmentsFieldInterface,
+  BackgroundFieldInterface,
+  ContentFieldInterface,
+  ThemeFieldInterface,
+  TitleFieldInterface,
+  VerticalSpacingFieldInterface {
 
+  use AttachmentsFieldTrait;
+  use BackgroundFieldTrait;
   use ContentFieldTrait;
+  use ThemeFieldTrait;
   use TitleFieldTrait;
+  use VerticalSpacingFieldTrait;
 
   /**
    * {@inheritdoc}

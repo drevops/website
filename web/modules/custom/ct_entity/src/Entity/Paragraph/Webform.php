@@ -7,7 +7,12 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Webform' paragraph type.
  */
-class Webform extends AbstractParagraph {
+class Webform extends AbstractParagraph implements BackgroundFieldInterface, ThemeFieldInterface, VerticalSpacingFieldInterface, WebformFieldInterface {
+
+  use BackgroundFieldTrait;
+  use ThemeFieldTrait;
+  use VerticalSpacingFieldTrait;
+  use WebformFieldTrait;
 
   /**
    * {@inheritdoc}

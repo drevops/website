@@ -7,11 +7,24 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Slider slide' paragraph type.
  */
-class SliderSlide extends AbstractParagraph implements ContentFieldInterface, ImageFieldInterface, TitleFieldInterface {
+class SliderSlide extends AbstractParagraph implements
+  ContentFieldInterface,
+  DateFieldInterface,
+  ImageFieldInterface,
+  ImagePositionFieldInterface,
+  LinksFieldInterface,
+  ThemeFieldInterface,
+  TitleFieldInterface,
+  TopicsFieldInterface {
 
   use ContentFieldTrait;
+  use DateFieldTrait;
   use ImageFieldTrait;
+  use ImagePositionFieldTrait;
+  use LinksFieldTrait;
+  use ThemeFieldTrait;
   use TitleFieldTrait;
+  use TopicsFieldTrait;
 
   /**
    * {@inheritdoc}

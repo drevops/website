@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\ct_entity\Unit;
 
+use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
+use Drupal\Core\Field\FieldItemInterface;
 use Drupal\Core\Field\FieldItemList;
 use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\TypedData\TypedDataInterface;
 use Drupal\ct_entity\Entity\FieldTrait;
+use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
 use Drupal\link\LinkItemInterface;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -97,6 +101,34 @@ class FieldTraitTest extends UnitTestCase {
   }
 
   /**
+   * Tests reading the first value as a date.
+   */
+  #[DataProvider('dataProviderGetFieldDate')]
+  public function testGetFieldDate(string $item_type, bool $is_empty, bool $expected): void {
+    $date = $this->createMock(DrupalDateTime::class);
+    $property = $this->createMock(TypedDataInterface::class);
+    $property->method('getValue')->willReturn($date);
+
+    $item = $item_type === 'date' ? $this->createMockForIntersectionOfInterfaces([FieldItemInterface::class, DateTimeItemInterface::class]) : $this->createMock(FieldItemInterface::class);
+    $item->method('isEmpty')->willReturn($is_empty);
+    $item->method('get')->with('date')->willReturn($property);
+
+    $field = $this->createMock(FieldItemListInterface::class);
+    $field->method('first')->willReturn($item);
+
+    $this->assertSame($expected ? $date : NULL, $this->subject($field)->getFieldDate('field_test'));
+  }
+
+  /**
+   * Data provider for testGetFieldDate.
+   */
+  public static function dataProviderGetFieldDate(): \Iterator {
+    yield 'filled date item' => ['date', FALSE, TRUE];
+    yield 'empty date item' => ['date', TRUE, FALSE];
+    yield 'not a date item' => ['other', FALSE, FALSE];
+  }
+
+  /**
    * Tests reading target IDs without loading the targets.
    */
   #[DataProvider('dataProviderGetFieldTargetIds')]
@@ -178,6 +210,7 @@ class FieldTraitTest extends UnitTestCase {
     $this->assertSame([], $subject->getFieldStrings('field_test'));
     $this->assertNull($subject->getFieldInteger('field_test'));
     $this->assertFalse($subject->getFieldBoolean('field_test'));
+    $this->assertNull($subject->getFieldDate('field_test'));
     $this->assertSame([], $subject->getFieldTargetIds('field_test'));
     $this->assertSame([], $subject->getFieldLinks('field_test'));
     $this->assertSame([], $subject->getFieldReferencedEntities('field_test'));

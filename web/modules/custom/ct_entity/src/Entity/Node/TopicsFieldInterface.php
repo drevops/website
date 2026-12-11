@@ -10,18 +10,18 @@ namespace Drupal\ct_entity\Entity\Node;
 interface TopicsFieldInterface {
 
   /**
-   * Gets the topics.
+   * Gets the entities 'Topics' references.
    *
    * @return \Drupal\taxonomy\TermInterface[]
-   *   The topics, keyed by field delta.
+   *   The entities, keyed by field delta.
    */
   public function getTopics(): array;
 
   /**
-   * Sets the topics.
+   * Sets the entities 'Topics' references.
    *
    * @param \Drupal\taxonomy\TermInterface[] $values
-   *   The topics.
+   *   The entities.
    */
   public function setTopics(array $values): static;
 

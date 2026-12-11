@@ -7,9 +7,17 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 /**
  * Bundle class for the 'Fast fact card' paragraph type.
  */
-class FastFactCard extends AbstractParagraph implements SummaryFieldInterface, TitleFieldInterface {
+class FastFactCard extends AbstractParagraph implements
+  IconFieldInterface,
+  LinkFieldInterface,
+  SummaryFieldInterface,
+  ThemeFieldInterface,
+  TitleFieldInterface {
 
+  use IconFieldTrait;
+  use LinkFieldTrait;
   use SummaryFieldTrait;
+  use ThemeFieldTrait;
   use TitleFieldTrait;
 
   /**
