@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\taxonomy\TermInterface;
 
 /**
- * Provides the {@see TopicsFieldInterface} methods.
+ * Provides the topics fields of nodes.
+ *
+ * Implements \Drupal\ct_entity\Entity\TopicsFieldInterface by reading
+ * 'field_c_n_topics'.
  */
 trait TopicsFieldTrait {
 

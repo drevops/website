@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
- * Provides the {@see TitleFieldInterface} methods.
+ * Provides the title fields of paragraphs.
+ *
+ * Implements TitleFieldInterface by reading 'field_c_p_title'.
  */
 trait TitleFieldTrait {
 

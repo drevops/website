@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\taxonomy\TermInterface;
 
 /**
- * Provides the {@see SiteSectionFieldInterface} methods.
+ * Provides the site section fields of nodes.
+ *
+ * Implements SiteSectionFieldInterface by reading 'field_c_n_site_section'.
  */
 trait SiteSectionFieldTrait {
 

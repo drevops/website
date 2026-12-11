@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 use Drupal\Component\Utility\Xss;
 use Drupal\ct_entity\Entity\Node\HideTagsFieldInterface;
-use Drupal\ct_entity\Entity\Node\ShowTocFieldInterface;
-use Drupal\ct_entity\Entity\Node\TopicsFieldInterface;
+use Drupal\ct_entity\Entity\Node\PageLayoutFieldInterface;
+use Drupal\ct_entity\Entity\TopicsFieldInterface;
 use Drupal\ct_entity\Entity\Paragraph\ReferenceFieldInterface;
 use Drupal\node\NodeInterface;
 
@@ -18,7 +18,7 @@ use Drupal\node\NodeInterface;
  * Prepends the table of contents to a node's full-view content.
  */
 function _drevops_node_add_table_of_contents(NodeInterface $node, array &$variables): void {
-  if (!$node instanceof ShowTocFieldInterface || !$node->getShowToc()) {
+  if (!$node instanceof PageLayoutFieldInterface || !$node->getShowToc()) {
     return;
   }
 

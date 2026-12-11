@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\media\MediaInterface;
 
 /**
- * Provides the {@see ThumbnailFieldInterface} methods.
+ * Provides the thumbnail fields of nodes.
+ *
+ * Implements ThumbnailFieldInterface by reading 'field_c_n_thumbnail'.
  */
 trait ThumbnailFieldTrait {
 

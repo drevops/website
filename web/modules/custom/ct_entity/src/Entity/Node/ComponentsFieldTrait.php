@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\paragraphs\ParagraphInterface;
 
 /**
- * Provides the {@see ComponentsFieldInterface} methods.
+ * Provides the components fields of nodes.
+ *
+ * Implements \Drupal\ct_entity\Entity\ComponentsFieldInterface by reading
+ * 'field_c_n_components'.
  */
 trait ComponentsFieldTrait {
 

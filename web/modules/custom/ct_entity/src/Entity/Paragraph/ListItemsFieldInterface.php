@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
- * Defines a paragraph with 'field_c_p_list_items'.
+ * Defines the list items fields of paragraphs.
  */
 interface ListItemsFieldInterface {
 

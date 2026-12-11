@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\Core\Datetime\DrupalDateTime;
 
 /**
- * Defines a paragraph with 'field_c_p_date'.
+ * Defines the date fields of paragraphs.
  */
 interface DateFieldInterface {
 

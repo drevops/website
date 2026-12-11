@@ -10,7 +10,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Url;
-use Drupal\ct_entity\Entity\Media\ImageFieldInterface;
+use Drupal\ct_entity\Entity\Media\Image;
 use Drupal\ct_entity\Entity\Node\ThumbnailFieldInterface;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;
@@ -118,7 +118,7 @@ final class MetatagsAlterHook {
    */
   protected function socialImageFromThumbnail(ContentEntityInterface $entity): ?array {
     $media = $entity instanceof ThumbnailFieldInterface ? $entity->getThumbnail() : NULL;
-    $item = $media instanceof ImageFieldInterface ? $media->getImageItem() : NULL;
+    $item = $media instanceof Image ? $media->getImage() : NULL;
 
     if (!$item instanceof ImageItem || !$item->entity instanceof FileInterface) {
       return NULL;

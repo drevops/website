@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
- * Provides the {@see ExpandFieldInterface} methods.
+ * Provides the expand fields of paragraphs.
+ *
+ * Implements ExpandFieldInterface by reading 'field_c_p_expand'.
  */
 trait ExpandFieldTrait {
 

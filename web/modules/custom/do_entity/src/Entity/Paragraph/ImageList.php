@@ -12,12 +12,12 @@ use Drupal\ct_entity\Entity\Paragraph\ContentFieldInterface;
 use Drupal\ct_entity\Entity\Paragraph\ContentFieldTrait;
 use Drupal\ct_entity\Entity\Paragraph\ImageFieldInterface;
 use Drupal\ct_entity\Entity\Paragraph\ImageFieldTrait;
-use Drupal\ct_entity\Entity\Paragraph\ThemeFieldInterface;
 use Drupal\ct_entity\Entity\Paragraph\ThemeFieldTrait;
 use Drupal\ct_entity\Entity\Paragraph\TitleFieldInterface;
 use Drupal\ct_entity\Entity\Paragraph\TitleFieldTrait;
-use Drupal\ct_entity\Entity\Paragraph\VerticalSpacingFieldInterface;
 use Drupal\ct_entity\Entity\Paragraph\VerticalSpacingFieldTrait;
+use Drupal\ct_entity\Entity\ThemeFieldInterface;
+use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
  * Bundle class for the 'Image list' paragraph type.

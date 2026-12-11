@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity\Paragraph;
 
+use Drupal\ct_entity\Entity\LinkFieldInterface;
+use Drupal\ct_entity\Entity\SummaryFieldInterface;
+use Drupal\ct_entity\Entity\ThemeFieldInterface;
+use Drupal\ct_entity\Entity\TopicsFieldInterface;
+
 /**
  * Bundle class for the 'Promo card' paragraph type.
  */
 class PromoCard extends AbstractParagraph implements
   ImageFieldInterface,
   LinkFieldInterface,
-  SubtitleFieldInterface,
   SummaryFieldInterface,
   ThemeFieldInterface,
   TitleFieldInterface,
@@ -18,7 +22,6 @@ class PromoCard extends AbstractParagraph implements
 
   use ImageFieldTrait;
   use LinkFieldTrait;
-  use SubtitleFieldTrait;
   use SummaryFieldTrait;
   use ThemeFieldTrait;
   use TitleFieldTrait;
@@ -28,5 +31,27 @@ class PromoCard extends AbstractParagraph implements
    * {@inheritdoc}
    */
   public const string BUNDLE = 'civictheme_promo_card';
+
+  /**
+   * Gets the 'Subtitle' value.
+   *
+   * @return string|null
+   *   The value, or NULL when the field is empty.
+   */
+  public function getSubtitle(): ?string {
+    return $this->getFieldString('field_c_p_subtitle');
+  }
+
+  /**
+   * Sets the 'Subtitle' value.
+   *
+   * @param string|null $value
+   *   The value, or NULL to empty the field.
+   */
+  public function setSubtitle(?string $value): static {
+    $this->set('field_c_p_subtitle', $value);
+
+    return $this;
+  }
 
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\do_entity\Unit;
 
-use Drupal\Tests\ct_entity\FieldInterfaceDocblock;
+use Drupal\Tests\ct_entity\BundleFields;
 use Drupal\Tests\do_base\Traits\ExportedConfigTrait;
 use Drupal\Tests\do_entity\Traits\BundleClassMapTrait;
 use Drupal\Tests\UnitTestCase;
@@ -15,9 +15,9 @@ use PHPUnit\Framework\Attributes\Group;
 /**
  * Tests that the effective bundle classes match the site's exported config.
  *
- * A new bundle without a class, or a field added to a bundle without its
- * interface, would otherwise go unnoticed until code relying on the interface
- * silently skips that bundle.
+ * A new bundle without a class, or a field added to a bundle without the
+ * trait other bundles read it through, would otherwise go unnoticed until code
+ * checking that trait's interface silently skips the bundle.
  */
 #[CoversNothing]
 #[Group('do_entity')]
@@ -34,16 +34,6 @@ class BundleClassConfigTest extends UnitTestCase {
     'media' => 'media.type',
     'node' => 'node.type',
     'paragraph' => 'paragraphs.paragraphs_type',
-  ];
-
-  /**
-   * Sub-namespaces of the entity layers, keyed by entity type ID.
-   */
-  protected const array SUBNAMESPACES = [
-    'block_content' => 'BlockContent',
-    'media' => 'Media',
-    'node' => 'Node',
-    'paragraph' => 'Paragraph',
   ];
 
   /**
@@ -69,11 +59,13 @@ class BundleClassConfigTest extends UnitTestCase {
   }
 
   /**
-   * Tests that a bundle class implements the interface of each of its fields.
+   * Tests that a bundle class reads the fields its bundle carries.
    *
-   * A site field interface must match the site config exactly. A CivicTheme
-   * field interface may outlive a field the site removed, because getters
-   * read a missing field as empty.
+   * A field that any class reads through a shared trait must be read by
+   * every bundle carrying it, so code checking the trait's interface sees
+   * that bundle. Site code must match the site config exactly. CivicTheme
+   * code may read a field the site removed, because getters read a missing
+   * field as empty.
    *
    * @param string $entity_type_id
    *   The entity type ID.
@@ -82,35 +74,38 @@ class BundleClassConfigTest extends UnitTestCase {
    * @param class-string $class
    *   The effective bundle class.
    */
-  #[DataProvider('dataProviderFieldInterfacesMatchFields')]
-  public function testFieldInterfacesMatchFields(string $entity_type_id, string $bundle, string $class): void {
-    $reflection = new \ReflectionClass($class);
-    $subnamespace = self::SUBNAMESPACES[$entity_type_id];
+  #[DataProvider('dataProviderClassReadsFields')]
+  public function testClassReadsFields(string $entity_type_id, string $bundle, string $class): void {
+    $prefix = dirname($this->root) . '/config/default/field.field.' . $entity_type_id . '.' . $bundle . '.';
+    $fields = array_map(static fn(string $file): string => substr($file, strlen($prefix), -4), glob($prefix . '*.yml') ?: []);
+    $reads = BundleFields::fromTraits($class) + BundleFields::fromMethods($class);
+    $shared = [];
 
-    foreach (['ct_entity', 'do_entity'] as $module) {
-      $directory = dirname($this->root) . '/web/modules/custom/' . $module . '/src/Entity/' . $subnamespace;
+    foreach (static::bundleClassMap()[$entity_type_id] as $other) {
+      $shared += BundleFields::fromTraits($other);
+    }
 
-      foreach (glob($directory . '/*FieldInterface.php') ?: [] as $file) {
-        $interface = 'Drupal\\' . $module . '\\Entity\\' . $subnamespace . '\\' . basename($file, '.php');
-        $this->assertTrue(interface_exists($interface), sprintf('%s must declare %s.', $file, $interface));
-        $field_name = FieldInterfaceDocblock::fieldName($interface);
-        $has_field = is_file(dirname($this->root) . '/config/default/field.field.' . $entity_type_id . '.' . $bundle . '.' . $field_name . '.yml');
-        $implements = $reflection->implementsInterface($interface);
+    $violations = [];
 
-        if ($has_field) {
-          $this->assertTrue($implements, sprintf('%s must implement %s, because %s.%s carries %s.', $class, $interface, $entity_type_id, $bundle, $field_name));
-        }
-        elseif ($module === 'do_entity') {
-          $this->assertFalse($implements, sprintf('%s must not implement %s, because %s.%s lacks %s.', $class, $interface, $entity_type_id, $bundle, $field_name));
-        }
+    foreach ($fields as $field_name) {
+      if (isset($shared[$field_name]) && !isset($reads[$field_name])) {
+        $violations[] = sprintf('%s must use %s, because %s.%s carries %s.', $class, $shared[$field_name], $entity_type_id, $bundle, $field_name);
       }
     }
+
+    foreach ($reads as $field_name => $source) {
+      if (!in_array($field_name, $fields, TRUE) && str_starts_with($source, 'Drupal\\do_entity\\')) {
+        $violations[] = sprintf('%s reads %s, which %s.%s lacks.', $source, $field_name, $entity_type_id, $bundle);
+      }
+    }
+
+    $this->assertSame([], $violations);
   }
 
   /**
-   * Data provider for testFieldInterfacesMatchFields.
+   * Data provider for testClassReadsFields.
    */
-  public static function dataProviderFieldInterfacesMatchFields(): \Iterator {
+  public static function dataProviderClassReadsFields(): \Iterator {
     foreach (static::bundleClassMap() as $entity_type_id => $classes) {
       foreach ($classes as $bundle => $class) {
         yield $entity_type_id . '.' . $bundle => [$entity_type_id, $bundle, $class];

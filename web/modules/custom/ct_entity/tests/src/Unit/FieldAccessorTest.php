@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\ct_entity\Unit;
 
-use Drupal\Core\Field\FieldItemListInterface;
-use Drupal\ct_entity\Entity\Media\Image;
 use Drupal\ct_entity\Entity\Paragraph\PromoCard;
 use Drupal\file\FileInterface;
-use Drupal\image\Plugin\Field\FieldType\ImageItem;
 use Drupal\media\MediaInterface;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -17,11 +14,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 
 /**
- * Tests the hand-written image field accessors.
+ * Tests the hand-written paragraph image accessors.
  *
  * The generated field interfaces are covered by CivicthemeFieldAccessorTest.
  */
-#[CoversClass(Image::class)]
 #[CoversClass(PromoCard::class)]
 #[Group('ct_entity')]
 class FieldAccessorTest extends UnitTestCase {
@@ -70,44 +66,6 @@ class FieldAccessorTest extends UnitTestCase {
     $entity->expects($this->once())->method('set')->with('field_c_p_image', [$image])->willReturnSelf();
 
     $this->assertSame($entity, $entity->setImages([3 => $image]));
-  }
-
-  /**
-   * Tests reading the image item of an image media item.
-   */
-  #[DataProvider('dataProviderGetImageItem')]
-  public function testGetImageItem(bool $has_item, bool $is_empty, bool $expected): void {
-    $item = $this->createMock(ImageItem::class);
-    $item->method('isEmpty')->willReturn($is_empty);
-    $field = $this->createMock(FieldItemListInterface::class);
-    $field->method('first')->willReturn($has_item ? $item : NULL);
-
-    $entity = $this->mockEntity(Image::class, ['getFieldItems']);
-    $entity->method('getFieldItems')->with('field_c_m_image')->willReturn($field);
-
-    $this->assertSame($expected ? $item : NULL, $entity->getImageItem());
-  }
-
-  /**
-   * Data provider for testGetImageItem.
-   */
-  public static function dataProviderGetImageItem(): \Iterator {
-    yield 'with an image' => [TRUE, FALSE, TRUE];
-    yield 'empty item at delta 0' => [TRUE, TRUE, FALSE];
-    yield 'empty field' => [FALSE, FALSE, FALSE];
-  }
-
-  /**
-   * Tests setting an image file and its alt text on an image media item.
-   */
-  public function testSetImage(): void {
-    $file = $this->createMock(FileInterface::class);
-    $file->method('id')->willReturn(42);
-
-    $entity = $this->mockEntity(Image::class, ['set']);
-    $entity->expects($this->once())->method('set')->with('field_c_m_image', ['target_id' => 42, 'alt' => 'Logo'])->willReturnSelf();
-
-    $this->assertSame($entity, $entity->setImage($file, 'Logo'));
   }
 
   /**

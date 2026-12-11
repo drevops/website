@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\do_feed;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\do_entity\Entity\Paragraph\FeedListInterface;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 
 /**
  * Constructs feed URLs from automated list field values.
@@ -19,7 +19,7 @@ final readonly class FeedUrlBuilder implements FeedUrlBuilderInterface {
   /**
    * {@inheritdoc}
    */
-  public function buildInternalPath(FeedListInterface $paragraph): string {
+  public function buildInternalPath(AutomatedList $paragraph): string {
     $content_type = $paragraph->getListContentType() ?? 'all';
     $topics = $this->joinIds($paragraph->getListTopicIds());
     $sections = $this->joinIds($paragraph->getListSiteSectionIds());
@@ -30,7 +30,7 @@ final readonly class FeedUrlBuilder implements FeedUrlBuilderInterface {
   /**
    * {@inheritdoc}
    */
-  public function buildAliasPath(FeedListInterface $paragraph): string {
+  public function buildAliasPath(AutomatedList $paragraph): string {
     return sprintf('/%s/%s', $this->getPrefix(), $paragraph->getFeedSlug());
   }
 

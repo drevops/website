@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\media\MediaInterface;
 
 /**
- * Defines a paragraph with 'field_c_p_icon'.
+ * Defines the icon fields of paragraphs.
  */
 interface IconFieldInterface {
 

@@ -10,10 +10,8 @@ declare(strict_types=1);
 use Drupal\civictheme\CivicthemeConstants;
 use Drupal\Component\Render\MarkupInterface;
 use Drupal\Core\Render\Markup;
+use Drupal\ct_entity\Entity\BannerFieldInterface;
 use Drupal\ct_entity\Entity\BlockContent\Banner;
-use Drupal\ct_entity\Entity\Node\BannerBackgroundFieldInterface;
-use Drupal\ct_entity\Entity\Node\BannerFeaturedImageFieldInterface;
-use Drupal\ct_entity\Entity\Node\BannerTypeFieldInterface;
 use Drupal\media\MediaInterface;
 
 /**
@@ -36,7 +34,7 @@ function _drevops_preprocess_block__civictheme_banner(array &$variables): void {
   $type = $block->getBannerType() ?? CivicthemeConstants::BANNER_TYPE_DEFAULT;
   $route_match = \Drupal::routeMatch();
   $node = $route_match->getParameter('node_revision') ?: $route_match->getParameter('node');
-  if ($node instanceof BannerTypeFieldInterface) {
+  if ($node instanceof BannerFieldInterface) {
     $node_type = $node->getBannerType() ?? CivicthemeConstants::INHERIT;
     $type = $node_type === CivicthemeConstants::INHERIT ? $type : $node_type;
   }
@@ -70,16 +68,18 @@ function _drevops_preprocess_block__civictheme_banner(array &$variables): void {
  *
  * @see civictheme_media_image_get_variables()
  */
-function _drevops_banner_apply_image_styles(array &$variables, Banner $block, mixed $node, string $type): void {
-  $background = $node instanceof BannerBackgroundFieldInterface ? _drevops_viewable_entity($node->getBannerBackground(), $variables) : NULL;
-  $background ??= _drevops_viewable_entity($block->getBackgroundImage(), $variables);
+function _drevops_banner_apply_image_styles(array &$variables, BannerFieldInterface $block, mixed $node, string $type): void {
+  $page = $node instanceof BannerFieldInterface ? $node : NULL;
+
+  $background = _drevops_viewable_entity($page?->getBannerBackground(), $variables);
+  $background ??= _drevops_viewable_entity($block->getBannerBackground(), $variables);
 
   if ($background instanceof MediaInterface) {
     $variables['background_image'] = civictheme_media_image_get_variables($background, 'banner_background');
   }
 
-  $featured = $node instanceof BannerFeaturedImageFieldInterface ? _drevops_viewable_entity($node->getBannerFeaturedImage(), $variables) : NULL;
-  $featured ??= _drevops_viewable_entity($block->getFeaturedImage(), $variables);
+  $featured = _drevops_viewable_entity($page?->getBannerFeaturedImage(), $variables);
+  $featured ??= _drevops_viewable_entity($block->getBannerFeaturedImage(), $variables);
 
   if (!$featured instanceof MediaInterface) {
     return;

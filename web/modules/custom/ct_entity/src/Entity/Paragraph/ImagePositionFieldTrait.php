@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
- * Provides the {@see ImagePositionFieldInterface} methods.
+ * Provides the image position fields of paragraphs.
+ *
+ * Implements ImagePositionFieldInterface by reading 'field_c_p_image_position'.
  */
 trait ImagePositionFieldTrait {
 

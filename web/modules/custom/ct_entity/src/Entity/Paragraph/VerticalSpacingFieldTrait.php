@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
- * Provides the {@see VerticalSpacingFieldInterface} methods.
+ * Provides the vertical spacing fields of paragraphs.
+ *
+ * Implements \Drupal\ct_entity\Entity\VerticalSpacingFieldInterface by reading
+ * 'field_c_p_vertical_spacing'.
  */
 trait VerticalSpacingFieldTrait {
 

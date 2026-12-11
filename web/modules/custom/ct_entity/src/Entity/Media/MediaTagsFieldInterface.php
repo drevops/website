@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Media;
 
 /**
- * Defines a media item with 'field_c_m_media_tags'.
+ * Defines the media tags fields of media items.
  */
 interface MediaTagsFieldInterface {
 

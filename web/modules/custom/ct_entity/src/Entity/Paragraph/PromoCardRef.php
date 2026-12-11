@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity\Paragraph;
 
+use Drupal\ct_entity\Entity\ThemeFieldInterface;
+
 /**
  * Bundle class for the 'Promo reference card' paragraph type.
  */

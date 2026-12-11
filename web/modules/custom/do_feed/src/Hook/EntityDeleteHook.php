@@ -7,7 +7,7 @@ namespace Drupal\do_feed\Hook;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
-use Drupal\do_entity\Entity\Paragraph\FeedListInterface;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilderInterface;
 
 /**
@@ -25,7 +25,7 @@ final readonly class EntityDeleteHook {
    */
   #[Hook('entity_delete')]
   public function delete(EntityInterface $entity): void {
-    if (!$entity instanceof FeedListInterface || empty($entity->getFeedSlug())) {
+    if (!$entity instanceof AutomatedList || empty($entity->getFeedSlug())) {
       return;
     }
 

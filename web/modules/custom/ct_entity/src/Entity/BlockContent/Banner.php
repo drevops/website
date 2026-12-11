@@ -4,20 +4,15 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity\BlockContent;
 
+use Drupal\ct_entity\Entity\BannerFieldInterface;
+use Drupal\ct_entity\Entity\ThemeFieldInterface;
+
 /**
  * Bundle class for the 'Banner' block type.
  */
-class Banner extends AbstractBlockContent implements
-  BackgroundImageFieldInterface,
-  BannerBlendModeFieldInterface,
-  BannerTypeFieldInterface,
-  FeaturedImageFieldInterface,
-  ThemeFieldInterface {
+class Banner extends AbstractBlockContent implements BannerFieldInterface, ThemeFieldInterface {
 
-  use BackgroundImageFieldTrait;
-  use BannerBlendModeFieldTrait;
-  use BannerTypeFieldTrait;
-  use FeaturedImageFieldTrait;
+  use BannerFieldTrait;
   use ThemeFieldTrait;
 
   /**

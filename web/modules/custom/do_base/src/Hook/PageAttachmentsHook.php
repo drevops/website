@@ -10,7 +10,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\csp\Csp;
 use Drupal\ct_entity\Entity\Media\MediaInterface;
-use Drupal\ct_entity\Entity\Node\BannerBackgroundFieldInterface;
+use Drupal\ct_entity\Entity\BannerFieldInterface;
 use Drupal\do_base\NavigationScriptHash;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;
@@ -117,7 +117,7 @@ final class PageAttachmentsHook {
   protected function bannerBackgroundUrl(): ?string {
     $node = $this->routeMatch->getParameter('node_revision') ?: $this->routeMatch->getParameter('node');
 
-    $media = $node instanceof BannerBackgroundFieldInterface ? $node->getBannerBackground() : NULL;
+    $media = $node instanceof BannerFieldInterface ? $node->getBannerBackground() : NULL;
     $file = $media instanceof MediaInterface ? $media->getSourceFile() : NULL;
 
     if (!$file instanceof FileInterface) {

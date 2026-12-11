@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\paragraphs\ParagraphInterface as UpstreamParagraphInterface;
 
 /**
- * Provides the {@see ListItemsFieldInterface} methods.
+ * Provides the list items fields of paragraphs.
+ *
+ * Implements ListItemsFieldInterface by reading 'field_c_p_list_items'.
  */
 trait ListItemsFieldTrait {
 

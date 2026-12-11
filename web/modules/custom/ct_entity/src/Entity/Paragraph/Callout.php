@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity\Paragraph;
 
+use Drupal\ct_entity\Entity\ThemeFieldInterface;
+use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
+
 /**
  * Bundle class for the 'Callout' paragraph type.
  */

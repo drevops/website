@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\BlockContent;
 use Drupal\paragraphs\ParagraphInterface;
 
 /**
- * Provides the {@see ComponentsFieldInterface} methods.
+ * Provides the components fields of content blocks.
+ *
+ * Implements \Drupal\ct_entity\Entity\ComponentsFieldInterface by reading
+ * 'field_c_b_components'.
  */
 trait ComponentsFieldTrait {
 

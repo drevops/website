@@ -12,16 +12,15 @@
 
 declare(strict_types=1);
 
-use Drupal\do_entity\Entity\Paragraph\AlignmentFieldInterface;
-use Drupal\do_entity\Entity\Paragraph\ListLayoutFieldInterface;
-use Drupal\do_entity\Entity\Paragraph\SizeFieldInterface;
+use Drupal\do_entity\Entity\Paragraph\Divider;
+use Drupal\do_entity\Entity\Paragraph\ManualList;
 
 /**
  * Pre-process for the Size paragraph field.
  */
 function _drevops_preprocess_paragraph__paragraph_field__size(array &$variables): void {
   $paragraph = $variables['paragraph'] ?? NULL;
-  $variables['size'] = $paragraph instanceof SizeFieldInterface ? $paragraph->getSize() : NULL;
+  $variables['size'] = $paragraph instanceof Divider ? $paragraph->getSize() : NULL;
 }
 
 /**
@@ -29,7 +28,7 @@ function _drevops_preprocess_paragraph__paragraph_field__size(array &$variables)
  */
 function _drevops_preprocess_paragraph__paragraph_field__alignment(array &$variables): void {
   $paragraph = $variables['paragraph'] ?? NULL;
-  $variables['alignment'] = $paragraph instanceof AlignmentFieldInterface ? $paragraph->getAlignment() : NULL;
+  $variables['alignment'] = $paragraph instanceof Divider ? $paragraph->getAlignment() : NULL;
 }
 
 /**
@@ -37,5 +36,5 @@ function _drevops_preprocess_paragraph__paragraph_field__alignment(array &$varia
  */
 function _drevops_preprocess_paragraph__paragraph_field__list_layout(array &$variables): void {
   $paragraph = $variables['paragraph'] ?? NULL;
-  $variables['layout'] = $paragraph instanceof ListLayoutFieldInterface ? $paragraph->getListLayout() : NULL;
+  $variables['layout'] = $paragraph instanceof ManualList ? $paragraph->getListLayout() : NULL;
 }

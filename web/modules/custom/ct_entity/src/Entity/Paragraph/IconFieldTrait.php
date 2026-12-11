@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\media\MediaInterface;
 
 /**
- * Provides the {@see IconFieldInterface} methods.
+ * Provides the icon fields of paragraphs.
+ *
+ * Implements IconFieldInterface by reading 'field_c_p_icon'.
  */
 trait IconFieldTrait {
 

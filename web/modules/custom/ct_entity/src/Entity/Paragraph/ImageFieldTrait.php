@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\media\MediaInterface;
 
 /**
- * Provides the {@see ImageFieldInterface} methods.
+ * Provides the image fields of paragraphs.
+ *
+ * Implements ImageFieldInterface by reading 'field_c_p_image'.
  */
 trait ImageFieldTrait {
 

@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\node\NodeInterface;
 
 /**
- * Defines a paragraph with 'field_c_p_reference'.
+ * Defines the reference fields of paragraphs.
  */
 interface ReferenceFieldInterface {
 

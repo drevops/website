@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
- * Provides the {@see SummaryFieldInterface} methods.
+ * Provides the summary fields of paragraphs.
+ *
+ * Implements \Drupal\ct_entity\Entity\SummaryFieldInterface by reading
+ * 'field_c_p_summary'.
  */
 trait SummaryFieldTrait {
 

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Node;
 
 /**
- * Provides the {@see BodyFieldInterface} methods.
+ * Provides the body fields of nodes.
+ *
+ * Implements BodyFieldInterface by reading 'field_c_n_body'.
  */
 trait BodyFieldTrait {
 

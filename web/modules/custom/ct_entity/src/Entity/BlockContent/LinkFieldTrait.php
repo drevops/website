@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\BlockContent;
 use Drupal\link\LinkItemInterface;
 
 /**
- * Provides the {@see LinkFieldInterface} methods.
+ * Provides the link fields of content blocks.
+ *
+ * Implements \Drupal\ct_entity\Entity\LinkFieldInterface by reading
+ * 'field_c_b_link'.
  */
 trait LinkFieldTrait {
 

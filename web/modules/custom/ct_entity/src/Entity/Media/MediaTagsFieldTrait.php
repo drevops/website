@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity\Media;
 use Drupal\taxonomy\TermInterface;
 
 /**
- * Provides the {@see MediaTagsFieldInterface} methods.
+ * Provides the media tags fields of media items.
+ *
+ * Implements MediaTagsFieldInterface by reading 'field_c_m_media_tags'.
  */
 trait MediaTagsFieldTrait {
 

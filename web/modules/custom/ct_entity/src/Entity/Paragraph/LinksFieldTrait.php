@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
- * Provides the {@see LinksFieldInterface} methods.
+ * Provides the links fields of paragraphs.
+ *
+ * Implements LinksFieldInterface by reading 'field_c_p_links'.
  */
 trait LinksFieldTrait {
 

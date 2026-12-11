@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
- * Provides the {@see ContentFieldInterface} methods.
+ * Provides the content fields of paragraphs.
+ *
+ * Implements ContentFieldInterface by reading 'field_c_p_content'.
  */
 trait ContentFieldTrait {
 

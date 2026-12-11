@@ -10,7 +10,7 @@ declare(strict_types=1);
 use Drupal\civictheme\CivicthemeConstants;
 use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Render\Markup;
-use Drupal\ct_entity\Entity\Paragraph\SummaryFieldInterface;
+use Drupal\ct_entity\Entity\SummaryFieldInterface;
 use Drupal\paragraphs\ParagraphInterface;
 use Drupal\text\TextSummary;
 

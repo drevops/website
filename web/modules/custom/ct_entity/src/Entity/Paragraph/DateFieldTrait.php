@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\Core\Datetime\DrupalDateTime;
 
 /**
- * Provides the {@see DateFieldInterface} methods.
+ * Provides the date fields of paragraphs.
+ *
+ * Implements DateFieldInterface by reading 'field_c_p_date'.
  */
 trait DateFieldTrait {
 

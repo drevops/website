@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Node;
 
 /**
- * Defines a node with 'field_c_n_hide_tags'.
+ * Defines the hide tags fields of nodes.
  */
 interface HideTagsFieldInterface {
 

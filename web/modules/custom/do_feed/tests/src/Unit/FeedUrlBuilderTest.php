@@ -6,7 +6,7 @@ namespace Drupal\Tests\do_feed\Unit;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
-use Drupal\do_entity\Entity\Paragraph\FeedListInterface;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilder;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -41,8 +41,8 @@ class FeedUrlBuilderTest extends UnitTestCase {
     array $topic_ids = [],
     array $section_ids = [],
     string $slug = 'blog',
-  ): FeedListInterface {
-    $paragraph = $this->createMock(FeedListInterface::class);
+  ): AutomatedList {
+    $paragraph = $this->createMock(AutomatedList::class);
     $paragraph->method('getListContentType')->willReturn($content_type);
     $paragraph->method('getListTopicIds')->willReturn($topic_ids);
     $paragraph->method('getListSiteSectionIds')->willReturn($section_ids);

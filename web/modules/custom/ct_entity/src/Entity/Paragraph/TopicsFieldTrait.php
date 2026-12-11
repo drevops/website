@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\taxonomy\TermInterface;
 
 /**
- * Provides the {@see TopicsFieldInterface} methods.
+ * Provides the topics fields of paragraphs.
+ *
+ * Implements \Drupal\ct_entity\Entity\TopicsFieldInterface by reading
+ * 'field_c_p_topics'.
  */
 trait TopicsFieldTrait {
 

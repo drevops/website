@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\ct_entity\Unit;
 
 use Drupal\ct_entity\Hook\EntityBundleInfoAlterHook;
-use Drupal\Tests\ct_entity\FieldInterfaceDocblock;
+use Drupal\Tests\ct_entity\BundleFields;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,31 +56,27 @@ class CivicthemeConfigTest extends UnitTestCase {
   }
 
   /**
-   * Tests that each implemented field interface matches a shipped field.
+   * Tests that each class reads exactly the fields CivicTheme ships on it.
    *
    * @param string $entity_type_id
    *   The entity type ID.
    * @param class-string<\Drupal\ct_entity\Entity\Node\AbstractNode|\Drupal\ct_entity\Entity\Media\AbstractMedia|\Drupal\ct_entity\Entity\Paragraph\AbstractParagraph|\Drupal\ct_entity\Entity\BlockContent\AbstractBlockContent> $class
    *   The CivicTheme bundle class.
    */
-  #[DataProvider('dataProviderFieldInterfacesMatchFields')]
-  public function testFieldInterfacesMatchFields(string $entity_type_id, string $class): void {
-    $reflection = new \ReflectionClass($class);
+  #[DataProvider('dataProviderClassReadsShippedFields')]
+  public function testClassReadsShippedFields(string $entity_type_id, string $class): void {
+    $prefix = 'field.field.' . $entity_type_id . '.' . $class::BUNDLE . '.';
+    $files = glob($this->civicthemeConfigDirectory() . '/' . $prefix . '*.yml') ?: [];
+    $expected = array_map(static fn(string $file): string => substr(basename($file, '.yml'), strlen($prefix)), $files);
+    sort($expected);
 
-    foreach (glob(dirname((string) $reflection->getFileName()) . '/*FieldInterface.php') ?: [] as $file) {
-      $interface = $reflection->getNamespaceName() . '\\' . basename($file, '.php');
-      $this->assertTrue(interface_exists($interface), sprintf('%s must declare %s.', $file, $interface));
-      $field_name = FieldInterfaceDocblock::fieldName($interface);
-      $has_field = is_file($this->civicthemeConfigDirectory() . '/field.field.' . $entity_type_id . '.' . $class::BUNDLE . '.' . $field_name . '.yml');
-
-      $this->assertSame($has_field, $reflection->implementsInterface($interface), sprintf('%s %s %s, which CivicTheme %s.', $class, $has_field ? 'must implement' : 'must not implement', $interface, $has_field ? 'ships on the bundle' : 'does not ship on the bundle'));
-    }
+    $this->assertSame($expected, BundleFields::all($class));
   }
 
   /**
-   * Data provider for testFieldInterfacesMatchFields.
+   * Data provider for testClassReadsShippedFields.
    */
-  public static function dataProviderFieldInterfacesMatchFields(): \Iterator {
+  public static function dataProviderClassReadsShippedFields(): \Iterator {
     foreach (EntityBundleInfoAlterHook::CLASSES as $entity_type_id => $classes) {
       foreach ($classes as $class) {
         yield $class => [$entity_type_id, $class];

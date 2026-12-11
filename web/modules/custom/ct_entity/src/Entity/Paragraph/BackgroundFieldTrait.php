@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
- * Provides the {@see BackgroundFieldInterface} methods.
+ * Provides the background fields of paragraphs.
+ *
+ * Implements BackgroundFieldInterface by reading 'field_c_p_background'.
  */
 trait BackgroundFieldTrait {
 

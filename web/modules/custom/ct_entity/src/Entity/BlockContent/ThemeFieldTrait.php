@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\BlockContent;
 
 /**
- * Provides the {@see ThemeFieldInterface} methods.
+ * Provides the component theme fields of content blocks.
+ *
+ * Implements \Drupal\ct_entity\Entity\ThemeFieldInterface by reading
+ * 'field_c_b_theme'.
  */
 trait ThemeFieldTrait {
 

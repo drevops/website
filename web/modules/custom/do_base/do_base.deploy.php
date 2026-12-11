@@ -51,13 +51,13 @@ function do_base_deploy_set_banner_background(): string {
     return Helper::report();
   }
 
-  if ((string) $block->getBackgroundImage()?->id() === (string) $media->id()) {
+  if ((string) $block->getBannerBackground()?->id() === (string) $media->id()) {
     Helper::reporter()->skipped('The sitewide banner already uses the aurora background.');
 
     return Helper::report();
   }
 
-  $block->setBackgroundImage($media)->save();
+  $block->setBannerBackground($media)->save();
 
   Helper::reporter()->updated('Set the aurora background on the sitewide banner.');
 

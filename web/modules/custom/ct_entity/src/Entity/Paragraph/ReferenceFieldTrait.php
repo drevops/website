@@ -7,7 +7,9 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\node\NodeInterface;
 
 /**
- * Provides the {@see ReferenceFieldInterface} methods.
+ * Provides the reference fields of paragraphs.
+ *
+ * Implements ReferenceFieldInterface by reading 'field_c_p_reference'.
  */
 trait ReferenceFieldTrait {
 

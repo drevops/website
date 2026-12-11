@@ -10,13 +10,16 @@ use Drupal\Core\Datetime\DrupalDateTime;
 {{ begin reference }}
 use Drupal\Core\Entity\EntityInterface;
 {{ end reference }}
-{{ begin daterange }}
+{{ begin items }}
 use Drupal\Core\Field\FieldItemListInterface;
-{{ end daterange }}
+{{ end items }}
 {{ uses }}
 {{ begin daterange }}
 use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
 {{ end daterange }}
+{{ begin image }}
+use Drupal\image\Plugin\Field\FieldType\ImageItem;
+{{ end image }}
 {{ begin link }}
 use Drupal\link\LinkItemInterface;
 {{ end link }}
@@ -191,6 +194,80 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
   }
 
 {{ end daterange }}
+{{ begin image }}
+  /**
+   * Tests an image getter returns only a filled item.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param string $field_name
+   *   The field the getter reads.
+   */
+  #[DataProvider('dataProviderImageGetter')]
+  public function testImageGetter(string $class, string $getter, string $field_name): void {
+    $filled = $this->createMock(ImageItem::class);
+    $filled->method('isEmpty')->willReturn(FALSE);
+    $empty = $this->createMock(ImageItem::class);
+    $empty->method('isEmpty')->willReturn(TRUE);
+    $filled_list = $this->createMock(FieldItemListInterface::class);
+    $filled_list->method('first')->willReturn($filled);
+    $empty_list = $this->createMock(FieldItemListInterface::class);
+    $empty_list->method('first')->willReturn($empty);
+
+    $entity = $this->mockEntity($class, ['getFieldItems']);
+    $entity->method('getFieldItems')->with($field_name)->willReturnOnConsecutiveCalls($filled_list, $empty_list, NULL);
+
+    $this->assertSame($filled, $entity->{$getter}());
+    $this->assertNull($entity->{$getter}(), 'An empty item resolves to NULL.');
+    $this->assertNull($entity->{$getter}(), 'A missing field resolves to NULL.');
+  }
+
+  /**
+   * Data provider for testImageGetter.
+   */
+  public static function dataProviderImageGetter(): \Iterator {
+{{ image }}
+  }
+
+  /**
+   * Tests an image setter writes the file and its alternative text.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param string $field_name
+   *   The field the setter writes.
+   */
+  #[DataProvider('dataProviderImageSetter')]
+  public function testImageSetter(string $class, string $setter, string $field_name): void {
+    $file = $this->createMock(FileInterface::class);
+    $file->method('id')->willReturn(42);
+
+    $expected = [['target_id' => 42, 'alt' => '[TEST] Alt'], NULL];
+
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->exactly(2))->method('set')->willReturnCallback(function (string $name, mixed $value) use ($entity, $field_name, &$expected): MockObject {
+      $this->assertSame($field_name, $name);
+      $this->assertSame(array_shift($expected), $value);
+
+      return $entity;
+    });
+
+    $this->assertSame($entity, $entity->{$setter}($file, '[TEST] Alt'));
+    $this->assertSame($entity, $entity->{$setter}(NULL));
+  }
+
+  /**
+   * Data provider for testImageSetter.
+   */
+  public static function dataProviderImageSetter(): \Iterator {
+{{ image_setter }}
+  }
+
+{{ end image }}
 {{ begin entity }}
   /**
    * Tests a single-reference getter keeps only an entity of its own type.

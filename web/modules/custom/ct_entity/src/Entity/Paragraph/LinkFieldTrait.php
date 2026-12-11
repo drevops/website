@@ -7,7 +7,10 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 use Drupal\link\LinkItemInterface;
 
 /**
- * Provides the {@see LinkFieldInterface} methods.
+ * Provides the link fields of paragraphs.
+ *
+ * Implements \Drupal\ct_entity\Entity\LinkFieldInterface by reading
+ * 'field_c_p_link'.
  */
 trait LinkFieldTrait {
 

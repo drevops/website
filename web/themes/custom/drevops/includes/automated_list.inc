@@ -7,8 +7,8 @@
 
 declare(strict_types=1);
 
-use Drupal\ct_entity\Entity\Node\TopicsFieldInterface;
-use Drupal\do_entity\Entity\Paragraph\ListTopicsFromPageFieldInterface;
+use Drupal\ct_entity\Entity\TopicsFieldInterface;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 use Drupal\views\ViewExecutable;
 
 /**
@@ -39,7 +39,7 @@ function drevops_civictheme_automated_list_view_alter(ViewExecutable $view): voi
  * Tells whether a list takes its topics from the page it is placed on.
  */
 function _drevops_automated_list_follows_page(mixed $paragraph): bool {
-  return $paragraph instanceof ListTopicsFromPageFieldInterface && $paragraph->getListTopicsFromPage();
+  return $paragraph instanceof AutomatedList && $paragraph->getListTopicsFromPage();
 }
 
 /**

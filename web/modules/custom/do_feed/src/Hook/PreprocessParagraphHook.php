@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_feed\Hook;
 
-use Drupal\do_entity\Entity\Paragraph\FeedListInterface;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilderInterface;
 
 /**
@@ -22,7 +22,7 @@ final readonly class PreprocessParagraphHook {
   public function preprocessParagraph(array &$variables): void {
     $paragraph = $variables['paragraph'] ?? NULL;
 
-    if (!$paragraph instanceof FeedListInterface || $paragraph->getFeedSlug() === NULL) {
+    if (!$paragraph instanceof AutomatedList || $paragraph->getFeedSlug() === NULL) {
       return;
     }
 

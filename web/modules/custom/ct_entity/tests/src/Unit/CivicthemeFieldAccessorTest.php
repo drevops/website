@@ -48,6 +48,7 @@ use Drupal\paragraphs\ParagraphInterface;
 use Drupal\taxonomy\TermInterface;
 use Drupal\webform\WebformInterface;
 use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
+use Drupal\image\Plugin\Field\FieldType\ImageItem;
 use Drupal\link\LinkItemInterface;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -124,59 +125,60 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
    * Data provider for testValueGetter.
    */
   public static function dataProviderValueGetter(): \Iterator {
-    yield 'block_content.field_c_b_banner_blend_mode' => [BlockContentBanner::class, 'getBannerBlendMode', 'getFieldString', 'field_c_b_banner_blend_mode', '[TEST] Value'];
-    yield 'block_content.field_c_b_banner_type' => [BlockContentBanner::class, 'getBannerType', 'getFieldString', 'field_c_b_banner_type', '[TEST] Value'];
-    yield 'block_content.field_c_b_theme' => [BlockContentBanner::class, 'getComponentTheme', 'getFieldString', 'field_c_b_theme', '[TEST] Value'];
-    yield 'block_content.field_c_b_trigger_text' => [BlockContentMobileNavigation::class, 'getTriggerText', 'getFieldString', 'field_c_b_trigger_text', '[TEST] Value'];
-    yield 'block_content.field_c_b_trigger_theme' => [BlockContentMobileNavigation::class, 'getTriggerTheme', 'getFieldString', 'field_c_b_trigger_theme', '[TEST] Value'];
-    yield 'block_content.field_c_b_link_in_mobile_menu' => [BlockContentSearch::class, 'getLinkInMobileMenu', 'getFieldBoolean', 'field_c_b_link_in_mobile_menu', TRUE];
-    yield 'block_content.field_c_b_with_border' => [BlockContentSocialLinks::class, 'getWithBorder', 'getFieldBoolean', 'field_c_b_with_border', TRUE];
-    yield 'media.field_c_m_caption' => [MediaImage::class, 'getCaption', 'getFieldString', 'field_c_m_caption', '[TEST] Value'];
-    yield 'media.field_c_m_oembed_video' => [MediaRemoteVideo::class, 'getOembedVideo', 'getFieldString', 'field_c_m_oembed_video', '[TEST] Value'];
-    yield 'media.field_c_m_transcript' => [MediaRemoteVideo::class, 'getTranscript', 'getFieldString', 'field_c_m_transcript', '<p>[TEST] Text</p>'];
-    yield 'node.field_c_n_alert_page_visibility' => [NodeAlert::class, 'getAlertPageVisibility', 'getFieldString', 'field_c_n_alert_page_visibility', '[TEST] Value'];
-    yield 'node.field_c_n_alert_type' => [NodeAlert::class, 'getAlertType', 'getFieldString', 'field_c_n_alert_type', '[TEST] Value'];
-    yield 'node.field_c_n_body' => [NodeAlert::class, 'getBody', 'getFieldString', 'field_c_n_body', '<p>[TEST] Text</p>'];
-    yield 'node.field_c_n_hide_sidebar' => [NodeEvent::class, 'getHideSidebar', 'getFieldBoolean', 'field_c_n_hide_sidebar', TRUE];
-    yield 'node.field_c_n_show_last_updated' => [NodeEvent::class, 'getShowLastUpdated', 'getFieldBoolean', 'field_c_n_show_last_updated', TRUE];
-    yield 'node.field_c_n_show_toc' => [NodeEvent::class, 'getShowToc', 'getFieldBoolean', 'field_c_n_show_toc', TRUE];
-    yield 'node.field_c_n_summary' => [NodeEvent::class, 'getSummary', 'getFieldString', 'field_c_n_summary', '[TEST] Value'];
-    yield 'node.field_c_n_vertical_spacing' => [NodeEvent::class, 'getVerticalSpacing', 'getFieldString', 'field_c_n_vertical_spacing', '[TEST] Value'];
-    yield 'node.field_c_n_banner_blend_mode' => [NodePage::class, 'getBannerBlendMode', 'getFieldString', 'field_c_n_banner_blend_mode', '[TEST] Value'];
-    yield 'node.field_c_n_banner_hide_breadcrumb' => [NodePage::class, 'getBannerHideBreadcrumb', 'getFieldBoolean', 'field_c_n_banner_hide_breadcrumb', TRUE];
-    yield 'node.field_c_n_banner_theme' => [NodePage::class, 'getBannerTheme', 'getFieldString', 'field_c_n_banner_theme', '[TEST] Value'];
-    yield 'node.field_c_n_banner_title' => [NodePage::class, 'getBannerTitle', 'getFieldString', 'field_c_n_banner_title', '[TEST] Value'];
-    yield 'node.field_c_n_banner_type' => [NodePage::class, 'getBannerType', 'getFieldString', 'field_c_n_banner_type', '[TEST] Value'];
-    yield 'node.field_c_n_hide_tags' => [NodePage::class, 'getHideTags', 'getFieldBoolean', 'field_c_n_hide_tags', TRUE];
-    yield 'paragraph.field_c_p_background' => [ParagraphAccordion::class, 'getBackground', 'getFieldBoolean', 'field_c_p_background', TRUE];
-    yield 'paragraph.field_c_p_expand' => [ParagraphAccordion::class, 'getExpand', 'getFieldBoolean', 'field_c_p_expand', TRUE];
-    yield 'paragraph.field_c_p_theme' => [ParagraphAccordion::class, 'getComponentTheme', 'getFieldString', 'field_c_p_theme', '[TEST] Value'];
-    yield 'paragraph.field_c_p_vertical_spacing' => [ParagraphAccordion::class, 'getVerticalSpacing', 'getFieldString', 'field_c_p_vertical_spacing', '[TEST] Value'];
-    yield 'paragraph.field_c_p_content' => [ParagraphAccordionPanel::class, 'getContent', 'getFieldString', 'field_c_p_content', '<p>[TEST] Text</p>'];
-    yield 'paragraph.field_c_p_title' => [ParagraphAccordionPanel::class, 'getTitle', 'getFieldString', 'field_c_p_title', '[TEST] Value'];
-    yield 'paragraph.field_c_p_list_column_count' => [ParagraphAutomatedList::class, 'getListColumnCount', 'getFieldInteger', 'field_c_p_list_column_count', 3];
-    yield 'paragraph.field_c_p_list_content_type' => [ParagraphAutomatedList::class, 'getListContentType', 'getFieldString', 'field_c_p_list_content_type', '[TEST] Value'];
-    yield 'paragraph.field_c_p_list_fill_width' => [ParagraphAutomatedList::class, 'getListFillWidth', 'getFieldBoolean', 'field_c_p_list_fill_width', TRUE];
-    yield 'paragraph.field_c_p_list_filters_exp' => [ParagraphAutomatedList::class, 'getListFiltersExp', 'getFieldStrings', 'field_c_p_list_filters_exp', ['[TEST] First', '[TEST] Second']];
-    yield 'paragraph.field_c_p_list_item_theme' => [ParagraphAutomatedList::class, 'getListItemTheme', 'getFieldString', 'field_c_p_list_item_theme', '[TEST] Value'];
-    yield 'paragraph.field_c_p_list_item_view_as' => [ParagraphAutomatedList::class, 'getListItemViewAs', 'getFieldString', 'field_c_p_list_item_view_as', '[TEST] Value'];
-    yield 'paragraph.field_c_p_list_limit' => [ParagraphAutomatedList::class, 'getListLimit', 'getFieldInteger', 'field_c_p_list_limit', 3];
-    yield 'paragraph.field_c_p_list_limit_type' => [ParagraphAutomatedList::class, 'getListLimitType', 'getFieldString', 'field_c_p_list_limit_type', '[TEST] Value'];
-    yield 'paragraph.field_c_p_list_site_sections IDs' => [ParagraphAutomatedList::class, 'getListSiteSectionIds', 'getFieldTargetIds', 'field_c_p_list_site_sections', [1, 2]];
-    yield 'paragraph.field_c_p_list_topics IDs' => [ParagraphAutomatedList::class, 'getListTopicIds', 'getFieldTargetIds', 'field_c_p_list_topics', [1, 2]];
-    yield 'paragraph.field_c_p_list_type' => [ParagraphAutomatedList::class, 'getListType', 'getFieldString', 'field_c_p_list_type', '[TEST] Value'];
-    yield 'paragraph.field_c_p_links' => [ParagraphCallout::class, 'getLinks', 'getFieldLinks', 'field_c_p_links', []];
-    yield 'paragraph.field_c_p_image_position' => [ParagraphCampaign::class, 'getImagePosition', 'getFieldString', 'field_c_p_image_position', '[TEST] Value'];
-    yield 'paragraph.field_c_p_location' => [ParagraphEventCard::class, 'getLocation', 'getFieldString', 'field_c_p_location', '[TEST] Value'];
-    yield 'paragraph.field_c_p_summary' => [ParagraphEventCard::class, 'getSummaryText', 'getFieldString', 'field_c_p_summary', '[TEST] Value'];
-    yield 'paragraph.field_c_p_height' => [ParagraphIframe::class, 'getHeight', 'getFieldString', 'field_c_p_height', '[TEST] Value'];
-    yield 'paragraph.field_c_p_url' => [ParagraphIframe::class, 'getUrl', 'getFieldString', 'field_c_p_url', '[TEST] Value'];
-    yield 'paragraph.field_c_p_width' => [ParagraphIframe::class, 'getWidth', 'getFieldString', 'field_c_p_width', '[TEST] Value'];
-    yield 'paragraph.field_c_p_address' => [ParagraphMap::class, 'getAddress', 'getFieldString', 'field_c_p_address', '[TEST] Value'];
-    yield 'paragraph.field_c_p_message_type' => [ParagraphMessage::class, 'getMessageType', 'getFieldString', 'field_c_p_message_type', '[TEST] Value'];
-    yield 'paragraph.field_c_p_show_image_as_icon' => [ParagraphNavigationCard::class, 'getShowImageAsIcon', 'getFieldBoolean', 'field_c_p_show_image_as_icon', TRUE];
-    yield 'paragraph.field_c_p_subtitle' => [ParagraphPromoCard::class, 'getSubtitle', 'getFieldString', 'field_c_p_subtitle', '[TEST] Value'];
-    yield 'paragraph.field_c_p_link_text' => [ParagraphSliderSlideRef::class, 'getLinkText', 'getFieldString', 'field_c_p_link_text', '[TEST] Value'];
+    yield 'BlockContentBanner::BannerType' => [BlockContentBanner::class, 'getBannerType', 'getFieldString', 'field_c_b_banner_type', '[TEST] Value'];
+    yield 'BlockContentBanner::BannerTheme' => [BlockContentBanner::class, 'getBannerTheme', 'getFieldString', 'field_c_b_theme', '[TEST] Value'];
+    yield 'BlockContentBanner::BannerBlendMode' => [BlockContentBanner::class, 'getBannerBlendMode', 'getFieldString', 'field_c_b_banner_blend_mode', '[TEST] Value'];
+    yield 'BlockContentBanner::ComponentTheme' => [BlockContentBanner::class, 'getComponentTheme', 'getFieldString', 'field_c_b_theme', '[TEST] Value'];
+    yield 'BlockContentMobileNavigation::TriggerText' => [BlockContentMobileNavigation::class, 'getTriggerText', 'getFieldString', 'field_c_b_trigger_text', '[TEST] Value'];
+    yield 'BlockContentMobileNavigation::TriggerTheme' => [BlockContentMobileNavigation::class, 'getTriggerTheme', 'getFieldString', 'field_c_b_trigger_theme', '[TEST] Value'];
+    yield 'BlockContentSearch::LinkInMobileMenu' => [BlockContentSearch::class, 'getLinkInMobileMenu', 'getFieldBoolean', 'field_c_b_link_in_mobile_menu', TRUE];
+    yield 'BlockContentSocialLinks::WithBorder' => [BlockContentSocialLinks::class, 'getWithBorder', 'getFieldBoolean', 'field_c_b_with_border', TRUE];
+    yield 'MediaImage::Caption' => [MediaImage::class, 'getCaption', 'getFieldString', 'field_c_m_caption', '[TEST] Value'];
+    yield 'MediaRemoteVideo::Transcript' => [MediaRemoteVideo::class, 'getTranscript', 'getFieldString', 'field_c_m_transcript', '<p>[TEST] Text</p>'];
+    yield 'MediaRemoteVideo::OembedVideo' => [MediaRemoteVideo::class, 'getOembedVideo', 'getFieldString', 'field_c_m_oembed_video', '[TEST] Value'];
+    yield 'NodeAlert::Body' => [NodeAlert::class, 'getBody', 'getFieldString', 'field_c_n_body', '<p>[TEST] Text</p>'];
+    yield 'NodeAlert::AlertPageVisibility' => [NodeAlert::class, 'getAlertPageVisibility', 'getFieldString', 'field_c_n_alert_page_visibility', '[TEST] Value'];
+    yield 'NodeAlert::AlertType' => [NodeAlert::class, 'getAlertType', 'getFieldString', 'field_c_n_alert_type', '[TEST] Value'];
+    yield 'NodeEvent::SummaryText' => [NodeEvent::class, 'getSummaryText', 'getFieldString', 'field_c_n_summary', '[TEST] Value'];
+    yield 'NodeEvent::VerticalSpacing' => [NodeEvent::class, 'getVerticalSpacing', 'getFieldString', 'field_c_n_vertical_spacing', '[TEST] Value'];
+    yield 'NodeEvent::ShowLastUpdated' => [NodeEvent::class, 'getShowLastUpdated', 'getFieldBoolean', 'field_c_n_show_last_updated', TRUE];
+    yield 'NodeEvent::ShowToc' => [NodeEvent::class, 'getShowToc', 'getFieldBoolean', 'field_c_n_show_toc', TRUE];
+    yield 'NodeEvent::HideSidebar' => [NodeEvent::class, 'getHideSidebar', 'getFieldBoolean', 'field_c_n_hide_sidebar', TRUE];
+    yield 'NodePage::BannerType' => [NodePage::class, 'getBannerType', 'getFieldString', 'field_c_n_banner_type', '[TEST] Value'];
+    yield 'NodePage::BannerTheme' => [NodePage::class, 'getBannerTheme', 'getFieldString', 'field_c_n_banner_theme', '[TEST] Value'];
+    yield 'NodePage::BannerBlendMode' => [NodePage::class, 'getBannerBlendMode', 'getFieldString', 'field_c_n_banner_blend_mode', '[TEST] Value'];
+    yield 'NodePage::BannerTitle' => [NodePage::class, 'getBannerTitle', 'getFieldString', 'field_c_n_banner_title', '[TEST] Value'];
+    yield 'NodePage::BannerHideBreadcrumb' => [NodePage::class, 'getBannerHideBreadcrumb', 'getFieldBoolean', 'field_c_n_banner_hide_breadcrumb', TRUE];
+    yield 'NodePage::HideTags' => [NodePage::class, 'getHideTags', 'getFieldBoolean', 'field_c_n_hide_tags', TRUE];
+    yield 'ParagraphAccordion::VerticalSpacing' => [ParagraphAccordion::class, 'getVerticalSpacing', 'getFieldString', 'field_c_p_vertical_spacing', '[TEST] Value'];
+    yield 'ParagraphAccordion::ComponentTheme' => [ParagraphAccordion::class, 'getComponentTheme', 'getFieldString', 'field_c_p_theme', '[TEST] Value'];
+    yield 'ParagraphAccordion::Background' => [ParagraphAccordion::class, 'getBackground', 'getFieldBoolean', 'field_c_p_background', TRUE];
+    yield 'ParagraphAccordion::Expand' => [ParagraphAccordion::class, 'getExpand', 'getFieldBoolean', 'field_c_p_expand', TRUE];
+    yield 'ParagraphAccordionPanel::Content' => [ParagraphAccordionPanel::class, 'getContent', 'getFieldString', 'field_c_p_content', '<p>[TEST] Text</p>'];
+    yield 'ParagraphAccordionPanel::Title' => [ParagraphAccordionPanel::class, 'getTitle', 'getFieldString', 'field_c_p_title', '[TEST] Value'];
+    yield 'ParagraphAutomatedList::ListColumnCount' => [ParagraphAutomatedList::class, 'getListColumnCount', 'getFieldInteger', 'field_c_p_list_column_count', 3];
+    yield 'ParagraphAutomatedList::ListFillWidth' => [ParagraphAutomatedList::class, 'getListFillWidth', 'getFieldBoolean', 'field_c_p_list_fill_width', TRUE];
+    yield 'ParagraphAutomatedList::ListContentType' => [ParagraphAutomatedList::class, 'getListContentType', 'getFieldString', 'field_c_p_list_content_type', '[TEST] Value'];
+    yield 'ParagraphAutomatedList::ListFiltersExp' => [ParagraphAutomatedList::class, 'getListFiltersExp', 'getFieldStrings', 'field_c_p_list_filters_exp', ['[TEST] First', '[TEST] Second']];
+    yield 'ParagraphAutomatedList::ListItemTheme' => [ParagraphAutomatedList::class, 'getListItemTheme', 'getFieldString', 'field_c_p_list_item_theme', '[TEST] Value'];
+    yield 'ParagraphAutomatedList::ListItemViewAs' => [ParagraphAutomatedList::class, 'getListItemViewAs', 'getFieldString', 'field_c_p_list_item_view_as', '[TEST] Value'];
+    yield 'ParagraphAutomatedList::ListLimit' => [ParagraphAutomatedList::class, 'getListLimit', 'getFieldInteger', 'field_c_p_list_limit', 3];
+    yield 'ParagraphAutomatedList::ListLimitType' => [ParagraphAutomatedList::class, 'getListLimitType', 'getFieldString', 'field_c_p_list_limit_type', '[TEST] Value'];
+    yield 'ParagraphAutomatedList::getListSiteSectionIds' => [ParagraphAutomatedList::class, 'getListSiteSectionIds', 'getFieldTargetIds', 'field_c_p_list_site_sections', [1, 2]];
+    yield 'ParagraphAutomatedList::getListTopicIds' => [ParagraphAutomatedList::class, 'getListTopicIds', 'getFieldTargetIds', 'field_c_p_list_topics', [1, 2]];
+    yield 'ParagraphAutomatedList::ListType' => [ParagraphAutomatedList::class, 'getListType', 'getFieldString', 'field_c_p_list_type', '[TEST] Value'];
+    yield 'ParagraphCallout::Links' => [ParagraphCallout::class, 'getLinks', 'getFieldLinks', 'field_c_p_links', []];
+    yield 'ParagraphCampaign::ImagePosition' => [ParagraphCampaign::class, 'getImagePosition', 'getFieldString', 'field_c_p_image_position', '[TEST] Value'];
+    yield 'ParagraphEventCard::SummaryText' => [ParagraphEventCard::class, 'getSummaryText', 'getFieldString', 'field_c_p_summary', '[TEST] Value'];
+    yield 'ParagraphEventCard::Location' => [ParagraphEventCard::class, 'getLocation', 'getFieldString', 'field_c_p_location', '[TEST] Value'];
+    yield 'ParagraphIframe::Height' => [ParagraphIframe::class, 'getHeight', 'getFieldString', 'field_c_p_height', '[TEST] Value'];
+    yield 'ParagraphIframe::Url' => [ParagraphIframe::class, 'getUrl', 'getFieldString', 'field_c_p_url', '[TEST] Value'];
+    yield 'ParagraphIframe::Width' => [ParagraphIframe::class, 'getWidth', 'getFieldString', 'field_c_p_width', '[TEST] Value'];
+    yield 'ParagraphMap::Address' => [ParagraphMap::class, 'getAddress', 'getFieldString', 'field_c_p_address', '[TEST] Value'];
+    yield 'ParagraphMessage::MessageType' => [ParagraphMessage::class, 'getMessageType', 'getFieldString', 'field_c_p_message_type', '[TEST] Value'];
+    yield 'ParagraphNavigationCard::ShowImageAsIcon' => [ParagraphNavigationCard::class, 'getShowImageAsIcon', 'getFieldBoolean', 'field_c_p_show_image_as_icon', TRUE];
+    yield 'ParagraphPromoCard::Subtitle' => [ParagraphPromoCard::class, 'getSubtitle', 'getFieldString', 'field_c_p_subtitle', '[TEST] Value'];
+    yield 'ParagraphSliderSlideRef::LinkText' => [ParagraphSliderSlideRef::class, 'getLinkText', 'getFieldString', 'field_c_p_link_text', '[TEST] Value'];
   }
 
   /**
@@ -204,13 +206,13 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
    * Data provider for testLinkGetter.
    */
   public static function dataProviderLinkGetter(): \Iterator {
-    yield 'block_content.field_c_b_link' => [BlockContentSearch::class, 'getLink', 'field_c_b_link'];
-    yield 'media.field_c_m_transcript_link' => [MediaRemoteVideo::class, 'getTranscriptLink', 'field_c_m_transcript_link'];
-    yield 'paragraph.field_c_p_list_link_above' => [ParagraphAutomatedList::class, 'getListLinkAbove', 'field_c_p_list_link_above'];
-    yield 'paragraph.field_c_p_list_link_below' => [ParagraphAutomatedList::class, 'getListLinkBelow', 'field_c_p_list_link_below'];
-    yield 'paragraph.field_c_p_link' => [ParagraphEventCard::class, 'getLink', 'field_c_p_link'];
-    yield 'paragraph.field_c_p_embed_url' => [ParagraphMap::class, 'getEmbedUrl', 'field_c_p_embed_url'];
-    yield 'paragraph.field_c_p_view_link' => [ParagraphMap::class, 'getViewLink', 'field_c_p_view_link'];
+    yield 'BlockContentSearch::Link' => [BlockContentSearch::class, 'getLink', 'field_c_b_link'];
+    yield 'MediaRemoteVideo::TranscriptLink' => [MediaRemoteVideo::class, 'getTranscriptLink', 'field_c_m_transcript_link'];
+    yield 'ParagraphAutomatedList::ListLinkAbove' => [ParagraphAutomatedList::class, 'getListLinkAbove', 'field_c_p_list_link_above'];
+    yield 'ParagraphAutomatedList::ListLinkBelow' => [ParagraphAutomatedList::class, 'getListLinkBelow', 'field_c_p_list_link_below'];
+    yield 'ParagraphEventCard::Link' => [ParagraphEventCard::class, 'getLink', 'field_c_p_link'];
+    yield 'ParagraphMap::EmbedUrl' => [ParagraphMap::class, 'getEmbedUrl', 'field_c_p_embed_url'];
+    yield 'ParagraphMap::ViewLink' => [ParagraphMap::class, 'getViewLink', 'field_c_p_view_link'];
   }
 
   /**
@@ -238,8 +240,8 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
    * Data provider for testDateGetter.
    */
   public static function dataProviderDateGetter(): \Iterator {
-    yield 'node.field_c_n_custom_last_updated' => [NodeEvent::class, 'getCustomLastUpdated', 'field_c_n_custom_last_updated'];
-    yield 'paragraph.field_c_p_date' => [ParagraphCampaign::class, 'getDate', 'field_c_p_date'];
+    yield 'NodeEvent::CustomLastUpdated' => [NodeEvent::class, 'getCustomLastUpdated', 'field_c_n_custom_last_updated'];
+    yield 'ParagraphCampaign::Date' => [ParagraphCampaign::class, 'getDate', 'field_c_p_date'];
   }
 
   /**
@@ -275,8 +277,8 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
    * Data provider for testDateRangeGetter.
    */
   public static function dataProviderDateRangeGetter(): \Iterator {
-    yield 'node.field_c_n_date_range' => [NodeAlert::class, 'getDateRange', 'field_c_n_date_range'];
-    yield 'paragraph.field_c_p_date_range' => [ParagraphEventCard::class, 'getDateRange', 'field_c_p_date_range'];
+    yield 'NodeAlert::DateRange' => [NodeAlert::class, 'getDateRange', 'field_c_n_date_range'];
+    yield 'ParagraphEventCard::DateRange' => [ParagraphEventCard::class, 'getDateRange', 'field_c_p_date_range'];
   }
 
   /**
@@ -301,8 +303,80 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
    * Data provider for testDateRangeSetterRejectsMissingEnd.
    */
   public static function dataProviderDateRangeSetterRejectsMissingEnd(): \Iterator {
-    yield 'node.field_c_n_date_range' => [NodeAlert::class, 'setDateRange'];
-    yield 'paragraph.field_c_p_date_range' => [ParagraphEventCard::class, 'setDateRange'];
+    yield 'NodeAlert::DateRange' => [NodeAlert::class, 'setDateRange'];
+    yield 'ParagraphEventCard::DateRange' => [ParagraphEventCard::class, 'setDateRange'];
+  }
+
+  /**
+   * Tests an image getter returns only a filled item.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param string $field_name
+   *   The field the getter reads.
+   */
+  #[DataProvider('dataProviderImageGetter')]
+  public function testImageGetter(string $class, string $getter, string $field_name): void {
+    $filled = $this->createMock(ImageItem::class);
+    $filled->method('isEmpty')->willReturn(FALSE);
+    $empty = $this->createMock(ImageItem::class);
+    $empty->method('isEmpty')->willReturn(TRUE);
+    $filled_list = $this->createMock(FieldItemListInterface::class);
+    $filled_list->method('first')->willReturn($filled);
+    $empty_list = $this->createMock(FieldItemListInterface::class);
+    $empty_list->method('first')->willReturn($empty);
+
+    $entity = $this->mockEntity($class, ['getFieldItems']);
+    $entity->method('getFieldItems')->with($field_name)->willReturnOnConsecutiveCalls($filled_list, $empty_list, NULL);
+
+    $this->assertSame($filled, $entity->{$getter}());
+    $this->assertNull($entity->{$getter}(), 'An empty item resolves to NULL.');
+    $this->assertNull($entity->{$getter}(), 'A missing field resolves to NULL.');
+  }
+
+  /**
+   * Data provider for testImageGetter.
+   */
+  public static function dataProviderImageGetter(): \Iterator {
+    yield 'MediaImage::Image' => [MediaImage::class, 'getImage', 'field_c_m_image'];
+  }
+
+  /**
+   * Tests an image setter writes the file and its alternative text.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param string $field_name
+   *   The field the setter writes.
+   */
+  #[DataProvider('dataProviderImageSetter')]
+  public function testImageSetter(string $class, string $setter, string $field_name): void {
+    $file = $this->createMock(FileInterface::class);
+    $file->method('id')->willReturn(42);
+
+    $expected = [['target_id' => 42, 'alt' => '[TEST] Alt'], NULL];
+
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->exactly(2))->method('set')->willReturnCallback(function (string $name, mixed $value) use ($entity, $field_name, &$expected): MockObject {
+      $this->assertSame($field_name, $name);
+      $this->assertSame(array_shift($expected), $value);
+
+      return $entity;
+    });
+
+    $this->assertSame($entity, $entity->{$setter}($file, '[TEST] Alt'));
+    $this->assertSame($entity, $entity->{$setter}(NULL));
+  }
+
+  /**
+   * Data provider for testImageSetter.
+   */
+  public static function dataProviderImageSetter(): \Iterator {
+    yield 'MediaImage::Image' => [MediaImage::class, 'setImage', 'field_c_m_image'];
   }
 
   /**
@@ -333,21 +407,21 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
    * Data provider for testEntityGetter.
    */
   public static function dataProviderEntityGetter(): \Iterator {
-    yield 'block_content.field_c_b_background_image' => [BlockContentBanner::class, 'getBackgroundImage', 'field_c_b_background_image', MediaInterface::class];
-    yield 'block_content.field_c_b_featured_image' => [BlockContentBanner::class, 'getFeaturedImage', 'field_c_b_featured_image', MediaInterface::class];
-    yield 'block_content.field_c_b_bottom' => [BlockContentMobileNavigation::class, 'getBottom', 'field_c_b_bottom', BlockInterface::class];
-    yield 'block_content.field_c_b_top' => [BlockContentMobileNavigation::class, 'getTop', 'field_c_b_top', BlockInterface::class];
-    yield 'media.field_c_m_audio_file' => [MediaAudio::class, 'getAudioFile', 'field_c_m_audio_file', FileInterface::class];
-    yield 'media.field_c_m_document' => [MediaDocument::class, 'getDocument', 'field_c_m_document', FileInterface::class];
-    yield 'media.field_c_m_icon' => [MediaIcon::class, 'getIcon', 'field_c_m_icon', FileInterface::class];
-    yield 'media.field_c_m_video_file' => [MediaVideo::class, 'getVideoFile', 'field_c_m_video_file', FileInterface::class];
-    yield 'node.field_c_n_site_section' => [NodeEvent::class, 'getSiteSection', 'field_c_n_site_section', TermInterface::class];
-    yield 'node.field_c_n_thumbnail' => [NodeEvent::class, 'getThumbnail', 'field_c_n_thumbnail', MediaInterface::class];
-    yield 'node.field_c_n_banner_background' => [NodePage::class, 'getBannerBackground', 'field_c_n_banner_background', MediaInterface::class];
-    yield 'node.field_c_n_banner_featured_image' => [NodePage::class, 'getBannerFeaturedImage', 'field_c_n_banner_featured_image', MediaInterface::class];
-    yield 'paragraph.field_c_p_reference' => [ParagraphEventCardRef::class, 'getReference', 'field_c_p_reference', NodeInterface::class];
-    yield 'paragraph.field_c_p_icon' => [ParagraphFastFactCard::class, 'getIcon', 'field_c_p_icon', MediaInterface::class];
-    yield 'paragraph.field_c_p_webform' => [ParagraphWebform::class, 'getWebform', 'field_c_p_webform', WebformInterface::class];
+    yield 'BlockContentBanner::BannerBackground' => [BlockContentBanner::class, 'getBannerBackground', 'field_c_b_background_image', MediaInterface::class];
+    yield 'BlockContentBanner::BannerFeaturedImage' => [BlockContentBanner::class, 'getBannerFeaturedImage', 'field_c_b_featured_image', MediaInterface::class];
+    yield 'BlockContentMobileNavigation::Bottom' => [BlockContentMobileNavigation::class, 'getBottom', 'field_c_b_bottom', BlockInterface::class];
+    yield 'BlockContentMobileNavigation::Top' => [BlockContentMobileNavigation::class, 'getTop', 'field_c_b_top', BlockInterface::class];
+    yield 'MediaAudio::AudioFile' => [MediaAudio::class, 'getAudioFile', 'field_c_m_audio_file', FileInterface::class];
+    yield 'MediaDocument::Document' => [MediaDocument::class, 'getDocument', 'field_c_m_document', FileInterface::class];
+    yield 'MediaIcon::Icon' => [MediaIcon::class, 'getIcon', 'field_c_m_icon', FileInterface::class];
+    yield 'MediaVideo::VideoFile' => [MediaVideo::class, 'getVideoFile', 'field_c_m_video_file', FileInterface::class];
+    yield 'NodeEvent::SiteSection' => [NodeEvent::class, 'getSiteSection', 'field_c_n_site_section', TermInterface::class];
+    yield 'NodeEvent::Thumbnail' => [NodeEvent::class, 'getThumbnail', 'field_c_n_thumbnail', MediaInterface::class];
+    yield 'NodePage::BannerBackground' => [NodePage::class, 'getBannerBackground', 'field_c_n_banner_background', MediaInterface::class];
+    yield 'NodePage::BannerFeaturedImage' => [NodePage::class, 'getBannerFeaturedImage', 'field_c_n_banner_featured_image', MediaInterface::class];
+    yield 'ParagraphEventCardRef::Reference' => [ParagraphEventCardRef::class, 'getReference', 'field_c_p_reference', NodeInterface::class];
+    yield 'ParagraphFastFactCard::Icon' => [ParagraphFastFactCard::class, 'getIcon', 'field_c_p_icon', MediaInterface::class];
+    yield 'ParagraphWebform::Webform' => [ParagraphWebform::class, 'getWebform', 'field_c_p_webform', WebformInterface::class];
   }
 
   /**
@@ -376,21 +450,21 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
    * Data provider for testEntitySetter.
    */
   public static function dataProviderEntitySetter(): \Iterator {
-    yield 'block_content.field_c_b_background_image' => [BlockContentBanner::class, 'setBackgroundImage', 'field_c_b_background_image', MediaInterface::class];
-    yield 'block_content.field_c_b_featured_image' => [BlockContentBanner::class, 'setFeaturedImage', 'field_c_b_featured_image', MediaInterface::class];
-    yield 'block_content.field_c_b_bottom' => [BlockContentMobileNavigation::class, 'setBottom', 'field_c_b_bottom', BlockInterface::class];
-    yield 'block_content.field_c_b_top' => [BlockContentMobileNavigation::class, 'setTop', 'field_c_b_top', BlockInterface::class];
-    yield 'media.field_c_m_audio_file' => [MediaAudio::class, 'setAudioFile', 'field_c_m_audio_file', FileInterface::class];
-    yield 'media.field_c_m_document' => [MediaDocument::class, 'setDocument', 'field_c_m_document', FileInterface::class];
-    yield 'media.field_c_m_icon' => [MediaIcon::class, 'setIcon', 'field_c_m_icon', FileInterface::class];
-    yield 'media.field_c_m_video_file' => [MediaVideo::class, 'setVideoFile', 'field_c_m_video_file', FileInterface::class];
-    yield 'node.field_c_n_site_section' => [NodeEvent::class, 'setSiteSection', 'field_c_n_site_section', TermInterface::class];
-    yield 'node.field_c_n_thumbnail' => [NodeEvent::class, 'setThumbnail', 'field_c_n_thumbnail', MediaInterface::class];
-    yield 'node.field_c_n_banner_background' => [NodePage::class, 'setBannerBackground', 'field_c_n_banner_background', MediaInterface::class];
-    yield 'node.field_c_n_banner_featured_image' => [NodePage::class, 'setBannerFeaturedImage', 'field_c_n_banner_featured_image', MediaInterface::class];
-    yield 'paragraph.field_c_p_reference' => [ParagraphEventCardRef::class, 'setReference', 'field_c_p_reference', NodeInterface::class];
-    yield 'paragraph.field_c_p_icon' => [ParagraphFastFactCard::class, 'setIcon', 'field_c_p_icon', MediaInterface::class];
-    yield 'paragraph.field_c_p_webform' => [ParagraphWebform::class, 'setWebform', 'field_c_p_webform', WebformInterface::class];
+    yield 'BlockContentBanner::BannerBackground' => [BlockContentBanner::class, 'setBannerBackground', 'field_c_b_background_image', MediaInterface::class];
+    yield 'BlockContentBanner::BannerFeaturedImage' => [BlockContentBanner::class, 'setBannerFeaturedImage', 'field_c_b_featured_image', MediaInterface::class];
+    yield 'BlockContentMobileNavigation::Bottom' => [BlockContentMobileNavigation::class, 'setBottom', 'field_c_b_bottom', BlockInterface::class];
+    yield 'BlockContentMobileNavigation::Top' => [BlockContentMobileNavigation::class, 'setTop', 'field_c_b_top', BlockInterface::class];
+    yield 'MediaAudio::AudioFile' => [MediaAudio::class, 'setAudioFile', 'field_c_m_audio_file', FileInterface::class];
+    yield 'MediaDocument::Document' => [MediaDocument::class, 'setDocument', 'field_c_m_document', FileInterface::class];
+    yield 'MediaIcon::Icon' => [MediaIcon::class, 'setIcon', 'field_c_m_icon', FileInterface::class];
+    yield 'MediaVideo::VideoFile' => [MediaVideo::class, 'setVideoFile', 'field_c_m_video_file', FileInterface::class];
+    yield 'NodeEvent::SiteSection' => [NodeEvent::class, 'setSiteSection', 'field_c_n_site_section', TermInterface::class];
+    yield 'NodeEvent::Thumbnail' => [NodeEvent::class, 'setThumbnail', 'field_c_n_thumbnail', MediaInterface::class];
+    yield 'NodePage::BannerBackground' => [NodePage::class, 'setBannerBackground', 'field_c_n_banner_background', MediaInterface::class];
+    yield 'NodePage::BannerFeaturedImage' => [NodePage::class, 'setBannerFeaturedImage', 'field_c_n_banner_featured_image', MediaInterface::class];
+    yield 'ParagraphEventCardRef::Reference' => [ParagraphEventCardRef::class, 'setReference', 'field_c_p_reference', NodeInterface::class];
+    yield 'ParagraphFastFactCard::Icon' => [ParagraphFastFactCard::class, 'setIcon', 'field_c_p_icon', MediaInterface::class];
+    yield 'ParagraphWebform::Webform' => [ParagraphWebform::class, 'setWebform', 'field_c_p_webform', WebformInterface::class];
   }
 
   /**
@@ -420,23 +494,23 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
    * Data provider for testEntitiesGetter.
    */
   public static function dataProviderEntitiesGetter(): \Iterator {
-    yield 'block_content.field_c_b_components' => [BlockContentComponentBlock::class, 'getComponents', 'field_c_b_components', ParagraphInterface::class];
-    yield 'block_content.field_c_b_social_icons' => [BlockContentSocialLinks::class, 'getSocialIcons', 'field_c_b_social_icons', ParagraphInterface::class];
-    yield 'media.field_c_m_media_tags' => [MediaAudio::class, 'getMediaTags', 'field_c_m_media_tags', TermInterface::class];
-    yield 'node.field_c_n_attachments' => [NodeEvent::class, 'getAttachments', 'field_c_n_attachments', ParagraphInterface::class];
-    yield 'node.field_c_n_location' => [NodeEvent::class, 'getLocation', 'field_c_n_location', ParagraphInterface::class];
-    yield 'node.field_c_n_topics' => [NodeEvent::class, 'getTopics', 'field_c_n_topics', TermInterface::class];
-    yield 'node.field_c_n_banner_components' => [NodePage::class, 'getBannerComponents', 'field_c_n_banner_components', ParagraphInterface::class];
-    yield 'node.field_c_n_banner_components_bott' => [NodePage::class, 'getBannerComponentsBott', 'field_c_n_banner_components_bott', ParagraphInterface::class];
-    yield 'node.field_c_n_components' => [NodePage::class, 'getComponents', 'field_c_n_components', ParagraphInterface::class];
-    yield 'paragraph.field_c_p_panels' => [ParagraphAccordion::class, 'getPanels', 'field_c_p_panels', ParagraphInterface::class];
-    yield 'paragraph.field_c_p_attachments' => [ParagraphAttachment::class, 'getAttachments', 'field_c_p_attachments', MediaInterface::class];
-    yield 'paragraph.field_c_p_list_site_sections' => [ParagraphAutomatedList::class, 'getListSiteSections', 'field_c_p_list_site_sections', TermInterface::class];
-    yield 'paragraph.field_c_p_list_topics' => [ParagraphAutomatedList::class, 'getListTopics', 'field_c_p_list_topics', TermInterface::class];
-    yield 'paragraph.field_c_p_topics' => [ParagraphCampaign::class, 'getTopics', 'field_c_p_topics', TermInterface::class];
-    yield 'paragraph.field_c_p_list_items' => [ParagraphManualList::class, 'getListItems', 'field_c_p_list_items', ParagraphInterface::class];
-    yield 'paragraph.field_c_p_document' => [ParagraphPublicationCard::class, 'getDocument', 'field_c_p_document', MediaInterface::class];
-    yield 'paragraph.field_c_p_slides' => [ParagraphSlider::class, 'getSlides', 'field_c_p_slides', ParagraphInterface::class];
+    yield 'BlockContentComponentBlock::Components' => [BlockContentComponentBlock::class, 'getComponents', 'field_c_b_components', ParagraphInterface::class];
+    yield 'BlockContentSocialLinks::SocialIcons' => [BlockContentSocialLinks::class, 'getSocialIcons', 'field_c_b_social_icons', ParagraphInterface::class];
+    yield 'MediaAudio::MediaTags' => [MediaAudio::class, 'getMediaTags', 'field_c_m_media_tags', TermInterface::class];
+    yield 'NodeEvent::Topics' => [NodeEvent::class, 'getTopics', 'field_c_n_topics', TermInterface::class];
+    yield 'NodeEvent::Attachments' => [NodeEvent::class, 'getAttachments', 'field_c_n_attachments', ParagraphInterface::class];
+    yield 'NodeEvent::Location' => [NodeEvent::class, 'getLocation', 'field_c_n_location', ParagraphInterface::class];
+    yield 'NodePage::Components' => [NodePage::class, 'getComponents', 'field_c_n_components', ParagraphInterface::class];
+    yield 'NodePage::BannerComponents' => [NodePage::class, 'getBannerComponents', 'field_c_n_banner_components', ParagraphInterface::class];
+    yield 'NodePage::BannerComponentsBottom' => [NodePage::class, 'getBannerComponentsBottom', 'field_c_n_banner_components_bott', ParagraphInterface::class];
+    yield 'ParagraphAccordion::Panels' => [ParagraphAccordion::class, 'getPanels', 'field_c_p_panels', ParagraphInterface::class];
+    yield 'ParagraphAttachment::Attachments' => [ParagraphAttachment::class, 'getAttachments', 'field_c_p_attachments', MediaInterface::class];
+    yield 'ParagraphAutomatedList::ListSiteSections' => [ParagraphAutomatedList::class, 'getListSiteSections', 'field_c_p_list_site_sections', TermInterface::class];
+    yield 'ParagraphAutomatedList::ListTopics' => [ParagraphAutomatedList::class, 'getListTopics', 'field_c_p_list_topics', TermInterface::class];
+    yield 'ParagraphCampaign::Topics' => [ParagraphCampaign::class, 'getTopics', 'field_c_p_topics', TermInterface::class];
+    yield 'ParagraphManualList::ListItems' => [ParagraphManualList::class, 'getListItems', 'field_c_p_list_items', ParagraphInterface::class];
+    yield 'ParagraphPublicationCard::Document' => [ParagraphPublicationCard::class, 'getDocument', 'field_c_p_document', MediaInterface::class];
+    yield 'ParagraphSlider::Slides' => [ParagraphSlider::class, 'getSlides', 'field_c_p_slides', ParagraphInterface::class];
   }
 
   /**
@@ -466,23 +540,23 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
    * Data provider for testEntitiesSetter.
    */
   public static function dataProviderEntitiesSetter(): \Iterator {
-    yield 'block_content.field_c_b_components' => [BlockContentComponentBlock::class, 'setComponents', 'field_c_b_components', ParagraphInterface::class];
-    yield 'block_content.field_c_b_social_icons' => [BlockContentSocialLinks::class, 'setSocialIcons', 'field_c_b_social_icons', ParagraphInterface::class];
-    yield 'media.field_c_m_media_tags' => [MediaAudio::class, 'setMediaTags', 'field_c_m_media_tags', TermInterface::class];
-    yield 'node.field_c_n_attachments' => [NodeEvent::class, 'setAttachments', 'field_c_n_attachments', ParagraphInterface::class];
-    yield 'node.field_c_n_location' => [NodeEvent::class, 'setLocation', 'field_c_n_location', ParagraphInterface::class];
-    yield 'node.field_c_n_topics' => [NodeEvent::class, 'setTopics', 'field_c_n_topics', TermInterface::class];
-    yield 'node.field_c_n_banner_components' => [NodePage::class, 'setBannerComponents', 'field_c_n_banner_components', ParagraphInterface::class];
-    yield 'node.field_c_n_banner_components_bott' => [NodePage::class, 'setBannerComponentsBott', 'field_c_n_banner_components_bott', ParagraphInterface::class];
-    yield 'node.field_c_n_components' => [NodePage::class, 'setComponents', 'field_c_n_components', ParagraphInterface::class];
-    yield 'paragraph.field_c_p_panels' => [ParagraphAccordion::class, 'setPanels', 'field_c_p_panels', ParagraphInterface::class];
-    yield 'paragraph.field_c_p_attachments' => [ParagraphAttachment::class, 'setAttachments', 'field_c_p_attachments', MediaInterface::class];
-    yield 'paragraph.field_c_p_list_site_sections' => [ParagraphAutomatedList::class, 'setListSiteSections', 'field_c_p_list_site_sections', TermInterface::class];
-    yield 'paragraph.field_c_p_list_topics' => [ParagraphAutomatedList::class, 'setListTopics', 'field_c_p_list_topics', TermInterface::class];
-    yield 'paragraph.field_c_p_topics' => [ParagraphCampaign::class, 'setTopics', 'field_c_p_topics', TermInterface::class];
-    yield 'paragraph.field_c_p_list_items' => [ParagraphManualList::class, 'setListItems', 'field_c_p_list_items', ParagraphInterface::class];
-    yield 'paragraph.field_c_p_document' => [ParagraphPublicationCard::class, 'setDocument', 'field_c_p_document', MediaInterface::class];
-    yield 'paragraph.field_c_p_slides' => [ParagraphSlider::class, 'setSlides', 'field_c_p_slides', ParagraphInterface::class];
+    yield 'BlockContentComponentBlock::Components' => [BlockContentComponentBlock::class, 'setComponents', 'field_c_b_components', ParagraphInterface::class];
+    yield 'BlockContentSocialLinks::SocialIcons' => [BlockContentSocialLinks::class, 'setSocialIcons', 'field_c_b_social_icons', ParagraphInterface::class];
+    yield 'MediaAudio::MediaTags' => [MediaAudio::class, 'setMediaTags', 'field_c_m_media_tags', TermInterface::class];
+    yield 'NodeEvent::Topics' => [NodeEvent::class, 'setTopics', 'field_c_n_topics', TermInterface::class];
+    yield 'NodeEvent::Attachments' => [NodeEvent::class, 'setAttachments', 'field_c_n_attachments', ParagraphInterface::class];
+    yield 'NodeEvent::Location' => [NodeEvent::class, 'setLocation', 'field_c_n_location', ParagraphInterface::class];
+    yield 'NodePage::Components' => [NodePage::class, 'setComponents', 'field_c_n_components', ParagraphInterface::class];
+    yield 'NodePage::BannerComponents' => [NodePage::class, 'setBannerComponents', 'field_c_n_banner_components', ParagraphInterface::class];
+    yield 'NodePage::BannerComponentsBottom' => [NodePage::class, 'setBannerComponentsBottom', 'field_c_n_banner_components_bott', ParagraphInterface::class];
+    yield 'ParagraphAccordion::Panels' => [ParagraphAccordion::class, 'setPanels', 'field_c_p_panels', ParagraphInterface::class];
+    yield 'ParagraphAttachment::Attachments' => [ParagraphAttachment::class, 'setAttachments', 'field_c_p_attachments', MediaInterface::class];
+    yield 'ParagraphAutomatedList::ListSiteSections' => [ParagraphAutomatedList::class, 'setListSiteSections', 'field_c_p_list_site_sections', TermInterface::class];
+    yield 'ParagraphAutomatedList::ListTopics' => [ParagraphAutomatedList::class, 'setListTopics', 'field_c_p_list_topics', TermInterface::class];
+    yield 'ParagraphCampaign::Topics' => [ParagraphCampaign::class, 'setTopics', 'field_c_p_topics', TermInterface::class];
+    yield 'ParagraphManualList::ListItems' => [ParagraphManualList::class, 'setListItems', 'field_c_p_list_items', ParagraphInterface::class];
+    yield 'ParagraphPublicationCard::Document' => [ParagraphPublicationCard::class, 'setDocument', 'field_c_p_document', MediaInterface::class];
+    yield 'ParagraphSlider::Slides' => [ParagraphSlider::class, 'setSlides', 'field_c_p_slides', ParagraphInterface::class];
   }
 
   /**
@@ -511,102 +585,103 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
    * Data provider for testSetter.
    */
   public static function dataProviderSetter(): \Iterator {
-    yield 'block_content.field_c_b_background_image' => [BlockContentBanner::class, 'setBackgroundImage', [NULL], 'field_c_b_background_image', NULL];
-    yield 'block_content.field_c_b_banner_blend_mode' => [BlockContentBanner::class, 'setBannerBlendMode', ['[TEST] Value'], 'field_c_b_banner_blend_mode', '[TEST] Value'];
-    yield 'block_content.field_c_b_banner_type' => [BlockContentBanner::class, 'setBannerType', ['[TEST] Value'], 'field_c_b_banner_type', '[TEST] Value'];
-    yield 'block_content.field_c_b_featured_image' => [BlockContentBanner::class, 'setFeaturedImage', [NULL], 'field_c_b_featured_image', NULL];
-    yield 'block_content.field_c_b_theme' => [BlockContentBanner::class, 'setComponentTheme', ['[TEST] Value'], 'field_c_b_theme', '[TEST] Value'];
-    yield 'block_content.field_c_b_components' => [BlockContentComponentBlock::class, 'setComponents', [[]], 'field_c_b_components', []];
-    yield 'block_content.field_c_b_bottom' => [BlockContentMobileNavigation::class, 'setBottom', [NULL], 'field_c_b_bottom', NULL];
-    yield 'block_content.field_c_b_top' => [BlockContentMobileNavigation::class, 'setTop', [NULL], 'field_c_b_top', NULL];
-    yield 'block_content.field_c_b_trigger_text' => [BlockContentMobileNavigation::class, 'setTriggerText', ['[TEST] Value'], 'field_c_b_trigger_text', '[TEST] Value'];
-    yield 'block_content.field_c_b_trigger_theme' => [BlockContentMobileNavigation::class, 'setTriggerTheme', ['[TEST] Value'], 'field_c_b_trigger_theme', '[TEST] Value'];
-    yield 'block_content.field_c_b_link' => [BlockContentSearch::class, 'setLink', ['https://example.com', '[TEST] Link'], 'field_c_b_link', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
-    yield 'block_content.field_c_b_link_in_mobile_menu' => [BlockContentSearch::class, 'setLinkInMobileMenu', [TRUE], 'field_c_b_link_in_mobile_menu', TRUE];
-    yield 'block_content.field_c_b_social_icons' => [BlockContentSocialLinks::class, 'setSocialIcons', [[]], 'field_c_b_social_icons', []];
-    yield 'block_content.field_c_b_with_border' => [BlockContentSocialLinks::class, 'setWithBorder', [TRUE], 'field_c_b_with_border', TRUE];
-    yield 'media.field_c_m_audio_file' => [MediaAudio::class, 'setAudioFile', [NULL], 'field_c_m_audio_file', NULL];
-    yield 'media.field_c_m_media_tags' => [MediaAudio::class, 'setMediaTags', [[]], 'field_c_m_media_tags', []];
-    yield 'media.field_c_m_document' => [MediaDocument::class, 'setDocument', [NULL], 'field_c_m_document', NULL];
-    yield 'media.field_c_m_icon' => [MediaIcon::class, 'setIcon', [NULL], 'field_c_m_icon', NULL];
-    yield 'media.field_c_m_caption' => [MediaImage::class, 'setCaption', ['[TEST] Value'], 'field_c_m_caption', '[TEST] Value'];
-    yield 'media.field_c_m_oembed_video' => [MediaRemoteVideo::class, 'setOembedVideo', ['[TEST] Value'], 'field_c_m_oembed_video', '[TEST] Value'];
-    yield 'media.field_c_m_transcript' => [MediaRemoteVideo::class, 'setTranscript', ['<p>[TEST] Text</p>', 'civictheme_rich_text'], 'field_c_m_transcript', ['value' => '<p>[TEST] Text</p>', 'format' => 'civictheme_rich_text']];
-    yield 'media.field_c_m_transcript_link' => [MediaRemoteVideo::class, 'setTranscriptLink', ['https://example.com', '[TEST] Link'], 'field_c_m_transcript_link', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
-    yield 'media.field_c_m_video_file' => [MediaVideo::class, 'setVideoFile', [NULL], 'field_c_m_video_file', NULL];
-    yield 'node.field_c_n_alert_page_visibility' => [NodeAlert::class, 'setAlertPageVisibility', ['[TEST] Value'], 'field_c_n_alert_page_visibility', '[TEST] Value'];
-    yield 'node.field_c_n_alert_type' => [NodeAlert::class, 'setAlertType', ['[TEST] Value'], 'field_c_n_alert_type', '[TEST] Value'];
-    yield 'node.field_c_n_body' => [NodeAlert::class, 'setBody', ['<p>[TEST] Text</p>', 'civictheme_rich_text'], 'field_c_n_body', ['value' => '<p>[TEST] Text</p>', 'format' => 'civictheme_rich_text']];
-    yield 'node.field_c_n_date_range' => [NodeAlert::class, 'setDateRange', ['2026-01-01T10:00:00', '2026-01-02T10:00:00'], 'field_c_n_date_range', ['value' => '2026-01-01T10:00:00', 'end_value' => '2026-01-02T10:00:00']];
-    yield 'node.field_c_n_date_range cleared' => [NodeAlert::class, 'setDateRange', [NULL], 'field_c_n_date_range', NULL];
-    yield 'node.field_c_n_attachments' => [NodeEvent::class, 'setAttachments', [[]], 'field_c_n_attachments', []];
-    yield 'node.field_c_n_custom_last_updated' => [NodeEvent::class, 'setCustomLastUpdated', ['2026-01-01'], 'field_c_n_custom_last_updated', '2026-01-01'];
-    yield 'node.field_c_n_hide_sidebar' => [NodeEvent::class, 'setHideSidebar', [TRUE], 'field_c_n_hide_sidebar', TRUE];
-    yield 'node.field_c_n_location' => [NodeEvent::class, 'setLocation', [[]], 'field_c_n_location', []];
-    yield 'node.field_c_n_show_last_updated' => [NodeEvent::class, 'setShowLastUpdated', [TRUE], 'field_c_n_show_last_updated', TRUE];
-    yield 'node.field_c_n_show_toc' => [NodeEvent::class, 'setShowToc', [TRUE], 'field_c_n_show_toc', TRUE];
-    yield 'node.field_c_n_site_section' => [NodeEvent::class, 'setSiteSection', [NULL], 'field_c_n_site_section', NULL];
-    yield 'node.field_c_n_summary' => [NodeEvent::class, 'setSummary', ['[TEST] Value'], 'field_c_n_summary', '[TEST] Value'];
-    yield 'node.field_c_n_thumbnail' => [NodeEvent::class, 'setThumbnail', [NULL], 'field_c_n_thumbnail', NULL];
-    yield 'node.field_c_n_topics' => [NodeEvent::class, 'setTopics', [[]], 'field_c_n_topics', []];
-    yield 'node.field_c_n_vertical_spacing' => [NodeEvent::class, 'setVerticalSpacing', ['[TEST] Value'], 'field_c_n_vertical_spacing', '[TEST] Value'];
-    yield 'node.field_c_n_banner_background' => [NodePage::class, 'setBannerBackground', [NULL], 'field_c_n_banner_background', NULL];
-    yield 'node.field_c_n_banner_blend_mode' => [NodePage::class, 'setBannerBlendMode', ['[TEST] Value'], 'field_c_n_banner_blend_mode', '[TEST] Value'];
-    yield 'node.field_c_n_banner_components' => [NodePage::class, 'setBannerComponents', [[]], 'field_c_n_banner_components', []];
-    yield 'node.field_c_n_banner_components_bott' => [NodePage::class, 'setBannerComponentsBott', [[]], 'field_c_n_banner_components_bott', []];
-    yield 'node.field_c_n_banner_featured_image' => [NodePage::class, 'setBannerFeaturedImage', [NULL], 'field_c_n_banner_featured_image', NULL];
-    yield 'node.field_c_n_banner_hide_breadcrumb' => [NodePage::class, 'setBannerHideBreadcrumb', [TRUE], 'field_c_n_banner_hide_breadcrumb', TRUE];
-    yield 'node.field_c_n_banner_theme' => [NodePage::class, 'setBannerTheme', ['[TEST] Value'], 'field_c_n_banner_theme', '[TEST] Value'];
-    yield 'node.field_c_n_banner_title' => [NodePage::class, 'setBannerTitle', ['[TEST] Value'], 'field_c_n_banner_title', '[TEST] Value'];
-    yield 'node.field_c_n_banner_type' => [NodePage::class, 'setBannerType', ['[TEST] Value'], 'field_c_n_banner_type', '[TEST] Value'];
-    yield 'node.field_c_n_components' => [NodePage::class, 'setComponents', [[]], 'field_c_n_components', []];
-    yield 'node.field_c_n_hide_tags' => [NodePage::class, 'setHideTags', [TRUE], 'field_c_n_hide_tags', TRUE];
-    yield 'paragraph.field_c_p_background' => [ParagraphAccordion::class, 'setBackground', [TRUE], 'field_c_p_background', TRUE];
-    yield 'paragraph.field_c_p_expand' => [ParagraphAccordion::class, 'setExpand', [TRUE], 'field_c_p_expand', TRUE];
-    yield 'paragraph.field_c_p_panels' => [ParagraphAccordion::class, 'setPanels', [[]], 'field_c_p_panels', []];
-    yield 'paragraph.field_c_p_theme' => [ParagraphAccordion::class, 'setComponentTheme', ['[TEST] Value'], 'field_c_p_theme', '[TEST] Value'];
-    yield 'paragraph.field_c_p_vertical_spacing' => [ParagraphAccordion::class, 'setVerticalSpacing', ['[TEST] Value'], 'field_c_p_vertical_spacing', '[TEST] Value'];
-    yield 'paragraph.field_c_p_content' => [ParagraphAccordionPanel::class, 'setContent', ['<p>[TEST] Text</p>', 'civictheme_rich_text'], 'field_c_p_content', ['value' => '<p>[TEST] Text</p>', 'format' => 'civictheme_rich_text']];
-    yield 'paragraph.field_c_p_title' => [ParagraphAccordionPanel::class, 'setTitle', ['[TEST] Value'], 'field_c_p_title', '[TEST] Value'];
-    yield 'paragraph.field_c_p_attachments' => [ParagraphAttachment::class, 'setAttachments', [[]], 'field_c_p_attachments', []];
-    yield 'paragraph.field_c_p_list_column_count' => [ParagraphAutomatedList::class, 'setListColumnCount', [3], 'field_c_p_list_column_count', 3];
-    yield 'paragraph.field_c_p_list_content_type' => [ParagraphAutomatedList::class, 'setListContentType', ['[TEST] Value'], 'field_c_p_list_content_type', '[TEST] Value'];
-    yield 'paragraph.field_c_p_list_fill_width' => [ParagraphAutomatedList::class, 'setListFillWidth', [TRUE], 'field_c_p_list_fill_width', TRUE];
-    yield 'paragraph.field_c_p_list_filters_exp' => [ParagraphAutomatedList::class, 'setListFiltersExp', [['first' => '[TEST] First', 'second' => '[TEST] Second']], 'field_c_p_list_filters_exp', ['[TEST] First', '[TEST] Second']];
-    yield 'paragraph.field_c_p_list_item_theme' => [ParagraphAutomatedList::class, 'setListItemTheme', ['[TEST] Value'], 'field_c_p_list_item_theme', '[TEST] Value'];
-    yield 'paragraph.field_c_p_list_item_view_as' => [ParagraphAutomatedList::class, 'setListItemViewAs', ['[TEST] Value'], 'field_c_p_list_item_view_as', '[TEST] Value'];
-    yield 'paragraph.field_c_p_list_limit' => [ParagraphAutomatedList::class, 'setListLimit', [3], 'field_c_p_list_limit', 3];
-    yield 'paragraph.field_c_p_list_limit_type' => [ParagraphAutomatedList::class, 'setListLimitType', ['[TEST] Value'], 'field_c_p_list_limit_type', '[TEST] Value'];
-    yield 'paragraph.field_c_p_list_link_above' => [ParagraphAutomatedList::class, 'setListLinkAbove', ['https://example.com', '[TEST] Link'], 'field_c_p_list_link_above', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
-    yield 'paragraph.field_c_p_list_link_below' => [ParagraphAutomatedList::class, 'setListLinkBelow', ['https://example.com', '[TEST] Link'], 'field_c_p_list_link_below', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
-    yield 'paragraph.field_c_p_list_site_sections' => [ParagraphAutomatedList::class, 'setListSiteSections', [[]], 'field_c_p_list_site_sections', []];
-    yield 'paragraph.field_c_p_list_topics' => [ParagraphAutomatedList::class, 'setListTopics', [[]], 'field_c_p_list_topics', []];
-    yield 'paragraph.field_c_p_list_type' => [ParagraphAutomatedList::class, 'setListType', ['[TEST] Value'], 'field_c_p_list_type', '[TEST] Value'];
-    yield 'paragraph.field_c_p_links' => [ParagraphCallout::class, 'setLinks', [[2 => ['uri' => 'internal:/']]], 'field_c_p_links', [['uri' => 'internal:/']]];
-    yield 'paragraph.field_c_p_date' => [ParagraphCampaign::class, 'setDate', ['2026-01-01'], 'field_c_p_date', '2026-01-01'];
-    yield 'paragraph.field_c_p_image_position' => [ParagraphCampaign::class, 'setImagePosition', ['[TEST] Value'], 'field_c_p_image_position', '[TEST] Value'];
-    yield 'paragraph.field_c_p_topics' => [ParagraphCampaign::class, 'setTopics', [[]], 'field_c_p_topics', []];
-    yield 'paragraph.field_c_p_date_range' => [ParagraphEventCard::class, 'setDateRange', ['2026-01-01T10:00:00', '2026-01-02T10:00:00'], 'field_c_p_date_range', ['value' => '2026-01-01T10:00:00', 'end_value' => '2026-01-02T10:00:00']];
-    yield 'paragraph.field_c_p_date_range cleared' => [ParagraphEventCard::class, 'setDateRange', [NULL], 'field_c_p_date_range', NULL];
-    yield 'paragraph.field_c_p_link' => [ParagraphEventCard::class, 'setLink', ['https://example.com', '[TEST] Link'], 'field_c_p_link', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
-    yield 'paragraph.field_c_p_location' => [ParagraphEventCard::class, 'setLocation', ['[TEST] Value'], 'field_c_p_location', '[TEST] Value'];
-    yield 'paragraph.field_c_p_summary' => [ParagraphEventCard::class, 'setSummaryText', ['[TEST] Value'], 'field_c_p_summary', '[TEST] Value'];
-    yield 'paragraph.field_c_p_reference' => [ParagraphEventCardRef::class, 'setReference', [NULL], 'field_c_p_reference', NULL];
-    yield 'paragraph.field_c_p_icon' => [ParagraphFastFactCard::class, 'setIcon', [NULL], 'field_c_p_icon', NULL];
-    yield 'paragraph.field_c_p_height' => [ParagraphIframe::class, 'setHeight', ['[TEST] Value'], 'field_c_p_height', '[TEST] Value'];
-    yield 'paragraph.field_c_p_url' => [ParagraphIframe::class, 'setUrl', ['[TEST] Value'], 'field_c_p_url', '[TEST] Value'];
-    yield 'paragraph.field_c_p_width' => [ParagraphIframe::class, 'setWidth', ['[TEST] Value'], 'field_c_p_width', '[TEST] Value'];
-    yield 'paragraph.field_c_p_list_items' => [ParagraphManualList::class, 'setListItems', [[]], 'field_c_p_list_items', []];
-    yield 'paragraph.field_c_p_address' => [ParagraphMap::class, 'setAddress', ['[TEST] Value'], 'field_c_p_address', '[TEST] Value'];
-    yield 'paragraph.field_c_p_embed_url' => [ParagraphMap::class, 'setEmbedUrl', ['https://example.com', '[TEST] Link'], 'field_c_p_embed_url', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
-    yield 'paragraph.field_c_p_view_link' => [ParagraphMap::class, 'setViewLink', ['https://example.com', '[TEST] Link'], 'field_c_p_view_link', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
-    yield 'paragraph.field_c_p_message_type' => [ParagraphMessage::class, 'setMessageType', ['[TEST] Value'], 'field_c_p_message_type', '[TEST] Value'];
-    yield 'paragraph.field_c_p_show_image_as_icon' => [ParagraphNavigationCard::class, 'setShowImageAsIcon', [TRUE], 'field_c_p_show_image_as_icon', TRUE];
-    yield 'paragraph.field_c_p_subtitle' => [ParagraphPromoCard::class, 'setSubtitle', ['[TEST] Value'], 'field_c_p_subtitle', '[TEST] Value'];
-    yield 'paragraph.field_c_p_document' => [ParagraphPublicationCard::class, 'setDocument', [[]], 'field_c_p_document', []];
-    yield 'paragraph.field_c_p_slides' => [ParagraphSlider::class, 'setSlides', [[]], 'field_c_p_slides', []];
-    yield 'paragraph.field_c_p_link_text' => [ParagraphSliderSlideRef::class, 'setLinkText', ['[TEST] Value'], 'field_c_p_link_text', '[TEST] Value'];
-    yield 'paragraph.field_c_p_webform' => [ParagraphWebform::class, 'setWebform', [NULL], 'field_c_p_webform', NULL];
+    yield 'BlockContentBanner::BannerType' => [BlockContentBanner::class, 'setBannerType', ['[TEST] Value'], 'field_c_b_banner_type', '[TEST] Value'];
+    yield 'BlockContentBanner::BannerTheme' => [BlockContentBanner::class, 'setBannerTheme', ['[TEST] Value'], 'field_c_b_theme', '[TEST] Value'];
+    yield 'BlockContentBanner::BannerBackground' => [BlockContentBanner::class, 'setBannerBackground', [NULL], 'field_c_b_background_image', NULL];
+    yield 'BlockContentBanner::BannerFeaturedImage' => [BlockContentBanner::class, 'setBannerFeaturedImage', [NULL], 'field_c_b_featured_image', NULL];
+    yield 'BlockContentBanner::BannerBlendMode' => [BlockContentBanner::class, 'setBannerBlendMode', ['[TEST] Value'], 'field_c_b_banner_blend_mode', '[TEST] Value'];
+    yield 'BlockContentBanner::ComponentTheme' => [BlockContentBanner::class, 'setComponentTheme', ['[TEST] Value'], 'field_c_b_theme', '[TEST] Value'];
+    yield 'BlockContentComponentBlock::Components' => [BlockContentComponentBlock::class, 'setComponents', [[]], 'field_c_b_components', []];
+    yield 'BlockContentMobileNavigation::Bottom' => [BlockContentMobileNavigation::class, 'setBottom', [NULL], 'field_c_b_bottom', NULL];
+    yield 'BlockContentMobileNavigation::Top' => [BlockContentMobileNavigation::class, 'setTop', [NULL], 'field_c_b_top', NULL];
+    yield 'BlockContentMobileNavigation::TriggerText' => [BlockContentMobileNavigation::class, 'setTriggerText', ['[TEST] Value'], 'field_c_b_trigger_text', '[TEST] Value'];
+    yield 'BlockContentMobileNavigation::TriggerTheme' => [BlockContentMobileNavigation::class, 'setTriggerTheme', ['[TEST] Value'], 'field_c_b_trigger_theme', '[TEST] Value'];
+    yield 'BlockContentSearch::Link' => [BlockContentSearch::class, 'setLink', ['https://example.com', '[TEST] Link'], 'field_c_b_link', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
+    yield 'BlockContentSearch::LinkInMobileMenu' => [BlockContentSearch::class, 'setLinkInMobileMenu', [TRUE], 'field_c_b_link_in_mobile_menu', TRUE];
+    yield 'BlockContentSocialLinks::SocialIcons' => [BlockContentSocialLinks::class, 'setSocialIcons', [[]], 'field_c_b_social_icons', []];
+    yield 'BlockContentSocialLinks::WithBorder' => [BlockContentSocialLinks::class, 'setWithBorder', [TRUE], 'field_c_b_with_border', TRUE];
+    yield 'MediaAudio::MediaTags' => [MediaAudio::class, 'setMediaTags', [[]], 'field_c_m_media_tags', []];
+    yield 'MediaAudio::AudioFile' => [MediaAudio::class, 'setAudioFile', [NULL], 'field_c_m_audio_file', NULL];
+    yield 'MediaDocument::Document' => [MediaDocument::class, 'setDocument', [NULL], 'field_c_m_document', NULL];
+    yield 'MediaIcon::Icon' => [MediaIcon::class, 'setIcon', [NULL], 'field_c_m_icon', NULL];
+    yield 'MediaImage::Caption' => [MediaImage::class, 'setCaption', ['[TEST] Value'], 'field_c_m_caption', '[TEST] Value'];
+    yield 'MediaRemoteVideo::Transcript' => [MediaRemoteVideo::class, 'setTranscript', ['<p>[TEST] Text</p>', 'civictheme_rich_text'], 'field_c_m_transcript', ['value' => '<p>[TEST] Text</p>', 'format' => 'civictheme_rich_text']];
+    yield 'MediaRemoteVideo::TranscriptLink' => [MediaRemoteVideo::class, 'setTranscriptLink', ['https://example.com', '[TEST] Link'], 'field_c_m_transcript_link', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
+    yield 'MediaRemoteVideo::OembedVideo' => [MediaRemoteVideo::class, 'setOembedVideo', ['[TEST] Value'], 'field_c_m_oembed_video', '[TEST] Value'];
+    yield 'MediaVideo::VideoFile' => [MediaVideo::class, 'setVideoFile', [NULL], 'field_c_m_video_file', NULL];
+    yield 'NodeAlert::DateRange' => [NodeAlert::class, 'setDateRange', ['2026-01-01T10:00:00', '2026-01-02T10:00:00'], 'field_c_n_date_range', ['value' => '2026-01-01T10:00:00', 'end_value' => '2026-01-02T10:00:00']];
+    yield 'NodeAlert::setDateRange cleared' => [NodeAlert::class, 'setDateRange', [NULL], 'field_c_n_date_range', NULL];
+    yield 'NodeAlert::Body' => [NodeAlert::class, 'setBody', ['<p>[TEST] Text</p>', 'civictheme_rich_text'], 'field_c_n_body', ['value' => '<p>[TEST] Text</p>', 'format' => 'civictheme_rich_text']];
+    yield 'NodeAlert::AlertPageVisibility' => [NodeAlert::class, 'setAlertPageVisibility', ['[TEST] Value'], 'field_c_n_alert_page_visibility', '[TEST] Value'];
+    yield 'NodeAlert::AlertType' => [NodeAlert::class, 'setAlertType', ['[TEST] Value'], 'field_c_n_alert_type', '[TEST] Value'];
+    yield 'NodeEvent::SummaryText' => [NodeEvent::class, 'setSummaryText', ['[TEST] Value'], 'field_c_n_summary', '[TEST] Value'];
+    yield 'NodeEvent::Topics' => [NodeEvent::class, 'setTopics', [[]], 'field_c_n_topics', []];
+    yield 'NodeEvent::VerticalSpacing' => [NodeEvent::class, 'setVerticalSpacing', ['[TEST] Value'], 'field_c_n_vertical_spacing', '[TEST] Value'];
+    yield 'NodeEvent::ShowLastUpdated' => [NodeEvent::class, 'setShowLastUpdated', [TRUE], 'field_c_n_show_last_updated', TRUE];
+    yield 'NodeEvent::CustomLastUpdated' => [NodeEvent::class, 'setCustomLastUpdated', ['2026-01-01'], 'field_c_n_custom_last_updated', '2026-01-01'];
+    yield 'NodeEvent::ShowToc' => [NodeEvent::class, 'setShowToc', [TRUE], 'field_c_n_show_toc', TRUE];
+    yield 'NodeEvent::HideSidebar' => [NodeEvent::class, 'setHideSidebar', [TRUE], 'field_c_n_hide_sidebar', TRUE];
+    yield 'NodeEvent::SiteSection' => [NodeEvent::class, 'setSiteSection', [NULL], 'field_c_n_site_section', NULL];
+    yield 'NodeEvent::Thumbnail' => [NodeEvent::class, 'setThumbnail', [NULL], 'field_c_n_thumbnail', NULL];
+    yield 'NodeEvent::Attachments' => [NodeEvent::class, 'setAttachments', [[]], 'field_c_n_attachments', []];
+    yield 'NodeEvent::Location' => [NodeEvent::class, 'setLocation', [[]], 'field_c_n_location', []];
+    yield 'NodePage::BannerType' => [NodePage::class, 'setBannerType', ['[TEST] Value'], 'field_c_n_banner_type', '[TEST] Value'];
+    yield 'NodePage::BannerTheme' => [NodePage::class, 'setBannerTheme', ['[TEST] Value'], 'field_c_n_banner_theme', '[TEST] Value'];
+    yield 'NodePage::BannerBackground' => [NodePage::class, 'setBannerBackground', [NULL], 'field_c_n_banner_background', NULL];
+    yield 'NodePage::BannerFeaturedImage' => [NodePage::class, 'setBannerFeaturedImage', [NULL], 'field_c_n_banner_featured_image', NULL];
+    yield 'NodePage::BannerBlendMode' => [NodePage::class, 'setBannerBlendMode', ['[TEST] Value'], 'field_c_n_banner_blend_mode', '[TEST] Value'];
+    yield 'NodePage::Components' => [NodePage::class, 'setComponents', [[]], 'field_c_n_components', []];
+    yield 'NodePage::BannerTitle' => [NodePage::class, 'setBannerTitle', ['[TEST] Value'], 'field_c_n_banner_title', '[TEST] Value'];
+    yield 'NodePage::BannerHideBreadcrumb' => [NodePage::class, 'setBannerHideBreadcrumb', [TRUE], 'field_c_n_banner_hide_breadcrumb', TRUE];
+    yield 'NodePage::BannerComponents' => [NodePage::class, 'setBannerComponents', [[]], 'field_c_n_banner_components', []];
+    yield 'NodePage::BannerComponentsBottom' => [NodePage::class, 'setBannerComponentsBottom', [[]], 'field_c_n_banner_components_bott', []];
+    yield 'NodePage::HideTags' => [NodePage::class, 'setHideTags', [TRUE], 'field_c_n_hide_tags', TRUE];
+    yield 'ParagraphAccordion::VerticalSpacing' => [ParagraphAccordion::class, 'setVerticalSpacing', ['[TEST] Value'], 'field_c_p_vertical_spacing', '[TEST] Value'];
+    yield 'ParagraphAccordion::ComponentTheme' => [ParagraphAccordion::class, 'setComponentTheme', ['[TEST] Value'], 'field_c_p_theme', '[TEST] Value'];
+    yield 'ParagraphAccordion::Background' => [ParagraphAccordion::class, 'setBackground', [TRUE], 'field_c_p_background', TRUE];
+    yield 'ParagraphAccordion::Expand' => [ParagraphAccordion::class, 'setExpand', [TRUE], 'field_c_p_expand', TRUE];
+    yield 'ParagraphAccordion::Panels' => [ParagraphAccordion::class, 'setPanels', [[]], 'field_c_p_panels', []];
+    yield 'ParagraphAccordionPanel::Content' => [ParagraphAccordionPanel::class, 'setContent', ['<p>[TEST] Text</p>', 'civictheme_rich_text'], 'field_c_p_content', ['value' => '<p>[TEST] Text</p>', 'format' => 'civictheme_rich_text']];
+    yield 'ParagraphAccordionPanel::Title' => [ParagraphAccordionPanel::class, 'setTitle', ['[TEST] Value'], 'field_c_p_title', '[TEST] Value'];
+    yield 'ParagraphAttachment::Attachments' => [ParagraphAttachment::class, 'setAttachments', [[]], 'field_c_p_attachments', []];
+    yield 'ParagraphAutomatedList::ListColumnCount' => [ParagraphAutomatedList::class, 'setListColumnCount', [3], 'field_c_p_list_column_count', 3];
+    yield 'ParagraphAutomatedList::ListFillWidth' => [ParagraphAutomatedList::class, 'setListFillWidth', [TRUE], 'field_c_p_list_fill_width', TRUE];
+    yield 'ParagraphAutomatedList::ListLinkAbove' => [ParagraphAutomatedList::class, 'setListLinkAbove', ['https://example.com', '[TEST] Link'], 'field_c_p_list_link_above', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
+    yield 'ParagraphAutomatedList::ListLinkBelow' => [ParagraphAutomatedList::class, 'setListLinkBelow', ['https://example.com', '[TEST] Link'], 'field_c_p_list_link_below', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
+    yield 'ParagraphAutomatedList::ListContentType' => [ParagraphAutomatedList::class, 'setListContentType', ['[TEST] Value'], 'field_c_p_list_content_type', '[TEST] Value'];
+    yield 'ParagraphAutomatedList::ListFiltersExp' => [ParagraphAutomatedList::class, 'setListFiltersExp', [['first' => '[TEST] First', 'second' => '[TEST] Second']], 'field_c_p_list_filters_exp', ['[TEST] First', '[TEST] Second']];
+    yield 'ParagraphAutomatedList::ListItemTheme' => [ParagraphAutomatedList::class, 'setListItemTheme', ['[TEST] Value'], 'field_c_p_list_item_theme', '[TEST] Value'];
+    yield 'ParagraphAutomatedList::ListItemViewAs' => [ParagraphAutomatedList::class, 'setListItemViewAs', ['[TEST] Value'], 'field_c_p_list_item_view_as', '[TEST] Value'];
+    yield 'ParagraphAutomatedList::ListLimit' => [ParagraphAutomatedList::class, 'setListLimit', [3], 'field_c_p_list_limit', 3];
+    yield 'ParagraphAutomatedList::ListLimitType' => [ParagraphAutomatedList::class, 'setListLimitType', ['[TEST] Value'], 'field_c_p_list_limit_type', '[TEST] Value'];
+    yield 'ParagraphAutomatedList::ListSiteSections' => [ParagraphAutomatedList::class, 'setListSiteSections', [[]], 'field_c_p_list_site_sections', []];
+    yield 'ParagraphAutomatedList::ListTopics' => [ParagraphAutomatedList::class, 'setListTopics', [[]], 'field_c_p_list_topics', []];
+    yield 'ParagraphAutomatedList::ListType' => [ParagraphAutomatedList::class, 'setListType', ['[TEST] Value'], 'field_c_p_list_type', '[TEST] Value'];
+    yield 'ParagraphCallout::Links' => [ParagraphCallout::class, 'setLinks', [[2 => ['uri' => 'internal:/']]], 'field_c_p_links', [['uri' => 'internal:/']]];
+    yield 'ParagraphCampaign::Topics' => [ParagraphCampaign::class, 'setTopics', [[]], 'field_c_p_topics', []];
+    yield 'ParagraphCampaign::Date' => [ParagraphCampaign::class, 'setDate', ['2026-01-01'], 'field_c_p_date', '2026-01-01'];
+    yield 'ParagraphCampaign::ImagePosition' => [ParagraphCampaign::class, 'setImagePosition', ['[TEST] Value'], 'field_c_p_image_position', '[TEST] Value'];
+    yield 'ParagraphEventCard::SummaryText' => [ParagraphEventCard::class, 'setSummaryText', ['[TEST] Value'], 'field_c_p_summary', '[TEST] Value'];
+    yield 'ParagraphEventCard::Link' => [ParagraphEventCard::class, 'setLink', ['https://example.com', '[TEST] Link'], 'field_c_p_link', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
+    yield 'ParagraphEventCard::DateRange' => [ParagraphEventCard::class, 'setDateRange', ['2026-01-01T10:00:00', '2026-01-02T10:00:00'], 'field_c_p_date_range', ['value' => '2026-01-01T10:00:00', 'end_value' => '2026-01-02T10:00:00']];
+    yield 'ParagraphEventCard::setDateRange cleared' => [ParagraphEventCard::class, 'setDateRange', [NULL], 'field_c_p_date_range', NULL];
+    yield 'ParagraphEventCard::Location' => [ParagraphEventCard::class, 'setLocation', ['[TEST] Value'], 'field_c_p_location', '[TEST] Value'];
+    yield 'ParagraphEventCardRef::Reference' => [ParagraphEventCardRef::class, 'setReference', [NULL], 'field_c_p_reference', NULL];
+    yield 'ParagraphFastFactCard::Icon' => [ParagraphFastFactCard::class, 'setIcon', [NULL], 'field_c_p_icon', NULL];
+    yield 'ParagraphIframe::Height' => [ParagraphIframe::class, 'setHeight', ['[TEST] Value'], 'field_c_p_height', '[TEST] Value'];
+    yield 'ParagraphIframe::Url' => [ParagraphIframe::class, 'setUrl', ['[TEST] Value'], 'field_c_p_url', '[TEST] Value'];
+    yield 'ParagraphIframe::Width' => [ParagraphIframe::class, 'setWidth', ['[TEST] Value'], 'field_c_p_width', '[TEST] Value'];
+    yield 'ParagraphManualList::ListItems' => [ParagraphManualList::class, 'setListItems', [[]], 'field_c_p_list_items', []];
+    yield 'ParagraphMap::Address' => [ParagraphMap::class, 'setAddress', ['[TEST] Value'], 'field_c_p_address', '[TEST] Value'];
+    yield 'ParagraphMap::EmbedUrl' => [ParagraphMap::class, 'setEmbedUrl', ['https://example.com', '[TEST] Link'], 'field_c_p_embed_url', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
+    yield 'ParagraphMap::ViewLink' => [ParagraphMap::class, 'setViewLink', ['https://example.com', '[TEST] Link'], 'field_c_p_view_link', ['uri' => 'https://example.com', 'title' => '[TEST] Link']];
+    yield 'ParagraphMessage::MessageType' => [ParagraphMessage::class, 'setMessageType', ['[TEST] Value'], 'field_c_p_message_type', '[TEST] Value'];
+    yield 'ParagraphNavigationCard::ShowImageAsIcon' => [ParagraphNavigationCard::class, 'setShowImageAsIcon', [TRUE], 'field_c_p_show_image_as_icon', TRUE];
+    yield 'ParagraphPromoCard::Subtitle' => [ParagraphPromoCard::class, 'setSubtitle', ['[TEST] Value'], 'field_c_p_subtitle', '[TEST] Value'];
+    yield 'ParagraphPublicationCard::Document' => [ParagraphPublicationCard::class, 'setDocument', [[]], 'field_c_p_document', []];
+    yield 'ParagraphSlider::Slides' => [ParagraphSlider::class, 'setSlides', [[]], 'field_c_p_slides', []];
+    yield 'ParagraphSliderSlideRef::LinkText' => [ParagraphSliderSlideRef::class, 'setLinkText', ['[TEST] Value'], 'field_c_p_link_text', '[TEST] Value'];
+    yield 'ParagraphWebform::Webform' => [ParagraphWebform::class, 'setWebform', [NULL], 'field_c_p_webform', NULL];
   }
 
   /**
