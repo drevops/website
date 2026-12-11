@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator\Analysis;
 
-use Drupal\bundle_class_generator\Generator\Generator;
+use Drupal\bundle_class_generator\Manifest\ManifestRepository;
 
 /**
  * Compares hand-written bundle classes with generated ones before a cut-over.
  *
- * A bundle is listed when a module holds a generated class for it but core
- * still loads another class that does not extend it.
+ * A bundle is listed when a module's manifest records a generated class for it
+ * but core still loads another class that does not extend it.
  */
 final class MigrationReport {
 
@@ -28,6 +28,7 @@ final class MigrationReport {
 
   public function __construct(
     protected readonly ClassInspector $classInspector,
+    protected readonly ManifestRepository $manifestRepository,
     protected readonly string $root,
   ) {}
 
@@ -36,8 +37,6 @@ final class MigrationReport {
    *
    * @param string $module
    *   The module.
-   * @param string $path
-   *   The module directory.
    * @param list<string> $entity_type_ids
    *   Entity types to keep, or an empty list for every entity type.
    * @param list<string> $bundles
@@ -47,11 +46,13 @@ final class MigrationReport {
    *   1 entry per bundle an existing class still claims.
    *
    * @throws \InvalidArgumentException
-   *   When the module contains no generated bundle classes.
+   *   When the module's manifest records no generated bundle class.
+   * @throws \Drupal\bundle_class_generator\Plan\PlanException
+   *   When the module has no manifest or a manifest is invalid.
    */
-  public function build(string $module, string $path, array $entity_type_ids, array $bundles): array {
+  public function build(string $module, array $entity_type_ids, array $bundles): array {
     $this->sources = NULL;
-    $generated = $this->generatedClasses($path);
+    $generated = $this->generatedClasses($module);
 
     if ($generated === []) {
       throw new \InvalidArgumentException(sprintf('Module %s contains no generated bundle classes.', $module));
@@ -142,7 +143,7 @@ final class MigrationReport {
     foreach ($candidates as $candidate) {
       $same_type = is_a($existing, $this->coreClass($candidate), TRUE);
 
-      if ($same_type && $existing !== $candidate && !is_a($existing, $candidate, TRUE) && !$this->classInspector->isGenerated($existing)) {
+      if ($same_type && $existing !== $candidate && !is_a($existing, $candidate, TRUE) && !$this->isGenerated($existing)) {
         return $candidate;
       }
     }
@@ -173,12 +174,12 @@ final class MigrationReport {
     $existing_reads = [];
 
     foreach ($this->classInspector->accessors($existing) as $accessor) {
-      if (!$this->classInspector->isGenerated($accessor->declarer)) {
+      if (!$this->isGenerated($accessor->declarer)) {
         $existing_reads[$accessor->method][] = $accessor->field;
       }
     }
 
-    $declared = array_filter(new \ReflectionClass($existing)->getMethods(\ReflectionMethod::IS_PUBLIC), fn(\ReflectionMethod $method): bool => $this->classInspector->isInspected($method->getDeclaringClass()->getName()) && !$this->classInspector->isGenerated($method->getDeclaringClass()->getName()) && !$method->isConstructor());
+    $declared = array_filter(new \ReflectionClass($existing)->getMethods(\ReflectionMethod::IS_PUBLIC), fn(\ReflectionMethod $method): bool => $this->classInspector->isInspected($method->getDeclaringClass()->getName()) && !$this->isGenerated($method->getDeclaringClass()->getName()) && !$method->isConstructor());
     $methods = [];
     $collisions = [];
     $unreplaced = [];
@@ -315,24 +316,23 @@ final class MigrationReport {
   }
 
   /**
-   * Lists the generated bundle classes under a module directory.
+   * Lists the bundle classes a module's manifest records as generated.
    *
    * @return list<class-string>
-   *   The classes that carry the marker and a BUNDLE constant.
+   *   The classes with a BUNDLE constant.
+   *
+   * @throws \Drupal\bundle_class_generator\Plan\PlanException
+   *   When the module has no manifest or a manifest is invalid.
    */
-  protected function generatedClasses(string $path): array {
+  protected function generatedClasses(string $module): array {
+    $manifest = $this->manifestRepository->get($module);
     $classes = [];
 
-    if (!is_dir($path . '/src')) {
-      return [];
-    }
+    foreach (array_keys($manifest->files) as $path) {
+      $file = $manifest->directory . '/' . $path;
+      $content = is_file($file) ? (string) file_get_contents($file) : '';
 
-    $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path . '/src', \FilesystemIterator::SKIP_DOTS));
-
-    foreach ($iterator as $file) {
-      $content = (string) file_get_contents((string) $file->getPathname());
-
-      if (Generator::isGenerated($content) && preg_match('/^namespace ([^;]+);/m', $content, $namespace) && preg_match('/^class (\w+)/m', $content, $match)) {
+      if (str_starts_with($path, 'src/') && preg_match('/^namespace ([^;]+);/m', $content, $namespace) && preg_match('/^class (\w+)/m', $content, $match)) {
         $class = $namespace[1] . '\\' . $match[1];
 
         if (class_exists($class) && defined($class . '::BUNDLE') && constant($class . '::BUNDLE') !== NULL) {
@@ -344,6 +344,18 @@ final class MigrationReport {
     sort($classes);
 
     return $classes;
+  }
+
+  /**
+   * Checks whether a manifest records the file of a class or trait.
+   *
+   * @param class-string $name
+   *   The class or trait.
+   */
+  protected function isGenerated(string $name): bool {
+    $file = new \ReflectionClass($name)->getFileName();
+
+    return is_string($file) && $this->manifestRepository->isRecorded($file);
   }
 
   /**

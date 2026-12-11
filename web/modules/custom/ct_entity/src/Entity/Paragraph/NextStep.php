@@ -10,8 +10,6 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
  * Bundle class for the 'Next step' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 class NextStep extends AbstractParagraph implements
   ContentFieldInterface,

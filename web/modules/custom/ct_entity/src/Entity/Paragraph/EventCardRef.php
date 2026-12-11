@@ -8,8 +8,6 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
  * Bundle class for the 'Event reference card' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 class EventCardRef extends AbstractParagraph implements ReferenceFieldInterface, ThemeFieldInterface {
 

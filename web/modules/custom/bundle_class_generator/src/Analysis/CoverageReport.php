@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator\Analysis;
 
-use Drupal\bundle_class_generator\Registry\Field;
+use Drupal\bundle_class_generator\Manifest\ManifestRepository;
 use Drupal\bundle_class_generator\Plan\Naming;
-use Drupal\bundle_class_generator\Plan\PlanExporter;
+use Drupal\bundle_class_generator\Plan\PlanException;
+use Drupal\bundle_class_generator\Registry\Field;
 use Drupal\bundle_class_generator\Registry\FieldRegistry;
-use Drupal\Core\Extension\ModuleExtensionList;
 
 /**
  * Reports which module covers each field of each bundle.
@@ -17,7 +17,7 @@ final readonly class CoverageReport {
 
   public function __construct(
     protected ClassInspector $classInspector,
-    protected ModuleExtensionList $moduleExtensionList,
+    protected ManifestRepository $manifestRepository,
   ) {}
 
   /**
@@ -29,13 +29,11 @@ final readonly class CoverageReport {
    *   Bundles to keep, or an empty list for every bundle.
    * @param list<string> $exclude
    *   Field names or patterns that need no accessor, in addition to the
-   *   exclusions in the layer settings of installed modules.
-   * @param string $detect
-   *   How to find field reads, one of the ClassInspector::DETECT_* constants.
+   *   exclusions in the manifests.
    * @param list<string> $site_modules
    *   Modules whose stale accessors are errors.
    */
-  public function build(FieldRegistry $registry, array $bundles, array $exclude, string $detect, array $site_modules): CoverageResult {
+  public function build(FieldRegistry $registry, array $bundles, array $exclude, array $site_modules): CoverageResult {
     $exclude = [...$exclude, ...$this->layerExclusions()];
     $classes = $this->classInspector->bundleClasses(array_keys($registry->entityTypes()), $bundles);
     $rows = [];
@@ -49,10 +47,11 @@ final readonly class CoverageReport {
       $known = array_map(static fn(Field $field): string => $field->name, $registry->fields($bundle->entityType));
       $reads = [];
 
-      foreach ($class === '' ? [] : $this->classInspector->accessors($class, $detect) as $accessor) {
-        // A parsed read counts only when it names a field of the entity type,
-        // so base fields such as 'title' are not taken for stale accessors.
-        if ($accessor->marked || in_array($accessor->field, $known, TRUE)) {
+      foreach ($class === '' ? [] : $this->classInspector->accessors($class) as $accessor) {
+        // A read counts when it names a field of the entity type or a field_
+        // name, so a deleted field still shows as stale while base fields
+        // such as 'title' do not.
+        if (in_array($accessor->field, $known, TRUE) || str_starts_with($accessor->field, 'field_')) {
           $reads[$accessor->field][] = $accessor;
         }
       }
@@ -183,19 +182,25 @@ final readonly class CoverageReport {
   }
 
   /**
-   * Collects the exclusions in the layer settings of installed modules.
+   * Collects the exclusions in the manifests.
    *
    * @return list<string>
-   *   The field names and patterns.
+   *   The field names and patterns, or an empty list when a manifest is
+   *   invalid.
    */
   protected function layerExclusions(): array {
     $exclude = [];
 
-    foreach ($this->moduleExtensionList->getAllInstalledInfo() as $info) {
-      $settings = $info[PlanExporter::INFO_KEY] ?? NULL;
+    try {
+      $manifests = $this->manifestRepository->load();
+    }
+    catch (PlanException) {
+      return [];
+    }
 
-      if (is_array($settings) && is_array($settings['exclude'] ?? NULL)) {
-        array_push($exclude, ...array_map(strval(...), $settings['exclude']));
+    foreach ($manifests as $manifest) {
+      if (is_array($manifest->plan['exclude'] ?? NULL)) {
+        array_push($exclude, ...array_map(strval(...), $manifest->plan['exclude']));
       }
     }
 

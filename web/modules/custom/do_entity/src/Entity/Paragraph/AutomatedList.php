@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\do_entity\Entity\Paragraph;
 
-use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\Core\Entity\Attribute\Bundle;
 use Drupal\ct_entity\Entity\Paragraph\AutomatedList as CtEntityAutomatedList;
 
 /**
  * Bundle class for the 'Automated list' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 #[Bundle(
   entityType: 'paragraph',
@@ -25,7 +22,6 @@ class AutomatedList extends CtEntityAutomatedList {
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_c_p_list_feed_description')]
   public function getFeedDescription(): ?string {
     return $this->getFieldString('field_c_p_list_feed_description');
   }
@@ -36,7 +32,6 @@ class AutomatedList extends CtEntityAutomatedList {
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_c_p_list_feed_description')]
   public function setFeedDescription(?string $value): static {
     $this->set('field_c_p_list_feed_description', $value);
 
@@ -49,7 +44,6 @@ class AutomatedList extends CtEntityAutomatedList {
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_c_p_list_feed_slug')]
   public function getFeedSlug(): ?string {
     return $this->getFieldString('field_c_p_list_feed_slug');
   }
@@ -60,7 +54,6 @@ class AutomatedList extends CtEntityAutomatedList {
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_c_p_list_feed_slug')]
   public function setFeedSlug(?string $value): static {
     $this->set('field_c_p_list_feed_slug', $value);
 
@@ -73,7 +66,6 @@ class AutomatedList extends CtEntityAutomatedList {
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_c_p_list_feed_title')]
   public function getFeedTitle(): ?string {
     return $this->getFieldString('field_c_p_list_feed_title');
   }
@@ -84,7 +76,6 @@ class AutomatedList extends CtEntityAutomatedList {
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_c_p_list_feed_title')]
   public function setFeedTitle(?string $value): static {
     $this->set('field_c_p_list_feed_title', $value);
 
@@ -97,7 +88,6 @@ class AutomatedList extends CtEntityAutomatedList {
    * @return bool
    *   TRUE when the setting is on, FALSE when it is off or empty.
    */
-  #[ReadsField('field_c_p_list_topics_from_page')]
   public function getListTopicsFromPage(): bool {
     return $this->getFieldBoolean('field_c_p_list_topics_from_page');
   }
@@ -108,7 +98,6 @@ class AutomatedList extends CtEntityAutomatedList {
    * @param bool $value
    *   TRUE to turn the setting on.
    */
-  #[ReadsField('field_c_p_list_topics_from_page')]
   public function setListTopicsFromPage(bool $value): static {
     $this->set('field_c_p_list_topics_from_page', $value);
 

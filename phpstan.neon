@@ -52,8 +52,8 @@ parameters:
         - web/themes/custom/*/tests/*
         - tests/phpunit/*
       reportUnmatched: false
-    - # The generator tests read these fixture traits through reflection and
-      # plan files, so no class uses them.
+    - # The generator tests read these fixture traits through reflection, so
+      # no class uses them.
       identifier: trait.unused
       paths:
         - web/modules/custom/bundle_class_generator/tests/src/Unit/Fixtures/*

@@ -4,101 +4,61 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator\Plan;
 
-use Drupal\bundle_class_generator\Attribute\ReadsField;
-use Drupal\bundle_class_generator\Generator\Generator;
+use Drupal\bundle_class_generator\Analysis\FieldReadParser;
 use Drupal\bundle_class_generator\Scheme\ConceptTraitScheme;
+use Drupal\Core\Entity\Attribute\Bundle;
 
 /**
- * Rebuilds a plan from the code a module already contains.
+ * Rebuilds the plan of 1 layer from the code a module already contains.
  *
  * Concepts, method names, ID getters, class names and hand-written traits
- * are read from the generated classes and their #[ReadsField] markers.
- * Source and registration come from the module's info file, because code
- * cannot record them.
+ * are read from the classes, and field names from the accessor bodies. The
+ * entity types and the registration are read from the code too. The source,
+ * the exclusions and the hand-written concepts come from settings, because
+ * code cannot record them.
  */
 final readonly class PlanExporter {
 
-  /**
-   * The key of the layer settings in a module's info file.
-   */
-  public const string INFO_KEY = 'bundle_class_generator';
-
   public function __construct(
-    protected PlanLoader $planLoader = new PlanLoader(),
+    protected FieldReadParser $fieldReadParser = new FieldReadParser(),
   ) {}
 
   /**
-   * Exports the layers of some modules into 1 plan.
-   *
-   * @param array<string, array{path: string, info: array<string, mixed>}> $modules
-   *   The directory and parsed info file of each module, from upstream to
-   *   site.
-   *
-   * @throws \Drupal\bundle_class_generator\Plan\PlanException
-   *   When a module has no layer settings or no generated code.
-   */
-  public function export(array $modules): Plan {
-    $layers = [];
-    $errors = [];
-
-    foreach ($modules as $module => ['path' => $path, 'info' => $info]) {
-      $settings = $info[self::INFO_KEY] ?? NULL;
-
-      if (!is_array($settings)) {
-        $errors[] = sprintf('Module %s has no "%s" settings in its info file.', $module, self::INFO_KEY);
-        continue;
-      }
-
-      $layer = $this->exportLayer($module, $path, $settings);
-
-      if ($layer === NULL) {
-        $errors[] = sprintf('Module %s contains no generated code.', $module);
-        continue;
-      }
-
-      $layers[] = $layer;
-    }
-
-    if ($errors !== []) {
-      throw new PlanException($errors);
-    }
-
-    return $this->planLoader->fromArray(['scheme' => ConceptTraitScheme::ID, 'layers' => $layers]);
-  }
-
-  /**
-   * Exports 1 layer.
+   * Exports the layer of 1 module.
    *
    * @param string $module
    *   The module.
    * @param string $path
    *   The module directory.
    * @param array<string, mixed> $settings
-   *   The layer settings from the info file.
+   *   Settings the code cannot show: 'namespace', 'source_dir', 'entity_types'
+   *   to fix their order, 'exclude' and 'manual'.
    *
-   * @return array<string, mixed>|null
-   *   The layer in its array form, or NULL when the module holds no
-   *   generated code.
+   * @return array<string, mixed>
+   *   The layer in its plan array form.
+   *
+   * @throws \Drupal\bundle_class_generator\Plan\PlanException
+   *   When the module holds no bundle class or concept interface.
    */
-  protected function exportLayer(string $module, string $path, array $settings): ?array {
+  public function layer(string $module, string $path, array $settings): array {
     $namespace = is_string($settings['namespace'] ?? NULL) ? $settings['namespace'] : 'Drupal\\' . $module . '\\Entity';
-    $entity_types = array_values(array_map(strval(...), is_array($settings['entity_types'] ?? NULL) ? $settings['entity_types'] : []));
-    $by_namespace = array_combine(array_map(Naming::camel(...), $entity_types), $entity_types);
     $declarations = $this->declarations($path, $namespace);
+    $entity_types = $this->strings($settings['entity_types'] ?? []) ?: $this->entityTypes($declarations, $namespace);
+    $manual = $this->strings($settings['manual'] ?? []);
+    $by_namespace = array_combine(array_map(Naming::camel(...), $entity_types), $entity_types);
 
-    if (!in_array(TRUE, array_column($declarations, 'generated'), TRUE)) {
-      return NULL;
+    if ($entity_types === []) {
+      throw new PlanException([sprintf('Module %s contains no bundle class or concept trait under %s.', $module, $namespace)]);
     }
 
     $concepts = [];
-    $manual = [];
     $id_getters = [];
 
-    foreach ($declarations as $name => $declaration) {
+    foreach ($declarations as $name => $type) {
       $short = substr($name, (int) strrpos($name, '\\') + 1);
       $sub = substr($name, strlen($namespace) + 1, -strlen($short) - 1);
 
-      if ($declaration['type'] !== 'interface' || !str_ends_with($short, 'FieldInterface')) {
+      if ($type !== 'interface' || !str_ends_with($short, 'FieldInterface')) {
         continue;
       }
 
@@ -118,35 +78,27 @@ final readonly class PlanExporter {
 
           // A hand-written trait may add getters of its own, which are not
           // generated ID getters.
-          if ($declaration['generated'] && $accessor['id_getter'] !== NULL) {
+          if (!in_array($concept, $manual, TRUE) && $accessor['id_getter'] !== NULL) {
             $id_getters[$field_name] = $accessor['id_getter'];
           }
         }
       }
 
-      // A hand-written interface without concept traits is not a concept.
-      if ($methods === [] && !$declaration['generated']) {
-        continue;
-      }
-
+      // An interface without concept traits is not a concept.
       if ($methods === []) {
-        throw new PlanException([sprintf('The generated concept interface %s has no trait with #[ReadsField] markers. Regenerate it or remove it.', $name)]);
+        continue;
       }
 
       $description = $this->description($name);
       $concepts[$concept] = ['scope' => $sub === '' ? Concept::SHARED : ($by_namespace[$sub] ?? mb_strtolower($sub))];
       $concepts[$concept] += $description === NULL ? [] : ['description' => $description];
       $concepts[$concept]['methods'] = $this->sortMethods($name, $methods);
-
-      if (!$declaration['generated']) {
-        $manual[] = $concept;
-      }
     }
 
-    [$bundle_prefixes, $class_names, $traits, $plain] = $this->bundles($declarations, $namespace, $by_namespace);
+    [$bundle_prefixes, $class_names, $traits, $plain, $attribute] = $this->bundles($declarations, $namespace, $by_namespace);
     [$prefixes, $method_names] = $this->methodNames($plain, $entity_types);
 
-    foreach ($plain as $entity_type_id => $accessors) {
+    foreach ($plain as $accessors) {
       foreach ($accessors as $field_name => $accessor) {
         $id_getters += $accessor['id_getter'] === NULL ? [] : [$field_name => $accessor['id_getter']];
       }
@@ -165,21 +117,22 @@ final readonly class PlanExporter {
     }
 
     ksort($bundles);
+    $source_dir = is_string($settings['source_dir'] ?? NULL) && $settings['source_dir'] !== '' ? $settings['source_dir'] : NULL;
 
     return [
       'module' => $module,
       'namespace' => $namespace,
-      'source' => $settings['source'] ?? NULL,
-      'source_dir' => $settings['source_dir'] ?? NULL,
-      'registration' => $settings['registration'] ?? NULL,
+      'source' => $source_dir === NULL ? Layer::SOURCE_SITE : Layer::SOURCE_DIR,
+      'source_dir' => $source_dir,
+      'registration' => $attribute || !is_file($path . '/src/Hook/EntityBundleInfoAlterHook.php') ? Layer::REGISTRATION_ATTRIBUTE : Layer::REGISTRATION_FILL_IN,
       'entity_types' => array_combine($entity_types, array_map(static fn(string $entity_type_id): array => ['prefixes' => $prefixes[$entity_type_id] ?? []], $entity_types)),
       'bundle_prefixes' => $bundle_prefixes,
       'concepts' => $concepts,
-      'manual' => $manual,
+      'manual' => array_values(array_intersect($manual, array_keys($concepts))),
       'id_getters' => $id_getters,
       'method_names' => $method_names,
       'bundles' => $bundles,
-      'exclude' => $settings['exclude'] ?? [],
+      'exclude' => $this->strings($settings['exclude'] ?? []),
     ];
   }
 
@@ -191,9 +144,8 @@ final readonly class PlanExporter {
    * @param string $namespace
    *   The root namespace of the generated code.
    *
-   * @return array<class-string, array{type: string, generated: bool}>
-   *   The declaration type and whether it is generated, keyed by name and
-   *   sorted.
+   * @return array<class-string, string>
+   *   The declaration type, keyed by name and sorted.
    */
   protected function declarations(string $path, string $namespace): array {
     $directory = $path . '/' . substr(ConceptTraitScheme::path((string) explode('\\', $namespace)[1], $namespace, 'X'), 0, -6);
@@ -214,7 +166,7 @@ final readonly class PlanExporter {
 
       /** @var class-string $name */
       $name = $ns[1] . '\\' . $match[2];
-      $declarations[$name] = ['type' => $match[1], 'generated' => Generator::isGenerated($content)];
+      $declarations[$name] = $match[1];
     }
 
     ksort($declarations);
@@ -223,7 +175,40 @@ final readonly class PlanExporter {
   }
 
   /**
+   * Lists the entity types whose namespaces hold bundle classes or traits.
+   *
+   * @param array<class-string, string> $declarations
+   *   The declarations under the layer namespace.
+   * @param string $namespace
+   *   The root namespace.
+   *
+   * @return list<string>
+   *   The entity type IDs, sorted.
+   */
+  protected function entityTypes(array $declarations, string $namespace): array {
+    $entity_types = [];
+
+    foreach ($declarations as $name => $type) {
+      $sub = substr($name, strlen($namespace) + 1, max(0, (int) strrpos($name, '\\') - strlen($namespace) - 1));
+      $is_bundle_class = $type === 'class' && $this->isBundleClass($name);
+      $is_concept_trait = $type === 'trait' && str_ends_with($name, 'FieldTrait');
+
+      if ($sub !== '' && !str_contains($sub, '\\') && ($is_bundle_class || $is_concept_trait)) {
+        $entity_types[Naming::snake($sub)] = TRUE;
+      }
+    }
+
+    $entity_types = array_map(strval(...), array_keys($entity_types));
+    sort($entity_types);
+
+    return $entity_types;
+  }
+
+  /**
    * Reads the accessors a class or trait declares itself.
+   *
+   * A setter names the field it writes, and a getter reading the same field
+   * under another name is its ID getter.
    *
    * @param class-string $class
    *   The class or trait.
@@ -235,19 +220,20 @@ final readonly class PlanExporter {
   protected function accessors(string $class): array {
     $setters = [];
     $getters = [];
+    $file = new \ReflectionClass($class)->getFileName();
 
     foreach (new \ReflectionClass($class)->getMethods() as $method) {
-      if ($method->getDeclaringClass()->getName() !== $class || $method->getFileName() !== new \ReflectionClass($class)->getFileName()) {
+      if ($method->getDeclaringClass()->getName() !== $class || $method->getFileName() !== $file) {
         continue;
       }
 
-      foreach ($method->getAttributes(ReadsField::class) as $attribute) {
-        $field_name = (string) ($attribute->getArguments()[0] ?? $attribute->getArguments()['fieldName'] ?? '');
+      $verb = substr($method->getName(), 0, 3);
 
-        if (str_starts_with($method->getName(), 'set')) {
+      foreach (in_array($verb, ['get', 'set'], TRUE) ? $this->fieldReadParser->parse($this->source($method)) : [] as $field_name) {
+        if ($verb === 'set') {
           $setters[$field_name] = substr($method->getName(), 3);
         }
-        elseif (str_starts_with($method->getName(), 'get')) {
+        else {
           $getters[$field_name][] = substr($method->getName(), 3);
         }
       }
@@ -261,6 +247,35 @@ final readonly class PlanExporter {
     }
 
     return $accessors;
+  }
+
+  /**
+   * Reads the source of a method.
+   */
+  protected function source(\ReflectionMethod $method): string {
+    $lines = file((string) $method->getFileName()) ?: [];
+
+    return implode('', array_slice($lines, (int) $method->getStartLine() - 1, (int) $method->getEndLine() - (int) $method->getStartLine() + 1));
+  }
+
+  /**
+   * Reads a list of strings, treating anything else as empty.
+   *
+   * @return list<string>
+   *   The strings.
+   */
+  protected function strings(mixed $value): array {
+    return is_array($value) ? array_values(array_map(strval(...), array_filter($value, is_scalar(...)))) : [];
+  }
+
+  /**
+   * Checks whether a class is a concrete class for 1 bundle.
+   *
+   * @param class-string $class
+   *   The class.
+   */
+  protected function isBundleClass(string $class): bool {
+    return defined($class . '::BUNDLE') && constant($class . '::BUNDLE') !== NULL && !new \ReflectionClass($class)->isAbstract();
   }
 
   /**
@@ -283,25 +298,26 @@ final readonly class PlanExporter {
   /**
    * Reads the bundle classes of a layer.
    *
-   * @param array<string, array{type: string, generated: bool}> $declarations
+   * @param array<class-string, string> $declarations
    *   The declarations under the layer namespace.
    * @param string $namespace
    *   The root namespace.
    * @param array<string, string> $by_namespace
    *   Entity type IDs, keyed by sub-namespace.
    *
-   * @return array{list<string>, array<string, string>, array<string, list<string>>, array<string, array<string, array{method: string, id_getter: string|null}>>}
+   * @return array{list<string>, array<string, string>, array<string, list<string>>, array<string, array<string, array{method: string, id_getter: string|null}>>, bool}
    *   The bundle prefixes, class names that differ from the derived name,
-   *   hand-written traits, and plain accessors by entity type.
+   *   hand-written traits, plain accessors by entity type, and whether any
+   *   class registers itself with the #[Bundle] attribute.
    */
   protected function bundles(array $declarations, string $namespace, array $by_namespace): array {
     /** @var array<class-string, string> $classes */
     $classes = [];
 
-    foreach ($declarations as $name => $declaration) {
+    foreach ($declarations as $name => $type) {
       $sub = substr($name, strlen($namespace) + 1, (int) strrpos($name, '\\') - strlen($namespace) - 1);
 
-      if ($declaration['type'] === 'class' && $declaration['generated'] && isset($by_namespace[$sub]) && defined($name . '::BUNDLE')) {
+      if ($type === 'class' && isset($by_namespace[$sub]) && $this->isBundleClass($name)) {
         $classes[$name] = $by_namespace[$sub];
       }
     }
@@ -324,6 +340,7 @@ final readonly class PlanExporter {
     $class_names = [];
     $traits = [];
     $plain = [];
+    $attribute = FALSE;
 
     foreach ($classes as $name => $entity_type_id) {
       /** @var class-string $name */
@@ -338,20 +355,19 @@ final readonly class PlanExporter {
       $class_namespace = substr($name, 0, (int) strrpos($name, '\\'));
 
       foreach (class_uses($name) ?: [] as $trait) {
-        $is_generated = isset($declarations[$trait]) && $declarations[$trait]['generated'];
-
-        if (!$is_generated && !$this->isConceptTrait($trait)) {
+        if (!$this->isConceptTrait($trait)) {
           $traits[$key][] = substr($trait, 0, (int) strrpos($trait, '\\')) === $class_namespace ? substr($trait, (int) strrpos($trait, '\\') + 1) : $trait;
         }
       }
 
       $plain[$entity_type_id] = ($plain[$entity_type_id] ?? []) + $this->accessors($name);
+      $attribute = $attribute || new \ReflectionClass($name)->getAttributes(Bundle::class) !== [];
     }
 
     ksort($class_names);
     ksort($traits);
 
-    return [$prefixes, $class_names, $traits, $plain];
+    return [$prefixes, $class_names, $traits, $plain, $attribute];
   }
 
   /**

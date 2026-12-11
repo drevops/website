@@ -8,8 +8,6 @@ use Drupal\link\LinkItemInterface;
 
 /**
  * Defines the link fields of content blocks and paragraphs.
- *
- * @generated bundle_class_generator
  */
 interface LinkFieldInterface {
 

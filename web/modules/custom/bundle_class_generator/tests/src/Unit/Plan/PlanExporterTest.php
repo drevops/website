@@ -13,7 +13,6 @@ use Drupal\bundle_class_generator\Plan\Layer;
 use Drupal\bundle_class_generator\Plan\PlanException;
 use Drupal\bundle_class_generator\Plan\PlanExporter;
 use Drupal\bundle_class_generator\Plan\PlanLoader;
-use Drupal\Component\Serialization\Yaml;
 use Drupal\Tests\bundle_class_generator\Unit\Fixtures\FixtureRoot;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -33,28 +32,13 @@ class PlanExporterTest extends UnitTestCase {
   public function testExportFixtures(): void {
     // Prepare.
     FixtureRoot::register();
-    $modules = [
-      'bcg_fixture_upstream' => [
-        'path' => FixtureRoot::modulePath('bcg_fixture_upstream'),
-        'info' => [
-          'name' => '[TEST] Upstream',
-          PlanExporter::INFO_KEY => [
-            'namespace' => 'Drupal\bcg_fixture_upstream\Entity',
-            'source' => 'site',
-            'registration' => 'attribute',
-            'entity_types' => ['node', 'media'],
-            'exclude' => ['field_fx_meta_*'],
-          ],
-        ],
-      ],
-      'bcg_fixture_site' => [
-        'path' => FixtureRoot::modulePath('bcg_fixture_site'),
-        'info' => ['name' => '[TEST] Site', PlanExporter::INFO_KEY => ['source' => 'site', 'entity_types' => ['node']]],
-      ],
-    ];
+    $exporter = new PlanExporter();
+    $upstream_settings = ['namespace' => 'Drupal\bcg_fixture_upstream\Entity', 'entity_types' => ['node', 'media'], 'exclude' => ['field_fx_meta_*'], 'manual' => ['Tags', 'Missing']];
 
     // Act.
-    $plan = new PlanExporter()->export($modules);
+    $upstream = $exporter->layer('bcg_fixture_upstream', FixtureRoot::modulePath('bcg_fixture_upstream'), $upstream_settings);
+    $site = $exporter->layer('bcg_fixture_site', FixtureRoot::modulePath('bcg_fixture_site'), []);
+    $plan = new PlanLoader()->fromArray(['layers' => [$upstream, $site]]);
 
     // Assert.
     $this->assertSame([
@@ -92,15 +76,14 @@ class PlanExporterTest extends UnitTestCase {
    */
   public function testExportSiteModules(): void {
     // Prepare.
-    $modules = [];
-
-    foreach (['ct_entity', 'do_entity'] as $module) {
-      $path = $this->root . '/modules/custom/' . $module;
-      $modules[$module] = ['path' => $path, 'info' => Yaml::decode((string) file_get_contents($path . '/' . $module . '.info.yml'))];
-    }
+    $exporter = new PlanExporter();
+    $entity_types = ['node', 'block_content', 'media', 'paragraph'];
+    $ct_settings = ['source_dir' => 'themes/contrib/civictheme/config/install', 'entity_types' => $entity_types, 'manual' => ['Image']];
 
     // Act.
-    $plan = new PlanExporter()->export($modules);
+    $ct_layer = $exporter->layer('ct_entity', $this->root . '/modules/custom/ct_entity', $ct_settings);
+    $do_layer = $exporter->layer('do_entity', $this->root . '/modules/custom/do_entity', ['entity_types' => $entity_types, 'exclude' => ['field_n_metatags']]);
+    $plan = new PlanLoader()->fromArray(['layers' => [$ct_layer, $do_layer]]);
 
     // Assert.
     $this->assertSame('concept_trait', $plan->scheme);
@@ -157,35 +140,52 @@ class PlanExporterTest extends UnitTestCase {
   }
 
   /**
-   * Tests that every module without settings or generated code is reported.
+   * Tests a module without bundle classes or concept traits is refused.
+   *
+   * @param string $module
+   *   The module.
+   * @param string $path
+   *   The module directory, relative to the fixture root.
+   * @param string $message
+   *   The expected error.
    */
-  public function testExportErrors(): void {
+  #[DataProvider('dataProviderExportEmpty')]
+  public function testExportEmpty(string $module, string $path, string $message): void {
     // Prepare.
     FixtureRoot::register();
-    $modules = [
-      'bcg_fixture_missing' => ['path' => FixtureRoot::modulePath('bcg_fixture_upstream'), 'info' => ['name' => '[TEST] Missing']],
-      'bcg_fixture_legacy' => ['path' => FixtureRoot::modulePath('bcg_fixture_legacy'), 'info' => [PlanExporter::INFO_KEY => ['entity_types' => ['node']]]],
-      'bcg_fixture_upstream' => ['path' => FixtureRoot::modulePath('bcg_fixture_upstream'), 'info' => [PlanExporter::INFO_KEY => ['entity_types' => ['node']]]],
-      'bcg_fixture_nosrc' => ['path' => FixtureRoot::path() . '/core', 'info' => [PlanExporter::INFO_KEY => []]],
-      'bcg_fixture_invalid' => ['path' => FixtureRoot::path(), 'info' => [PlanExporter::INFO_KEY => '[TEST] not a mapping']],
-    ];
-
-    // Act.
-    try {
-      new PlanExporter()->export($modules);
-      $this->fail('The export did not throw.');
-    }
-    catch (PlanException $exception) {
-      $errors = $exception->errors;
-    }
 
     // Assert.
-    $this->assertSame([
-      'Module bcg_fixture_missing has no "bundle_class_generator" settings in its info file.',
-      'Module bcg_fixture_legacy contains no generated code.',
-      'Module bcg_fixture_nosrc contains no generated code.',
-      'Module bcg_fixture_invalid has no "bundle_class_generator" settings in its info file.',
-    ], $errors);
+    $this->expectException(PlanException::class);
+    $this->expectExceptionMessage($message);
+
+    // Act.
+    new PlanExporter()->layer($module, FixtureRoot::path() . $path, []);
+  }
+
+  /**
+   * Data provider for testExportEmpty.
+   */
+  public static function dataProviderExportEmpty(): \Iterator {
+    yield 'hand-written classes only' => ['bcg_fixture_legacy', '/modules/custom/bcg_fixture_legacy', 'Module bcg_fixture_legacy contains no bundle class or concept trait under Drupal\bcg_fixture_legacy\Entity.'];
+    yield 'no src directory' => ['bcg_fixture_nosrc', '/core', 'Module bcg_fixture_nosrc contains no bundle class or concept trait under Drupal\bcg_fixture_nosrc\Entity.'];
+    yield 'concept interface without a trait' => ['bcg_fixture_orphan', '/modules/custom/bcg_fixture_orphan', 'Module bcg_fixture_orphan contains no bundle class or concept trait under Drupal\bcg_fixture_orphan\Entity.'];
+  }
+
+  /**
+   * Tests the entity types and the source come from the code and settings.
+   */
+  public function testExportDerivedSettings(): void {
+    // Prepare.
+    FixtureRoot::register();
+
+    // Act.
+    $layer = new PlanExporter()->layer('bcg_fixture_ids', FixtureRoot::modulePath('bcg_fixture_ids'), ['source_dir' => 'modules/custom/bcg_fixture_ids/config']);
+
+    // Assert.
+    $this->assertSame(['node'], array_keys($layer['entity_types']));
+    $this->assertSame(Layer::SOURCE_DIR, $layer['source']);
+    $this->assertSame('modules/custom/bcg_fixture_ids/config', $layer['source_dir']);
+    $this->assertSame(Layer::REGISTRATION_ATTRIBUTE, $layer['registration']);
   }
 
   /**
@@ -232,26 +232,12 @@ class PlanExporterTest extends UnitTestCase {
    */
   public function testExportConceptIdGetter(): void {
     FixtureRoot::register();
-    $modules = ['bcg_fixture_ids' => ['path' => FixtureRoot::modulePath('bcg_fixture_ids'), 'info' => [PlanExporter::INFO_KEY => ['entity_types' => ['node']]]]];
 
-    $layer = new PlanExporter()->export($modules)->layer('bcg_fixture_ids');
+    $layer = new PlanLoader()->fromArray(['layers' => [new PlanExporter()->layer('bcg_fixture_ids', FixtureRoot::modulePath('bcg_fixture_ids'), ['entity_types' => ['node']])]])->layer('bcg_fixture_ids');
 
     $this->assertSame(['field_fx_related' => 'RelatedKeys'], $layer->idGetters);
-    $this->assertSame(['Related'], array_keys($layer->concepts), 'A hand-written interface without a concept trait is not a concept.');
+    $this->assertSame(['Related'], array_keys($layer->concepts), 'An interface without a concept trait is not a concept.');
     $this->assertSame(['Related' => ['node' => 'field_fx_related']], $layer->concepts['Related']->methods);
-  }
-
-  /**
-   * Tests a generated concept interface that lost its trait is reported.
-   */
-  public function testExportGeneratedConceptWithoutTrait(): void {
-    FixtureRoot::register();
-    $modules = ['bcg_fixture_orphan' => ['path' => FixtureRoot::modulePath('bcg_fixture_orphan'), 'info' => [PlanExporter::INFO_KEY => ['entity_types' => ['node']]]]];
-
-    $this->expectException(PlanException::class);
-    $this->expectExceptionMessage('The generated concept interface Drupal\bcg_fixture_orphan\Entity\Node\OrphanFieldInterface has no trait with #[ReadsField] markers. Regenerate it or remove it.');
-
-    new PlanExporter()->export($modules);
   }
 
   /**

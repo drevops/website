@@ -6,8 +6,6 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
  * Defines the expand fields of paragraphs.
- *
- * @generated bundle_class_generator
  */
 interface ExpandFieldInterface {
 

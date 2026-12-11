@@ -18,9 +18,9 @@ How a field is read depends on how many bundles carry it:
 - **A field more than 1 bundle carries** belongs to a concept. `<Concept>FieldInterface` declares its getters and setters, and a `<Concept>FieldTrait` per entity type implements them. A concept can group fields that travel together: `BannerFieldInterface` covers the banner type, theme, background, featured image and blend mode.
 - **A field only 1 bundle carries** gets a plain getter and setter on that bundle class, with no interface. `Iframe::getHeight()` and `Project::getClient()` are examples.
 
-An interface that more than 1 entity type implements sits in `Drupal\ct_entity\Entity`. `BannerFieldInterface` covers pages and the banner block, and `SummaryFieldInterface` covers nodes and card paragraphs. An interface for 1 entity type sits in that type's namespace, such as `Node\PageLayoutFieldInterface`. Every getter and setter carries a `#[ReadsField('field_...')]` attribute that names its field, and the coverage report reads it.
+An interface that more than 1 entity type implements sits in `Drupal\ct_entity\Entity`. `BannerFieldInterface` covers pages and the banner block, and `SummaryFieldInterface` covers nodes and card paragraphs. An interface for 1 entity type sits in that type's namespace, such as `Node\PageLayoutFieldInterface`.
 
-The `bundle_class_generator` module generates the interfaces, traits, bundle classes and accessor tests of both layers, as described in [Regenerate the bundle classes](#regenerate-the-bundle-classes). Every generated file carries `@generated bundle_class_generator` in its docblock. 2 parts are written by hand:
+The `bundle_class_generator` module generates the interfaces, traits, bundle classes and accessor tests of both layers, as described in [Regenerate the bundle classes](#regenerate-the-bundle-classes). The generated code never references the generator. Each layer module holds a `bundle_class_generator.manifest.yml` that records its plan and the files the generator wrote. 2 parts are written by hand:
 
 - `ct_entity`: `Paragraph\ImageFieldInterface` and its trait, and the base classes and readers in the following table.
 - `do_entity`: `Node\ProjectStatusLabelTrait`, which holds `getProjectStatusLabel()`. A generated class lists it as a hand-written trait.
@@ -88,80 +88,127 @@ Both helpers drop entities the current user can't view. They add each entity and
 
 ## Regenerate the bundle classes
 
-Regenerate both layers after a CivicTheme upgrade and after any change to a bundle or a field. The generator writes code from a plan: a YAML file that records how fields group into concepts and what each method is called. You never commit a plan. The generated code is the record, and `bcg:export` reads the plan back out of it.
+Regenerate both layers after a CivicTheme upgrade and after any change to a bundle or a field. The generator writes code from the plan in each layer's manifest. The plan records how fields group into concepts and what each method is called.
 
 To regenerate both layers:
 
-1. Export the plan of both layers, upstream first:
+1. Optional: edit the `plan` section of a manifest when a change needs a decision, such as a new shared field that needs a concept or a method that needs another name. [The manifest](#the-manifest) lists the keys.
+2. Check the plans against the fields. Each error names the field, the concept and the fix:
 
     ```bash
-    ahoy drush bcg:export ct_entity,do_entity --output=/app/.artifacts/tmp/site.plan.yml
+    ahoy drush bcg:validate
     ```
 
-2. Optional: edit the plan when a change needs a decision, such as a new shared field that needs a concept or a method that needs another name. [The plan file](#the-plan-file) lists the keys.
-3. Check the plan against the fields. Each error names the field, the concept and the fix:
+3. Preview the changes. `--modified=fail` stops on generated code someone edited by hand, as [Workflows](#workflows) describes:
 
     ```bash
-    ahoy drush bcg:validate /app/.artifacts/tmp/site.plan.yml
+    ahoy drush bcg:generate --modified=fail --dry-run --diff
     ```
 
-4. Preview the changes:
+4. Write the files, then rebuild the caches so core discovers new classes:
 
     ```bash
-    ahoy drush bcg:generate /app/.artifacts/tmp/site.plan.yml --dry-run --diff --prune
-    ```
-
-5. Write the files, then rebuild the caches so core discovers new classes:
-
-    ```bash
-    ahoy drush bcg:generate /app/.artifacts/tmp/site.plan.yml --prune
+    ahoy drush bcg:generate --modified=fail
     ```
 
     ```bash
     ahoy drush cr
     ```
 
-6. Confirm that the code matches a plan rebuilt from it. The command prints `All ... generated files are current.`:
+5. Confirm that the code matches the manifests. The command prints `All ... files are current.`:
 
     ```bash
-    ahoy drush bcg:generate --check ct_entity,do_entity
+    ahoy drush bcg:generate --modified=fail --check
     ```
 
-`--prune` deletes generated files the plan no longer produces, such as the class of a bundle CivicTheme dropped. It deletes only files that carry the generated marker. Remove the custom code that uses a deleted class or interface before you commit.
+A run deletes a generated file the plan no longer produces, such as the class of a bundle CivicTheme dropped. It deletes only files the manifest recorded and nobody edited since. Remove the custom code that uses a deleted class or interface before you commit.
 
 The `convert-consumer-drupal-bundle-classes` skill in the module's `skills/` directory runs these steps with an AI agent. The agent makes the grouping decisions and asks you about the uncertain ones.
 
-### The plan file
+### The manifest
 
-A plan lists 1 layer per module, from upstream to site. `ct_entity` reads CivicTheme's `config/install`, and `do_entity` reads the active site. Each field belongs to the lowest layer whose source ships it, so a CivicTheme field on `Blog` is still read through `ct_entity` traits.
+Each layer module holds 1 `bundle_class_generator.manifest.yml` in its root directory. The generator reads the manifests of every module in the codebase, installed or not. Modules that depend on each other form 1 chain of layers, upstream first, so `do_entity` follows `ct_entity`. A module that shares no dependency with the other layer modules forms a chain of its own.
 
-The following table lists the keys of a layer:
+The following table lists the keys of a manifest:
+
+| Key | Holds | Written by |
+|---|---|---|
+| `format` | The manifest format version, `1` | The generator |
+| `generated_at` | When the record last changed, in UTC. A run that changes nothing leaves it as it is. | The generator |
+| `plan` | The layer's plan, described in the next table | You, an AI agent or `bcg:export` |
+| `files` | A hash of each generated file and of each of its members. A member is an import, the docblock, the declaration, an interface, a trait use, a constant, a property or a method. | The generator |
+| `checksum` | A hash of `files`, so an edit by hand or a broken merge shows up | The generator |
+
+The following table lists the keys of `plan`:
 
 | Key | Holds |
 |---|---|
-| `module`, `namespace`, `source`, `source_dir`, `registration` | The layer settings from the module's info file |
-| `entity_types` | The entity types the layer covers, each with the field prefixes stripped from method names, such as `field_c_n_` |
+| `scheme` | The class structure. `concept_trait` is the only one. |
+| `namespace` | The root namespace, when it differs from `Drupal\<module>\Entity` |
+| `source`, `source_dir` | Where fields are read from: `dir` with a config directory relative to the Drupal root, or `site` for the active configuration |
+| `registration` | `fill_in` for a generated `EntityBundleInfoAlterHook`, or `attribute` for `#[Bundle]` on each class |
+| `entity_types` | The entity types the layer covers, in the order the generated docblocks list them, each with the field prefixes stripped from method names, such as `field_c_n_` |
 | `bundle_prefixes` | Bundle prefixes stripped from class names, such as `civictheme_` |
 | `concepts` | Each concept's `scope` (`shared` or an entity type), optional `description` and `methods`: a field per entity type for each method name |
 | `manual` | Concepts whose interface and traits are written by hand, such as `Image` |
 | `id_getters` | Extra getters that return target IDs, such as `field_c_p_list_topics: ListTopicIds` |
 | `method_names` | Method names that differ from the field name, such as `field_do_n_role: Roles` |
 | `bundles` | Per bundle, such as `node.project`: a `class` name that differs from the bundle name, and hand-written `traits` |
-| `exclude` | Fields that get no accessor |
+| `exclude` | Fields that get no accessor, such as `field_n_metatags` in `do_entity`, which only the metatag module reads |
+
+`ct_entity` reads CivicTheme's `config/install`, and `do_entity` reads the active site. Each field belongs to the lowest layer whose source ships it, so a CivicTheme field on `Blog` is still read through `ct_entity` traits.
 
 The generator assigns concepts to bundles on its own. A bundle that carries every field of a concept from any layer implements that concept's interface and uses its trait.
 
-### Layer settings
+To create the manifest of a module that already holds bundle classes, rebuild its plan from the code. The options carry what code can't show:
 
-Each layer module records the settings a plan can't rebuild from code under `bundle_class_generator` in its info file. The following table lists the keys:
+```bash
+ahoy drush bcg:export ct_entity --source-dir=themes/contrib/civictheme/config/install --entity-types=node,block_content,media,paragraph --manual=Image
+```
 
-| Key | Value in `ct_entity` | Value in `do_entity` |
+A new manifest records a fresh render, so code that differs from the render shows as `modified` until you regenerate. Add `--force` to rebuild an existing manifest. Settings you don't pass as options are kept from it.
+
+### Edited generated code
+
+The generator compares 3 versions of each file and member: the code on disk, the hash the manifest recorded at the last run, and a fresh render. The comparison separates an edit from a plan or template change, and both from a conflict. The following table lists the states and what a run does with each by default:
+
+| State | Meaning | Default action |
 |---|---|---|
-| `source` | `dir`: field YAML in a directory | `site`: the active configuration |
-| `source_dir` | `themes/contrib/civictheme/config/install` | None |
-| `registration` | `fill_in`: the generated `EntityBundleInfoAlterHook` | `attribute`: `#[Bundle]` on each class |
-| `entity_types` | `node`, `block_content`, `media`, `paragraph` | `node`, `block_content`, `media`, `paragraph` |
-| `exclude` | None | `field_n_metatags`, which only the metatag module reads |
+| `current` | The disk matches the render | None |
+| `stale` | Unedited since the last run, and the render differs | Writes the render |
+| `new` | The render adds it | Writes the render |
+| `modified` | Edited since the last run, and the render is the same | Keeps the edit |
+| `conflict` | Edited since the last run, and the render changed too | Keeps the edit and reports it |
+| `custom` | Added by hand: neither recorded nor rendered | Keeps it, under every option |
+| `missing` | Recorded and rendered, and deleted from disk | Writes the render again |
+| `obsolete` | Recorded and unedited, and the plan no longer produces it | Deletes it |
+| `obsolete-modified` | Recorded and edited, and the plan no longer produces it | Keeps it |
+
+A file without a record is compared with the render alone: an identical file is `current`, and a file that differs is `modified`. When the checksum doesn't match `files`, the run ignores the record the same way and writes a fresh one. A run never deletes a member or file the manifest doesn't record.
+
+Merging works member by member. A run replaces an unedited method and keeps an edited one in the same file, along with custom methods, imports and interfaces. A member is kept or replaced whole, so resolve a `conflict` member by hand.
+
+To list every file and member that isn't current:
+
+```bash
+ahoy drush bcg:status
+```
+
+The following table lists the options that decide what a run does with edited, deleted and obsolete code:
+
+| Option | Applies to | Values | Default |
+|---|---|---|---|
+| `--modified` | `modified`, `conflict` and `obsolete-modified` members | `keep`, `overwrite` or `fail` | `keep` |
+| `--missing` | `missing` members and files | `restore` or `keep-deleted` | `restore` |
+| `--obsolete` | `obsolete` members and files | `delete` or `keep` | `delete` |
+
+### Workflows
+
+Pick the workflow that matches how your project uses the generated code:
+
+- **Generate and consume.** Nobody edits generated files, and custom logic lives in hand-written traits or feature modules. Run `ahoy drush bcg:generate --modified=fail`, so an edit stops the run before anything is written. This site works this way.
+- **Scaffold and own.** Developers add methods to generated classes and change generated ones. Run `ahoy drush bcg:generate --missing=keep-deleted`, so edits stay and deleted members stay deleted. After a plan or template change, check `bcg:status` for `conflict` members.
+- **Upgrade.** A new generator version or a Drupal upgrade changes the templates. Preview with `ahoy drush bcg:generate --dry-run --diff`, check `bcg:status` for edits worth keeping, then run `ahoy drush bcg:generate --modified=overwrite`. Custom members survive the overwrite.
 
 ### Validation errors
 
@@ -180,8 +227,8 @@ Validation and generation stop on any of these problems:
 Add the field in the administration UI, export the configuration, then [regenerate the bundle classes](#regenerate-the-bundle-classes). Pick the case that matches the field:
 
 - **For a field on 1 bundle**, the generator adds a plain getter and setter to that bundle's class in `do_entity`. A site field on a CivicTheme bundle goes on a `do_entity` override, which the generator creates if the bundle has none yet. Set the method name in `method_names` when the field name doesn't give the right one.
-- **For a field on several site bundles**, add a concept to the `do_entity` layer of the plan before you validate it.
-- **For a field that needs no accessor**, add it to `exclude` in `do_entity.info.yml` with a comment that gives the reason.
+- **For a field on several site bundles**, add a concept to the plan in the `do_entity` manifest before you validate it.
+- **For a field that needs no accessor**, add it to `exclude` in the plan in the `do_entity` manifest.
 
 The generated `DoEntityFieldAccessorTest` covers the new methods.
 
@@ -193,13 +240,13 @@ Add the bundle in the administration UI, export the configuration, then [regener
 - **For site fields on a CivicTheme bundle**, it writes an override in `do_entity` that extends the `ct_entity` class and carries `#[Bundle]`. `AutomatedList` and `ManualList` are the examples.
 - **For a CivicTheme bundle**, it writes the class in `ct_entity` and adds it to the generated `EntityBundleInfoAlterHook`.
 
-Logic that reads only the bundle's own fields goes in a hand-written trait in `do_entity`, such as `ProjectStatusLabelTrait`. List the trait under `bundles` in the plan, so the generated class uses it.
+Logic that reads only the bundle's own fields goes in a hand-written trait in `do_entity`, such as `ProjectStatusLabelTrait`. List the trait under `bundles` in the plan in the `do_entity` manifest, so the generated class uses it.
 
 The persistent entity cache stores serialized entities with their class name. After you rename or move a bundle class, rebuild the caches right after the deployment, or cached entities fail to load.
 
 ## Check field coverage
 
-The coverage report resolves the class each bundle loads as, then lists the accessor and module that cover each field. It reads `#[ReadsField]` attributes and parses code that has none:
+The coverage report resolves the class each bundle loads as, then lists the accessor and module that cover each field. It parses each method for the field names the method reads:
 
 ```bash
 ahoy drush bcg:coverage --show=uncovered
@@ -207,7 +254,7 @@ ahoy drush bcg:coverage --show=uncovered
 
 The report flags 2 kinds of problem:
 
-- **An uncovered field** has no accessor in any module, and isn't in an `exclude` list.
+- **An uncovered field** has no accessor in any module, and isn't in the `exclude` list of a manifest.
 - **A stale accessor** reads a field the bundle doesn't carry. In `do_entity` it's an error. In `ct_entity` it's a warning, because the site removed 2 fields CivicTheme ships: `field_c_n_hide_sidebar` from `civictheme_event` and `field_c_b_link_in_mobile_menu` from `civictheme_search`. Getters read a missing field as empty, so pages still render.
 
 Before you commit a field or bundle change, run the coverage report with `--check`. It exits with code 1 on an uncovered field or on a stale accessor in `do_entity`:
@@ -223,17 +270,18 @@ Run `ahoy drush help <command>` for every option. The following table lists the 
 | Command | Does |
 |---|---|
 | `bcg:fields` | Lists every field on every bundle, from the site or a config directory, with `--groups` for fields that share the same bundles |
-| `bcg:export` | Writes the plan of 1 or more modules, read from their generated code |
-| `bcg:validate` | Checks a plan against the fields without writing files |
-| `bcg:generate` | Writes the files of a plan. `--check` rebuilds the plan from code and exits with code 2 when a file differs |
+| `bcg:export` | Writes the manifest of a module, with the plan rebuilt from its code |
+| `bcg:validate` | Checks the manifests and the plan of each chain of layers against the fields, without writing files |
+| `bcg:generate` | Writes the files of the plans and updates the manifests. `--check` exits with code 2 when a file or manifest would change |
+| `bcg:status` | Lists the generated files and members that differ from a fresh render, with their state |
 | `bcg:coverage` | Reports the coverage of each field per module and per bundle. `--check` exits with code 1 on a gap |
 | `bcg:diagram` | Draws the classes, interfaces and traits as an ASCII tree or a Mermaid diagram |
 | `bcg:migration` | Compares hand-written bundle classes with generated ones, as described in the next section |
-| `bcg:schemes` | Lists the class structures a plan can name. `concept_trait` is the only one |
+| `bcg:schemes` | Lists the class structures a plan can name. `concept_trait` is the only one. |
 
 ## Convert hand-written bundle classes
 
-On a site whose bundle classes were written by hand, generate the new classes into a new module first, then install the module. Its fill-in hook leaves the existing classes in charge. Then compare each existing class with its replacement:
+On a site whose bundle classes were written by hand, create a new module with a manifest whose plan uses `fill_in` registration. Generate its classes, then install the module. Its fill-in hook leaves the existing classes in charge. Then compare each existing class with its replacement:
 
 ```bash
 ahoy drush bcg:migration ct_entity --format=markdown

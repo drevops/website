@@ -8,8 +8,6 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
  * Bundle class for the 'Snippet reference' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 class SnippetRef extends AbstractParagraph implements ReferenceFieldInterface, ThemeFieldInterface {
 

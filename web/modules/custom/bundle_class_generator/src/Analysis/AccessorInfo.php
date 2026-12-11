@@ -20,15 +20,12 @@ final readonly class AccessorInfo {
    *   The class or trait declaring the method.
    * @param string $module
    *   The module of the declarer.
-   * @param bool $marked
-   *   Whether a #[ReadsField] marker names the field, rather than parsing.
    */
   public function __construct(
     public string $method,
     public string $field,
     public string $declarer,
     public string $module,
-    public bool $marked,
   ) {}
 
 }

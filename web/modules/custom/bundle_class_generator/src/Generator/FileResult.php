@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator\Generator;
 
+use Drupal\bundle_class_generator\Merge\MemberState;
+
 /**
  * The outcome of rendering 1 file against what is on disk.
  */
@@ -20,7 +22,7 @@ final readonly class FileResult {
   public const string UPDATED = 'updated';
 
   /**
-   * The file exists with the same content.
+   * The file exists with the same content, or stays absent.
    */
   public const string UNCHANGED = 'unchanged';
 
@@ -30,7 +32,7 @@ final readonly class FileResult {
   public const string PRESERVED = 'preserved';
 
   /**
-   * The file carries the generated marker but the plan no longer produces it.
+   * The file is recorded as generated but the plan no longer produces it.
    */
   public const string DELETED = 'deleted';
 
@@ -48,7 +50,15 @@ final readonly class FileResult {
    * @param string $old
    *   The content on disk, or an empty string.
    * @param string $new
-   *   The rendered content, or an empty string for a deleted file.
+   *   The content to write, or an empty string for a deleted file.
+   * @param string $state
+   *   The state of the file, one of the MemberState constants.
+   * @param array<string, string> $members
+   *   The state of every member that is not current, keyed by member key.
+   * @param list<string> $failures
+   *   The members the 'fail' policy stops on.
+   * @param array{hash: string, members: array<string, string>}|null $record
+   *   The hashes to record in the manifest, or NULL to record nothing.
    */
   public function __construct(
     public string $module,
@@ -57,6 +67,10 @@ final readonly class FileResult {
     public string $status,
     public string $old,
     public string $new,
+    public string $state = MemberState::CURRENT,
+    public array $members = [],
+    public array $failures = [],
+    public ?array $record = NULL,
   ) {}
 
   /**

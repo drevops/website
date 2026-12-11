@@ -10,8 +10,6 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
  * Bundle class for the 'Campaign' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 class Campaign extends AbstractParagraph implements
   ContentFieldInterface,

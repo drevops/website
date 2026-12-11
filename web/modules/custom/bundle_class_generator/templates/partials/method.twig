@@ -9,7 +9,6 @@
   /**
    * {@inheritdoc}
    */
-  #[ReadsField('{{ a.field }}')]
   public function {{ block('signature') }} {
     {{ block('body') }}
   }
@@ -35,7 +34,6 @@
 {% endif %}
    */
 {% if mode == 'method' %}
-  #[ReadsField('{{ a.field }}')]
   public function {{ block('signature') }} {
     {{ block('body') }}
   }

@@ -20,6 +20,13 @@ services:
     class: Drupal\bundle_class_generator\Plan\PlanLoader
   Drupal\bundle_class_generator\Plan\PlanLoader: '@bundle_class_generator.plan_loader'
 
+  bundle_class_generator.manifest_repository:
+    class: Drupal\bundle_class_generator\Manifest\ManifestRepository
+    arguments:
+      $moduleExtensionList: '@extension.list.module'
+      $root: '%app.root%'
+  Drupal\bundle_class_generator\Manifest\ManifestRepository: '@bundle_class_generator.manifest_repository'
+
   bundle_class_generator.plan_exporter:
     class: Drupal\bundle_class_generator\Plan\PlanExporter
   Drupal\bundle_class_generator\Plan\PlanExporter: '@bundle_class_generator.plan_exporter'
@@ -43,8 +50,6 @@ services:
 
   bundle_class_generator.coverage_report:
     class: Drupal\bundle_class_generator\Analysis\CoverageReport
-    arguments:
-      $moduleExtensionList: '@extension.list.module'
   Drupal\bundle_class_generator\Analysis\CoverageReport: '@bundle_class_generator.coverage_report'
 
   bundle_class_generator.diagram_builder:

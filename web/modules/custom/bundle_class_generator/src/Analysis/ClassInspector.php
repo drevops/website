@@ -4,35 +4,19 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator\Analysis;
 
-use Drupal\bundle_class_generator\Attribute\ReadsField;
-use Drupal\bundle_class_generator\Generator\Generator;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 
 /**
  * Reads bundle classes: their hierarchy and the fields their methods read.
  *
  * Only code outside Drupal core and vendor packages is inspected, so the
- * methods of core entity classes never count as accessors.
+ * methods of core entity classes never count as accessors. Field reads are
+ * found by parsing each method body for literal field names.
  */
 final class ClassInspector {
 
   /**
-   * Finds field reads through #[ReadsField] markers only.
-   */
-  public const string DETECT_MARKERS = 'markers';
-
-  /**
-   * Finds field reads by parsing method bodies only.
-   */
-  public const string DETECT_PARSE = 'parse';
-
-  /**
-   * Uses markers where a method has them and parses it otherwise.
-   */
-  public const string DETECT_AUTO = 'auto';
-
-  /**
-   * Accessors already read, keyed by detection mode and class.
+   * Accessors already read, keyed by class.
    *
    * @var array<string, list<\Drupal\bundle_class_generator\Analysis\AccessorInfo>>
    */
@@ -101,18 +85,6 @@ final class ClassInspector {
   }
 
   /**
-   * Checks whether a class or trait carries the generated marker.
-   *
-   * @param class-string $name
-   *   The class, interface or trait.
-   */
-  public function isGenerated(string $name): bool {
-    $file = new \ReflectionClass($name)->getFileName();
-
-    return is_string($file) && Generator::isGenerated((string) file_get_contents($file));
-  }
-
-  /**
    * Lists the inspected ancestors of a class, nearest first.
    *
    * @return list<class-string>
@@ -162,17 +134,13 @@ final class ClassInspector {
    *
    * @param class-string $class
    *   The class.
-   * @param string $detect
-   *   One of the DETECT_* constants.
    *
    * @return list<\Drupal\bundle_class_generator\Analysis\AccessorInfo>
    *   The accessors, 1 per method and field, sorted by method name.
    */
-  public function accessors(string $class, string $detect = self::DETECT_AUTO): array {
-    $key = $detect . ':' . $class;
-
-    if (isset($this->accessors[$key])) {
-      return $this->accessors[$key];
+  public function accessors(string $class): array {
+    if (isset($this->accessors[$class])) {
+      return $this->accessors[$class];
     }
 
     $accessors = [];
@@ -185,22 +153,13 @@ final class ClassInspector {
         continue;
       }
 
-      $marked = [];
-
-      foreach ($method->getAttributes(ReadsField::class) as $attribute) {
-        $marked[] = (string) ($attribute->getArguments()[0] ?? $attribute->getArguments()['fieldName'] ?? '');
-      }
-
-      $use_markers = $detect === self::DETECT_MARKERS || ($detect === self::DETECT_AUTO && $marked !== []);
-      $fields = $use_markers ? $marked : $this->fieldReadParser->parse($this->source($method));
-
-      foreach (array_unique($fields) as $field) {
-        $accessors[] = new AccessorInfo($method->getName(), $field, $declarer, self::moduleOf($declarer), $use_markers);
+      foreach ($this->fieldReadParser->parse($this->source($method)) as $field) {
+        $accessors[] = new AccessorInfo($method->getName(), $field, $declarer, self::moduleOf($declarer));
       }
     }
 
     usort($accessors, static fn(AccessorInfo $a, AccessorInfo $b): int => $a->method <=> $b->method ?: $a->field <=> $b->field);
-    $this->accessors[$key] = $accessors;
+    $this->accessors[$class] = $accessors;
 
     return $accessors;
   }
@@ -238,7 +197,7 @@ final class ClassInspector {
   /**
    * Reads the source of a method.
    */
-  protected function source(\ReflectionMethod $method): string {
+  public function source(\ReflectionMethod $method): string {
     $lines = file((string) $method->getFileName()) ?: [];
 
     return implode('', array_slice($lines, (int) $method->getStartLine() - 1, (int) $method->getEndLine() - (int) $method->getStartLine() + 1));

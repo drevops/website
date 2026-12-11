@@ -6,8 +6,6 @@ namespace Drupal\bcg_fixture_orphan\Entity\Node;
 
 /**
  * Defines the orphan fields of content items.
- *
- * @generated bundle_class_generator
  */
 interface OrphanFieldInterface {
 

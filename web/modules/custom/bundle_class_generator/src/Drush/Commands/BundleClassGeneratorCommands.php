@@ -10,9 +10,11 @@ use Drupal\bundle_class_generator\Analysis\CoverageReport;
 use Drupal\bundle_class_generator\Analysis\DiagramBuilder;
 use Drupal\bundle_class_generator\Analysis\MigrationReport;
 use Drupal\bundle_class_generator\Generator\FileResult;
+use Drupal\bundle_class_generator\Manifest\Manifest;
+use Drupal\bundle_class_generator\Merge\MemberState;
+use Drupal\bundle_class_generator\Merge\MergePolicy;
 use Drupal\bundle_class_generator\Plan\Layer;
 use Drupal\bundle_class_generator\Plan\PlanException;
-use Drupal\bundle_class_generator\Plan\PlanLoader;
 use Drupal\bundle_class_generator\PlanRunner;
 use Drupal\bundle_class_generator\Registry\RegistryFactory;
 use Drush\Attributes as CLI;
@@ -36,7 +38,6 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   public function __construct(
     protected readonly PlanRunner $planRunner,
     protected readonly RegistryFactory $registryFactory,
-    protected readonly PlanLoader $planLoader,
     protected readonly CoverageReport $coverageReport,
     protected readonly DiagramBuilder $diagramBuilder,
     protected readonly MigrationReport $migrationReport,
@@ -137,42 +138,71 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   }
 
   /**
-   * Write a plan file of the bundle class hierarchy that modules contain.
+   * Write a module's manifest from the bundle class hierarchy it contains.
    */
-  #[CLI\Command(name: 'bundle-class-generator:plan-export', aliases: ['bcg:export'])]
-  #[CLI\Argument(name: 'modules', description: 'The modules that own the generated code, comma separated, from upstream to site.')]
-  #[CLI\Option(name: 'output', description: 'Write the plan to this file instead of printing it.')]
-  #[CLI\Usage(name: 'drush bcg:export ct_entity', description: 'Print a 1-layer plan for ct_entity.')]
-  #[CLI\Usage(name: 'drush bcg:export ct_entity,do_entity --output=.artifacts/tmp/site.plan.yml', description: 'Write a 2-layer plan, upstream first, for an AI skill to edit.')]
-  public function planExport(string $modules, array $options = ['output' => NULL]): int {
+  #[CLI\Command(name: 'bundle-class-generator:export', aliases: ['bcg:export'])]
+  #[CLI\Argument(name: 'module', description: 'The module that owns the generated code.')]
+  #[CLI\Option(name: 'source-dir', description: 'Read fields from this config directory, relative to the Drupal root, instead of the active site.')]
+  #[CLI\Option(name: 'entity-types', description: 'The entity types, comma separated, in the order the generated docblocks list them. Defaults to the entity types the code holds, sorted.')]
+  #[CLI\Option(name: 'exclude', description: 'Fields that get no accessor, comma separated. Accepts wildcards.')]
+  #[CLI\Option(name: 'manual', description: 'Concepts whose interface and traits are written by hand, comma separated.')]
+  #[CLI\Option(name: 'force', description: 'Replace the manifest the module already has. Settings not given as options are kept from it.')]
+  #[CLI\Usage(name: 'drush bcg:export ct_entity --source-dir=themes/contrib/civictheme/config/install --manual=Image', description: 'Create the manifest of an upstream layer whose fields come from a theme.')]
+  #[CLI\Usage(name: 'drush bcg:export do_entity --exclude=field_n_metatags', description: 'Create the manifest of the site layer.')]
+  #[CLI\Usage(name: 'drush bcg:export do_entity --force', description: "Rebuild a manifest from the code, keeping the manifest's settings.")]
+  public function export(
+    string $module,
+    array $options = [
+      'source-dir' => NULL,
+      'entity-types' => NULL,
+      'exclude' => NULL,
+      'manual' => NULL,
+      'force' => FALSE,
+    ],
+  ): int {
     try {
-      $yaml = $this->planLoader->toYaml($this->planRunner->export($this->list($modules)));
+      $previous = $this->planRunner->manifests()[$module]->plan ?? [];
+      $settings = [
+        'namespace' => $previous['namespace'] ?? NULL,
+        'source_dir' => $options['source-dir'] ?? $previous['source_dir'] ?? NULL,
+        'entity_types' => $this->list($options['entity-types']) ?: array_keys(is_array($previous['entity_types'] ?? NULL) ? $previous['entity_types'] : []),
+        'exclude' => $options['exclude'] === NULL ? ($previous['exclude'] ?? []) : $this->list($options['exclude']),
+        'manual' => $options['manual'] === NULL ? ($previous['manual'] ?? []) : $this->list($options['manual']),
+      ];
+      $result = $this->planRunner->export($module, $settings, (bool) $options['force']);
+      $this->planRunner->generator()->apply([$result]);
     }
     catch (PlanException $exception) {
       return $this->failure($exception->errors);
     }
-
-    if ($options['output'] === NULL) {
-      $this->output()->write($yaml);
-
-      return self::EXIT_SUCCESS;
+    catch (IOException $exception) {
+      return $this->failure([$exception->getMessage()]);
     }
 
-    return $this->writeFile((string) $options['output'], $yaml);
+    $this->output()->writeln(sprintf('%s %s/%s.', ucfirst($result->status), $module, $result->path));
+
+    return self::EXIT_SUCCESS;
   }
 
   /**
-   * Check a plan against the field registry without writing files.
+   * Check every manifest and its plan against the fields, writing nothing.
    */
   #[CLI\Command(name: 'bundle-class-generator:validate', aliases: ['bcg:validate'])]
-  #[CLI\Argument(name: 'plan', description: 'Path to the plan file.')]
   #[CLI\Option(name: 'format', description: 'Output format: table or json.')]
-  #[CLI\Usage(name: 'drush bcg:validate .artifacts/tmp/ct_entity.plan.yml', description: 'Validate a plan.')]
-  public function validate(string $plan, array $options = ['format' => 'table']): int {
+  #[CLI\Argument(name: 'modules', description: 'Validate only the chains of layers holding these modules, comma separated.')]
+  #[CLI\Usage(name: 'drush bcg:validate', description: 'Validate the manifests and the plan of each chain of layers.')]
+  #[CLI\Usage(name: 'drush bcg:validate do_entity', description: 'Validate the chain holding do_entity.')]
+  public function validate(string $modules = '', array $options = ['format' => 'table']): int {
     $errors = [];
 
     try {
-      $this->planRunner->resolve($this->planRunner->load($plan));
+      foreach ($this->planRunner->plans($this->list($modules)) as $plan) {
+        $this->planRunner->resolve($plan);
+      }
+
+      foreach ($this->planRunner->untrusted() as $module) {
+        $errors[] = sprintf('The files section of %s/%s does not match its checksum. Generation falls back to comparing renders, and the next run rewrites the record.', $module, Manifest::FILENAME);
+      }
     }
     catch (PlanException $exception) {
       $errors = $exception->errors;
@@ -194,66 +224,142 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   }
 
   /**
-   * Generate interfaces, traits and bundle classes from a plan.
+   * Generate interfaces, traits and bundle classes from the manifests.
    */
   #[CLI\Command(name: 'bundle-class-generator:generate', aliases: ['bcg:generate'])]
-  #[CLI\Argument(name: 'plan', description: 'Path to the plan file. With --check, the modules instead, comma separated, from upstream to site.')]
-  #[CLI\Option(name: 'layer', description: 'Generate only these layers, comma separated. Every layer is still validated.')]
-  #[CLI\Option(name: 'dry-run', description: 'Render and validate, but write nothing.')]
+  #[CLI\Argument(name: 'modules', description: 'Generate only these layers, comma separated. Every layer of their chains is still validated.')]
+  #[CLI\Option(name: 'modified', description: 'For generated code edited by hand: keep, overwrite or fail.')]
+  #[CLI\Option(name: 'missing', description: 'For generated code deleted by hand: restore or keep-deleted.')]
+  #[CLI\Option(name: 'obsolete', description: 'For unedited generated code the plan no longer produces: delete or keep.')]
+  #[CLI\Option(name: 'dry-run', description: 'Render and merge, but write nothing.')]
   #[CLI\Option(name: 'diff', description: 'With --dry-run or --check, print a unified diff of each changed file.')]
-  #[CLI\Option(name: 'check', description: "Rebuild the plan from the modules' code, render it in memory and compare it with the files on disk.")]
-  #[CLI\Option(name: 'prune', description: 'Delete generated files the plan no longer produces. Only files that carry the generated marker are deleted.')]
-  #[CLI\Option(name: 'destination', description: "Write into this directory, 1 subdirectory per module, instead of the modules' paths.")]
+  #[CLI\Option(name: 'check', description: 'Write nothing, and exit with code 2 when a file or manifest would change.')]
+  #[CLI\Option(name: 'destination', description: "Write into this directory, 1 subdirectory per module, instead of the modules' paths. No manifest is read or written.")]
   #[CLI\Option(name: 'templates', description: "Look up templates in this directory first, then fall back to the module's own templates.")]
   #[CLI\Option(name: 'no-tests', description: 'Skip the generated accessor test.')]
-  #[CLI\Usage(name: 'drush bcg:generate .artifacts/tmp/site.plan.yml', description: 'Generate every layer the plan names, upstream first.')]
-  #[CLI\Usage(name: 'drush bcg:generate .artifacts/tmp/site.plan.yml --layer=do_entity', description: 'Generate 1 layer only.')]
-  #[CLI\Usage(name: 'drush bcg:generate .artifacts/tmp/ct_entity.plan.yml --dry-run --diff', description: 'Show what would change without writing.')]
-  #[CLI\Usage(name: 'drush bcg:generate --check ct_entity,do_entity', description: "Rebuild the plan from the modules' code and fail if any generated file differs.")]
+  #[CLI\Usage(name: 'drush bcg:generate', description: 'Generate every layer, upstream first, keeping edits to generated code.')]
+  #[CLI\Usage(name: 'drush bcg:generate do_entity', description: 'Generate 1 layer only.')]
+  #[CLI\Usage(name: 'drush bcg:generate --dry-run --diff', description: 'Show what would change without writing.')]
+  #[CLI\Usage(name: 'drush bcg:generate --modified=fail', description: 'Stop when generated code was edited by hand.')]
+  #[CLI\Usage(name: 'drush bcg:generate --modified=overwrite', description: 'Replace edited generated code with the new render.')]
   public function generate(
-    string $plan,
+    string $modules = '',
     array $options = [
-      'layer' => NULL,
+      'modified' => MergePolicy::KEEP,
+      'missing' => MergePolicy::RESTORE,
+      'obsolete' => MergePolicy::DELETE,
       'dry-run' => FALSE,
       'diff' => FALSE,
       'check' => FALSE,
-      'prune' => FALSE,
       'destination' => NULL,
       'templates' => NULL,
       'no-tests' => FALSE,
     ],
   ): int {
     try {
-      $loaded = $options['check'] ? $this->planRunner->export($this->list($plan)) : $this->planRunner->load($plan);
-      $results = $this->planRunner->compare($loaded, $this->list($options['layer']), $options['destination'], $options['templates'], (bool) $options['prune'], !$options['no-tests']);
+      $policy = new MergePolicy((string) $options['modified'], (string) $options['missing'], (string) $options['obsolete']);
+      $results = $this->planRunner->compare($this->list($modules), $options['destination'], $options['templates'], !$options['no-tests'], $policy);
     }
     catch (PlanException | \InvalidArgumentException $exception) {
       return $this->failure($exception instanceof PlanException ? $exception->errors : [$exception->getMessage()]);
     }
 
+    $this->warnUntrusted();
+    $failures = [];
+
+    foreach ($results as $result) {
+      foreach ($result->failures as $failure) {
+        $failures[] = sprintf('%s/%s: %s.', $result->module, $result->path, $failure);
+      }
+    }
+
+    if ($failures !== []) {
+      $failures[] = 'Generated code was edited by hand, so nothing was written. Run "drush bcg:status" to see each edit.';
+
+      return $this->failure($failures);
+    }
+
     $changes = array_values(array_filter($results, static fn(FileResult $result): bool => $result->isChange()));
+    $preview = $options['dry-run'] || $options['check'];
 
-    foreach ($changes as $result) {
-      $this->output()->writeln(sprintf('%s %s/%s', $result->status, $result->module, $result->path));
+    foreach ($results as $result) {
+      if (!$result->isChange() && $result->members === []) {
+        continue;
+      }
 
-      if ($options['diff'] && ($options['dry-run'] || $options['check'])) {
+      $this->output()->writeln(sprintf('%s %s/%s', $result->isChange() ? $result->status : 'kept', $result->module, $result->path));
+
+      foreach ($result->members as $key => $state) {
+        if (!in_array($state, [MemberState::STALE, MemberState::NEW], TRUE)) {
+          $this->output()->writeln(sprintf('  %s %s', $state, $key));
+        }
+      }
+
+      if ($options['diff'] && $preview && $result->isChange()) {
         $this->output()->write($this->planRunner->generator()->diff($result));
       }
     }
 
     if ($options['check']) {
-      $this->output()->writeln($changes === [] ? sprintf('All %d generated files are current.', count($results)) : sprintf('%d of %d generated files are out of date. Regenerate them.', count($changes), count($results)));
+      $this->output()->writeln($changes === [] ? sprintf('All %d files are current.', count($results)) : sprintf('%d of %d files are out of date. Regenerate them.', count($changes), count($results)));
 
       return $changes === [] ? self::EXIT_SUCCESS : self::EXIT_OUTDATED;
     }
 
     if (!$options['dry-run']) {
-      $this->planRunner->generator()->apply($changes);
+      try {
+        $this->planRunner->generator()->apply($changes);
+      }
+      catch (IOException $exception) {
+        return $this->failure([$exception->getMessage()]);
+      }
     }
 
     $this->output()->writeln(sprintf('%s %d of %d files.', $options['dry-run'] ? 'Would change' : 'Changed', count($changes), count($results)));
 
     return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * List the generated files and members that differ from the new render.
+   */
+  #[CLI\Command(name: 'bundle-class-generator:status', aliases: ['bcg:status'])]
+  #[CLI\Argument(name: 'modules', description: 'Limit to these layers, comma separated.')]
+  #[CLI\Option(name: 'all', description: 'List current files too.')]
+  #[CLI\FieldLabels(labels: [
+    'module' => 'Module',
+    'path' => 'Path',
+    'state' => 'File',
+    'member' => 'Member',
+    'member_state' => 'State',
+  ])]
+  #[CLI\Usage(name: 'drush bcg:status', description: 'Every edited, custom, missing, stale or obsolete file and member.')]
+  #[CLI\Usage(name: 'drush bcg:status do_entity --format=json', description: 'The site layer only, for tools and AI skills.')]
+  public function status(string $modules = '', array $options = ['all' => FALSE, 'format' => 'table']): RowsOfFields {
+    try {
+      $results = $this->planRunner->compare($this->list($modules));
+    }
+    catch (PlanException $exception) {
+      throw new \RuntimeException(implode("\n", $exception->errors), 0, $exception);
+    }
+
+    $this->warnUntrusted();
+    $rows = [];
+
+    foreach ($results as $result) {
+      $state = $result->status === FileResult::PRESERVED ? 'scaffold' : $result->state;
+      $base = ['module' => $result->module, 'path' => $result->path, 'state' => $state];
+
+      if ($result->path === Manifest::FILENAME || ($result->state === MemberState::CURRENT && !$options['all'])) {
+        continue;
+      }
+
+      foreach ($result->members ?: ['' => ''] as $key => $state) {
+        $rows[] = $base + ['member' => (string) $key, 'member_state' => $state];
+      }
+    }
+
+    return new RowsOfFields($rows);
   }
 
   /**
@@ -278,8 +384,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Option(name: 'module', description: 'Limit the per-module section to these modules, comma separated. The combined section always covers every module.')]
   #[CLI\Option(name: 'entity-type', description: 'Limit to these entity types, comma separated.')]
   #[CLI\Option(name: 'bundle', description: 'Limit to these bundles, comma separated.')]
-  #[CLI\Option(name: 'exclude', description: 'Fields that need no accessor, comma separated. Accepts wildcards. Adds to the exclusions in layer settings.')]
-  #[CLI\Option(name: 'detect', description: 'How to find field reads: markers, parse or auto (markers where present, parsing elsewhere).')]
+  #[CLI\Option(name: 'exclude', description: 'Fields that need no accessor, comma separated. Accepts wildcards. Adds to the exclusions in the manifests.')]
   #[CLI\Option(name: 'show', description: 'Rows to show: all, covered, uncovered or stale.')]
   #[CLI\Option(name: 'check', description: 'Exit non-zero on any uncovered field, or on a stale accessor in a module listed in --site-modules.')]
   #[CLI\Option(name: 'site-modules', description: 'Modules whose stale accessors are errors rather than warnings, comma separated.')]
@@ -295,7 +400,6 @@ final class BundleClassGeneratorCommands extends DrushCommands {
       'entity-type' => NULL,
       'bundle' => NULL,
       'exclude' => NULL,
-      'detect' => 'auto',
       'show' => 'all',
       'check' => FALSE,
       'site-modules' => NULL,
@@ -304,7 +408,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   ): int {
     $entity_types = $this->list($options['entity-type']) ?: ['block_content', 'media', 'node', 'paragraph'];
     $source = $options['source'] === Layer::SOURCE_DIR ? $this->registryFactory->directorySource((string) $options['dir']) : $this->registryFactory->siteSource();
-    $report = $this->coverageReport->build($source->read($entity_types), $this->list($options['bundle']), $this->list($options['exclude']), (string) $options['detect'], $this->list($options['site-modules']));
+    $report = $this->coverageReport->build($source->read($entity_types), $this->list($options['bundle']), $this->list($options['exclude']), $this->list($options['site-modules']));
     $this->output()->write($this->coverageReport->render($report, (string) $options['format'], $this->list($options['module']), (string) $options['show']));
 
     return $options['check'] && $report->failures() !== [] ? self::EXIT_FAILURE : self::EXIT_SUCCESS;
@@ -364,10 +468,10 @@ final class BundleClassGeneratorCommands extends DrushCommands {
     ],
   ): int {
     try {
-      $entries = $this->migrationReport->build($module, $this->planRunner->modulePath($module), $this->list($options['entity-type']), $this->list($options['bundle']));
+      $entries = $this->migrationReport->build($module, $this->list($options['entity-type']), $this->list($options['bundle']));
     }
-    catch (\InvalidArgumentException $exception) {
-      return $this->failure([$exception->getMessage()]);
+    catch (PlanException | \InvalidArgumentException $exception) {
+      return $this->failure($exception instanceof PlanException ? $exception->errors : [$exception->getMessage()]);
     }
 
     $this->output()->write($this->migrationReport->render($entries, (string) $options['format']));
@@ -389,6 +493,15 @@ final class BundleClassGeneratorCommands extends DrushCommands {
     $this->output()->writeln(sprintf('Wrote %s.', $file));
 
     return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Warns about manifests whose record no longer matches its checksum.
+   */
+  protected function warnUntrusted(): void {
+    foreach ($this->planRunner->untrusted() as $module) {
+      $this->output()->writeln(sprintf('[warning] The record in %s/%s does not match its checksum, so files were compared with fresh renders.', $module, Manifest::FILENAME));
+    }
   }
 
   /**

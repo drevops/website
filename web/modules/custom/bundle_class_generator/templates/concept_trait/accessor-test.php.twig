@@ -39,8 +39,6 @@
 {% include 'partials/header.twig' with {imports: all|bcg_sort_imports} %}
 /**
  * Tests the accessors of the generated {{ module }} bundle classes.
- *
- * @generated bundle_class_generator
  */
 {% for alias in covers %}
 #[CoversClass({{ alias }}::class)]

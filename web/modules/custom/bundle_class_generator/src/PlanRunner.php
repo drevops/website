@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator;
 
-use Drupal\bundle_class_generator\Plan\Layer;
 use Drupal\bundle_class_generator\Generator\FileResult;
 use Drupal\bundle_class_generator\Generator\Generator;
+use Drupal\bundle_class_generator\Manifest\Manifest;
+use Drupal\bundle_class_generator\Manifest\ManifestRepository;
+use Drupal\bundle_class_generator\Merge\MergePolicy;
 use Drupal\bundle_class_generator\Plan\Plan;
 use Drupal\bundle_class_generator\Plan\PlanException;
 use Drupal\bundle_class_generator\Plan\PlanExporter;
-use Drupal\bundle_class_generator\Plan\PlanLoader;
 use Drupal\bundle_class_generator\Plan\PlanResolver;
 use Drupal\bundle_class_generator\Registry\RegistryFactory;
 use Drupal\bundle_class_generator\Scheme\ConceptTraitScheme;
@@ -19,17 +20,17 @@ use Drupal\bundle_class_generator\Scheme\HierarchySchemeInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
 
 /**
- * Runs a plan through resolution, the scheme and the generator.
+ * Runs the plans in the manifests through the scheme and the generator.
  */
 final readonly class PlanRunner {
 
   public function __construct(
     protected ModuleExtensionList $moduleExtensionList,
     protected RegistryFactory $registryFactory,
-    protected PlanLoader $planLoader,
     protected PlanExporter $planExporter,
     protected Generator $generator,
     protected ConceptTraitScheme $conceptTraitScheme,
+    protected ManifestRepository $manifestRepository,
     protected string $root,
   ) {}
 
@@ -54,34 +55,43 @@ final readonly class PlanRunner {
   }
 
   /**
-   * Reads a plan file.
+   * Reads the manifests of every layer, upstream first.
+   *
+   * @return array<string, \Drupal\bundle_class_generator\Manifest\Manifest>
+   *   The manifests, keyed by module.
+   *
+   * @throws \Drupal\bundle_class_generator\Plan\PlanException
+   *   When a manifest is invalid or a chain has no single order.
    */
-  public function load(string $file): Plan {
-    return $this->planLoader->load($file);
+  public function manifests(): array {
+    return $this->manifestRepository->load();
   }
 
   /**
-   * Rebuilds a plan from the generated code of some modules.
+   * Builds the plan of each chain of layers.
    *
    * @param list<string> $modules
-   *   The modules, from upstream to site.
+   *   Keep only the chains holding these modules, or an empty list for all.
+   *
+   * @return list<\Drupal\bundle_class_generator\Plan\Plan>
+   *   The plans.
    *
    * @throws \Drupal\bundle_class_generator\Plan\PlanException
-   *   When a module is missing, has no layer settings or no generated code.
+   *   When there is no manifest, a module has none, or the manifests are
+   *   invalid.
    */
-  public function export(array $modules): Plan {
-    $layers = [];
-
-    foreach ($modules as $module) {
-      if (!$this->moduleExtensionList->exists($module)) {
-        throw new PlanException([sprintf('Module %s does not exist.', $module)]);
-      }
-
-      $info = $this->moduleExtensionList->getExtensionInfo($module);
-      $layers[$module] = ['path' => $this->modulePath($module), 'info' => $info];
+  public function plans(array $modules = []): array {
+    foreach (array_diff($modules, array_keys($this->manifests())) as $module) {
+      throw new PlanException([sprintf('Module %s has no %s.', $module, Manifest::FILENAME)]);
     }
 
-    return $this->planExporter->export($layers);
+    $chains = array_values(array_filter($this->manifestRepository->chains(), static fn(array $chain): bool => $modules === [] || array_intersect($modules, array_keys($chain)) !== []));
+
+    if ($chains === []) {
+      throw new PlanException([sprintf('No module has a %s. Run "drush bcg:export MODULE" to create one.', Manifest::FILENAME)]);
+    }
+
+    return array_map($this->manifestRepository->plan(...), $chains);
   }
 
   /**
@@ -107,48 +117,179 @@ final readonly class PlanRunner {
   }
 
   /**
-   * Renders a plan and compares every file with the file on disk.
+   * Rebuilds the plan of 1 module from its code and renders its manifest.
    *
-   * @param \Drupal\bundle_class_generator\Plan\Plan $plan
-   *   The plan.
-   * @param list<string> $layers
+   * The record lists the hashes of a fresh render, so code that differs from
+   * the render shows as modified until it is regenerated.
+   *
+   * @param string $module
+   *   The module.
+   * @param array<string, mixed> $settings
+   *   Layer settings the code cannot show: 'source_dir', 'entity_types' and
+   *   'exclude'.
+   * @param bool $force
+   *   Whether to replace a manifest the module already has.
+   *
+   * @return \Drupal\bundle_class_generator\Generator\FileResult
+   *   The manifest file, ready to apply.
+   *
+   * @throws \Drupal\bundle_class_generator\Plan\PlanException
+   *   When the module has a manifest and $force is not set, or when the code
+   *   holds no valid plan.
+   */
+  public function export(string $module, array $settings, bool $force = FALSE): FileResult {
+    if (!$this->moduleExtensionList->exists($module)) {
+      throw new PlanException([sprintf('Module %s does not exist.', $module)]);
+    }
+
+    $manifests = $this->manifests();
+    $previous = $manifests[$module] ?? NULL;
+
+    if ($previous instanceof Manifest && !$force) {
+      throw new PlanException([sprintf('Module %s already has a %s. Edit its plan section, or add --force to rebuild it from the code.', $module, Manifest::FILENAME)]);
+    }
+
+    $directory = $this->modulePath($module);
+    $layer = $this->planExporter->layer($module, $directory, $settings);
+    $layer_module = $layer['module'];
+    unset($layer['module']);
+    $manifests[$module] = new Manifest((string) $layer_module, $directory, ['scheme' => ConceptTraitScheme::ID] + $layer);
+    $chain = [];
+
+    foreach ($this->manifestRepository->arrange($manifests) as $candidate) {
+      $chain = isset($candidate[$module]) ? $candidate : $chain;
+    }
+
+    $plan = $this->manifestRepository->plan($chain);
+    $scheme = $this->scheme($plan);
+    $files = array_values(array_filter($scheme->files($this->resolve($plan)), static fn(GeneratedFile $file): bool => $file->module === $module));
+    $records = [];
+
+    foreach ($this->generator->compare($scheme, $files, [$module => $directory]) as $result) {
+      if ($result->record !== NULL) {
+        $records[$result->path] = $result->record;
+      }
+    }
+
+    return $this->manifestResult($this->manifestRepository->build($module, $directory, $plan, $records, $previous));
+  }
+
+  /**
+   * Renders the plan and merges every file with the file on disk.
+   *
+   * @param list<string> $modules
    *   The modules to render, or an empty list for every layer.
    * @param string|null $destination
    *   A directory holding 1 subdirectory per module, used instead of the
-   *   module directories.
+   *   module directories. No record is read or written.
    * @param string|null $templates
    *   A directory whose templates take precedence.
-   * @param bool $prune
-   *   Whether to report generated files the plan no longer produces.
    * @param bool $tests
    *   Whether to render the generated accessor tests.
+   * @param \Drupal\bundle_class_generator\Merge\MergePolicy $policy
+   *   What to do with edited, deleted and obsolete code.
    *
    * @return list<\Drupal\bundle_class_generator\Generator\FileResult>
-   *   The results.
+   *   The results, with each module's manifest after its files.
+   *
+   * @throws \Drupal\bundle_class_generator\Plan\PlanException
+   *   When the manifests or the plan are invalid.
+   */
+  public function compare(array $modules = [], ?string $destination = NULL, ?string $templates = NULL, bool $tests = TRUE, MergePolicy $policy = new MergePolicy()): array {
+    $manifests = $this->manifests();
+    $modules = $modules === [] ? array_keys($manifests) : $modules;
+
+    foreach (array_diff($modules, array_keys($manifests)) as $module) {
+      throw new PlanException([sprintf('Module %s has no %s.', $module, Manifest::FILENAME)]);
+    }
+
+    $results = [];
+
+    foreach ($this->manifestRepository->chains() as $chain) {
+      $targets = array_values(array_intersect(array_keys($chain), $modules));
+
+      if ($targets !== []) {
+        array_push($results, ...$this->compareChain($chain, $targets, $destination, $templates, $tests, $policy));
+      }
+    }
+
+    return $results;
+  }
+
+  /**
+   * Renders 1 chain of layers and merges the files of some of its modules.
+   *
+   * @param array<string, \Drupal\bundle_class_generator\Manifest\Manifest> $chain
+   *   The manifests of the chain, upstream first.
+   * @param list<string> $modules
+   *   The modules of the chain to render.
+   * @param string|null $destination
+   *   A directory holding 1 subdirectory per module, or NULL.
+   * @param string|null $templates
+   *   A directory whose templates take precedence.
+   * @param bool $tests
+   *   Whether to render the generated accessor tests.
+   * @param \Drupal\bundle_class_generator\Merge\MergePolicy $policy
+   *   What to do with edited, deleted and obsolete code.
+   *
+   * @return list<\Drupal\bundle_class_generator\Generator\FileResult>
+   *   The results, with each module's manifest after its files.
    *
    * @throws \Drupal\bundle_class_generator\Plan\PlanException
    *   When the plan is invalid.
    */
-  public function compare(Plan $plan, array $layers = [], ?string $destination = NULL, ?string $templates = NULL, bool $prune = FALSE, bool $tests = TRUE): array {
-    $resolved = $this->resolve($plan);
+  protected function compareChain(array $chain, array $modules, ?string $destination, ?string $templates, bool $tests, MergePolicy $policy): array {
+    $plan = $this->manifestRepository->plan($chain);
     $scheme = $this->scheme($plan);
-    $modules = $layers === [] ? array_map(static fn(Layer $layer): string => $layer->module, $plan->layers) : $layers;
-
-    foreach (array_diff($modules, array_map(static fn(Layer $layer): string => $layer->module, $plan->layers)) as $module) {
-      throw new PlanException([sprintf('The plan has no layer for module %s.', $module)]);
-    }
-
-    $files = array_values(array_filter($scheme->files($resolved), static fn(GeneratedFile $file): bool => in_array($file->module, $modules, TRUE) && ($tests || !str_starts_with($file->path, 'tests/'))));
+    $is_test = static fn(string $path): bool => str_starts_with($path, 'tests/');
+    $files = array_values(array_filter($scheme->files($this->resolve($plan)), static fn(GeneratedFile $file): bool => in_array($file->module, $modules, TRUE) && ($tests || !$is_test($file->path))));
     $destinations = [];
+    $records = [];
+    $kept = [];
 
     foreach ($modules as $module) {
-      $destinations[$module] = $destination === NULL ? $this->modulePath($module) : $destination . '/' . $module;
+      $destinations[$module] = $destination === NULL ? $chain[$module]->directory : $destination . '/' . $module;
+      $records[$module] = $destination === NULL ? $chain[$module]->records() : [];
+
+      // Skipped tests are neither rendered nor retired, so their records stay.
+      if (!$tests) {
+        $kept[$module] = array_filter($records[$module], $is_test, ARRAY_FILTER_USE_KEY);
+        $records[$module] = array_diff_key($records[$module], $kept[$module]);
+      }
     }
 
-    $results = $this->generator->compare($scheme, $files, $destinations, $templates, $prune);
+    $results = $this->generator->compare($scheme, $files, $destinations, $templates, $records, $policy);
 
-    // With tests skipped, pruning keeps the tests the plan still produces.
-    return $tests ? $results : array_values(array_filter($results, static fn(FileResult $result): bool => $result->status !== FileResult::DELETED || !str_starts_with($result->path, 'tests/')));
+    if ($destination !== NULL) {
+      return $results;
+    }
+
+    foreach ($modules as $module) {
+      $record = $kept[$module] ?? [];
+
+      foreach ($results as $result) {
+        if ($result->module === $module && $result->record !== NULL) {
+          $record[$result->path] = $result->record;
+        }
+      }
+
+      $results[] = $this->manifestResult($this->manifestRepository->build($module, $chain[$module]->directory, $plan, $record, $chain[$module]));
+    }
+
+    return $results;
+  }
+
+  /**
+   * Lists the manifests whose record no longer matches its checksum.
+   *
+   * @return list<string>
+   *   The modules.
+   *
+   * @throws \Drupal\bundle_class_generator\Plan\PlanException
+   *   When a manifest is invalid.
+   */
+  public function untrusted(): array {
+    return array_keys(array_filter($this->manifests(), static fn(Manifest $manifest): bool => !$manifest->trusted));
   }
 
   /**
@@ -163,6 +304,21 @@ final readonly class PlanRunner {
    */
   public function modulePath(string $module): string {
     return $this->root . '/' . $this->moduleExtensionList->getPath($module);
+  }
+
+  /**
+   * Compares a manifest with the file on disk.
+   */
+  protected function manifestResult(Manifest $manifest): FileResult {
+    $new = $this->manifestRepository->encode($manifest);
+    $old = is_file($manifest->path()) ? (string) file_get_contents($manifest->path()) : NULL;
+    $status = match (TRUE) {
+      $old === NULL => FileResult::CREATED,
+      $old === $new => FileResult::UNCHANGED,
+      default => FileResult::UPDATED,
+    };
+
+    return new FileResult($manifest->module, Manifest::FILENAME, $manifest->path(), $status, $old ?? '', $new);
   }
 
 }

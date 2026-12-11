@@ -8,16 +8,20 @@ use BcgCore\CoreEntity;
 use BcgCore\CoreEntityInterface;
 use Drupal\bcg_fixture_site\Entity\Node\Story as SiteStory;
 use Drupal\bcg_fixture_upstream\Entity\Node\LandingPage;
-use Drupal\bundle_class_generator\Analysis\ClassInspector;
 use Drupal\bundle_class_generator\Analysis\CoverageReport;
 use Drupal\bundle_class_generator\Analysis\CoverageResult;
+use Drupal\bundle_class_generator\Manifest\Manifest;
+use Drupal\bundle_class_generator\Manifest\ManifestRepository;
 use Drupal\bundle_class_generator\Registry\Bundle;
 use Drupal\bundle_class_generator\Registry\EntityTypeInfo;
 use Drupal\bundle_class_generator\Registry\Field;
 use Drupal\bundle_class_generator\Registry\FieldRegistry;
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Tests\bundle_class_generator\Unit\Fixtures\InspectorTrait;
+use Drupal\Tests\bundle_class_generator\Unit\Fixtures\TestExtension;
 use Drupal\Tests\UnitTestCase;
+use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -61,7 +65,7 @@ class CoverageReportTest extends UnitTestCase {
   #[DataProvider('dataProviderBuild')]
   public function testBuild(array $bundles, array $expected_rows, array $expected_failures): void {
     // Act.
-    $result = $this->createReport()->build($this->createRegistry(), $bundles, ['field_fxs_cli_*', 'field_fx_subtitle'], ClassInspector::DETECT_AUTO, ['bcg_fixture_site']);
+    $result = $this->createReport()->build($this->createRegistry(), $bundles, ['field_fxs_cli_*', 'field_fx_subtitle'], ['bcg_fixture_site']);
 
     // Assert.
     $this->assertSame($expected_rows, array_map(self::describe(...), $result->rows));
@@ -110,7 +114,7 @@ class CoverageReportTest extends UnitTestCase {
   public function testRenderTable(): void {
     // Prepare.
     $report = $this->createReport();
-    $result = $report->build($this->createRegistry(), [], ['field_fxs_cli_*'], ClassInspector::DETECT_AUTO, ['bcg_fixture_site']);
+    $result = $report->build($this->createRegistry(), [], ['field_fxs_cli_*'], ['bcg_fixture_site']);
 
     // Act.
     $output = $report->render($result, 'table');
@@ -142,7 +146,7 @@ class CoverageReportTest extends UnitTestCase {
   public function testRenderMarkdown(array $modules, string $show, array $present, array $absent): void {
     // Prepare.
     $report = $this->createReport();
-    $result = $report->build($this->createRegistry(), [], ['field_fxs_cli_*'], ClassInspector::DETECT_AUTO, []);
+    $result = $report->build($this->createRegistry(), [], ['field_fxs_cli_*'], []);
 
     // Act.
     $output = $report->render($result, 'markdown', $modules, $show);
@@ -197,7 +201,7 @@ class CoverageReportTest extends UnitTestCase {
   public function testRenderJson(): void {
     // Prepare.
     $report = $this->createReport();
-    $result = $report->build($this->createRegistry(), [], ['field_fxs_cli_*'], ClassInspector::DETECT_AUTO, ['bcg_fixture_site']);
+    $result = $report->build($this->createRegistry(), [], ['field_fxs_cli_*'], ['bcg_fixture_site']);
 
     // Act.
     $output = $report->render($result, 'json', ['bcg_fixture_upstream'], CoverageResult::UNCOVERED);
@@ -222,9 +226,25 @@ class CoverageReportTest extends UnitTestCase {
   }
 
   /**
-   * Creates the report over the fixture classes and installed module info.
+   * Tests an invalid manifest adds no exclusions.
    */
-  protected function createReport(): CoverageReport {
+  public function testBuildWithInvalidManifest(): void {
+    // Act.
+    $result = $this->createReport(['site' => "format: 2\n"])->build($this->createRegistry(), ['fx_story'], [], []);
+
+    // Assert.
+    $statuses = array_column($result->rows, 'status', 'field');
+    $this->assertSame(CoverageResult::UNCOVERED, $statuses['field_fx_meta_tags']);
+  }
+
+  /**
+   * Creates the report over the fixture classes and manifests.
+   *
+   * @param array<string, string>|null $manifests
+   *   The YAML of each manifest, keyed by module directory, or NULL for the
+   *   default manifests.
+   */
+  protected function createReport(?array $manifests = NULL): CoverageReport {
     $inspector = $this->createInspector([
       'node' => [
         'fx_home' => ['label' => '[TEST] Home', 'class' => LandingPage::class],
@@ -233,15 +253,34 @@ class CoverageReportTest extends UnitTestCase {
       ],
     ]);
 
-    $module_list = $this->createMock(ModuleExtensionList::class);
-    $module_list->method('getAllInstalledInfo')->willReturn([
-      'bcg_fixture_site' => ['name' => '[TEST] Site', 'bundle_class_generator' => ['source' => 'site', 'exclude' => ['field_fx_meta_*']]],
-      'bcg_fixture_upstream' => ['name' => '[TEST] Upstream', 'bundle_class_generator' => ['source' => 'dir', 'exclude' => 'field_fx_body']],
-      'bcg_fixture_other' => ['name' => '[TEST] Other', 'bundle_class_generator' => 'invalid'],
-      'node' => ['name' => '[TEST] Node'],
-    ]);
+    return new CoverageReport($inspector, $this->createManifests($manifests ?? [
+      'upstream' => "format: 1\nplan:\n  exclude: field_fx_body\n",
+      'site' => "format: 1\nplan:\n  exclude: ['field_fx_meta_*']\n",
+    ]));
+  }
 
-    return new CoverageReport($inspector, $module_list);
+  /**
+   * Creates a repository over manifest files in a virtual directory.
+   *
+   * @param array<string, string> $manifests
+   *   The YAML of each manifest, keyed by module directory, upstream first.
+   */
+  protected function createManifests(array $manifests): ManifestRepository {
+    vfsStream::setup('root', NULL, array_map(static fn(string $yaml): array => [Manifest::FILENAME => $yaml], $manifests));
+    $extensions = [];
+    $previous = [];
+
+    foreach (array_keys($manifests) as $directory) {
+      $extension = new TestExtension('vfs://root', 'module', $directory . '/' . $directory . '.info.yml');
+      $extension->requires = array_fill_keys($previous, TRUE);
+      $extensions[$directory] = $extension;
+      $previous[] = $directory;
+    }
+
+    $module_list = $this->createMock(ModuleExtensionList::class);
+    $module_list->method('getList')->willReturn($extensions);
+
+    return new ManifestRepository($module_list, 'vfs://root', $this->createMock(TimeInterface::class));
   }
 
   /**

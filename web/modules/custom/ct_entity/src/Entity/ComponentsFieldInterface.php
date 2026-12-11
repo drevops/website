@@ -6,8 +6,6 @@ namespace Drupal\ct_entity\Entity;
 
 /**
  * Defines the components fields of content items and content blocks.
- *
- * @generated bundle_class_generator
  */
 interface ComponentsFieldInterface {
 

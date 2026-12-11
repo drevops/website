@@ -8,8 +8,6 @@ use Drupal\Core\Datetime\DrupalDateTime;
 
 /**
  * Defines the last updated fields of content items.
- *
- * @generated bundle_class_generator
  */
 interface LastUpdatedFieldInterface {
 

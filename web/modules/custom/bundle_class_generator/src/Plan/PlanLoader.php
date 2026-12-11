@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator\Plan;
 
-use Drupal\Component\Serialization\Exception\InvalidDataTypeException;
-use Drupal\Component\Serialization\Yaml;
-
 /**
- * Converts plans between YAML, arrays and objects.
+ * Converts plans between arrays and objects.
  */
 final class PlanLoader {
 
@@ -30,39 +27,6 @@ final class PlanLoader {
     'bundles',
     'exclude',
   ];
-
-  /**
-   * Reads a plan file.
-   *
-   * @throws \Drupal\bundle_class_generator\Plan\PlanException
-   *   When the file cannot be read or describes no valid plan.
-   */
-  public function load(string $file): Plan {
-    $yaml = is_file($file) ? file_get_contents($file) : FALSE;
-
-    if ($yaml === FALSE) {
-      throw new PlanException([sprintf('Cannot read the plan file %s.', $file)]);
-    }
-
-    return $this->fromYaml($yaml);
-  }
-
-  /**
-   * Parses a plan from YAML.
-   *
-   * @throws \Drupal\bundle_class_generator\Plan\PlanException
-   *   When the YAML is invalid or describes no valid plan.
-   */
-  public function fromYaml(string $yaml): Plan {
-    try {
-      $data = Yaml::decode($yaml);
-    }
-    catch (InvalidDataTypeException $exception) {
-      throw new PlanException(['The plan is not valid YAML: ' . $exception->getMessage()]);
-    }
-
-    return $this->fromArray(is_array($data) ? $data : []);
-  }
 
   /**
    * Builds a plan from its array form.
@@ -264,13 +228,6 @@ final class PlanLoader {
     }
 
     return ['scheme' => $plan->scheme, 'layers' => $layers];
-  }
-
-  /**
-   * Converts a plan to YAML.
-   */
-  public function toYaml(Plan $plan): string {
-    return Yaml::encode($this->toArray($plan));
   }
 
   /**

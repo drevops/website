@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\do_entity\Entity\Node;
 
-use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\Core\Entity\Attribute\Bundle;
 use Drupal\ct_entity\Entity\BannerFieldInterface;
 use Drupal\ct_entity\Entity\ComponentsFieldInterface;
@@ -35,8 +34,6 @@ use Drupal\taxonomy\TermInterface;
 
 /**
  * Bundle class for the 'Project' content type.
- *
- * @generated bundle_class_generator
  */
 #[Bundle(
   entityType: 'node',
@@ -79,7 +76,6 @@ class Project extends AbstractNode implements
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_do_n_client')]
   public function getClient(): ?string {
     return $this->getFieldString('field_do_n_client');
   }
@@ -90,7 +86,6 @@ class Project extends AbstractNode implements
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_do_n_client')]
   public function setClient(?string $value): static {
     $this->set('field_do_n_client', $value);
 
@@ -103,7 +98,6 @@ class Project extends AbstractNode implements
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_do_n_delivered_at')]
   public function getDeliveredAt(): ?string {
     return $this->getFieldString('field_do_n_delivered_at');
   }
@@ -114,7 +108,6 @@ class Project extends AbstractNode implements
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_do_n_delivered_at')]
   public function setDeliveredAt(?string $value): static {
     $this->set('field_do_n_delivered_at', $value);
 
@@ -127,7 +120,6 @@ class Project extends AbstractNode implements
    * @return \Drupal\link\LinkItemInterface|null
    *   The link item, or NULL when the field is empty.
    */
-  #[ReadsField('field_do_n_live_url')]
   public function getLiveUrl(): ?LinkItemInterface {
     return $this->getFieldLinks('field_do_n_live_url')[0] ?? NULL;
   }
@@ -140,7 +132,6 @@ class Project extends AbstractNode implements
    * @param string $title
    *   The link text.
    */
-  #[ReadsField('field_do_n_live_url')]
   public function setLiveUrl(string $uri, string $title = ''): static {
     $this->set('field_do_n_live_url', ['uri' => $uri, 'title' => $title]);
 
@@ -153,7 +144,6 @@ class Project extends AbstractNode implements
    * @return \Drupal\link\LinkItemInterface[]
    *   The link items, in field order.
    */
-  #[ReadsField('field_do_n_oss_contributions')]
   public function getOssContributions(): array {
     return $this->getFieldLinks('field_do_n_oss_contributions');
   }
@@ -164,7 +154,6 @@ class Project extends AbstractNode implements
    * @param array<int, array{uri: string, title?: string}> $values
    *   The links, each with a URI and optional title.
    */
-  #[ReadsField('field_do_n_oss_contributions')]
   public function setOssContributions(array $values): static {
     $this->set('field_do_n_oss_contributions', array_values($values));
 
@@ -177,7 +166,6 @@ class Project extends AbstractNode implements
    * @return string[]
    *   The values, in field order.
    */
-  #[ReadsField('field_do_n_role')]
   public function getRoles(): array {
     return $this->getFieldStrings('field_do_n_role');
   }
@@ -188,7 +176,6 @@ class Project extends AbstractNode implements
    * @param string[] $values
    *   The values.
    */
-  #[ReadsField('field_do_n_role')]
   public function setRoles(array $values): static {
     $this->set('field_do_n_role', array_values($values));
 
@@ -201,7 +188,6 @@ class Project extends AbstractNode implements
    * @return \Drupal\taxonomy\TermInterface|null
    *   The entity, or NULL when the field is empty or the entity is gone.
    */
-  #[ReadsField('field_do_n_sector')]
   public function getSector(): ?TermInterface {
     $entity = $this->getFieldReferencedEntity('field_do_n_sector');
 
@@ -214,7 +200,6 @@ class Project extends AbstractNode implements
    * @param \Drupal\taxonomy\TermInterface|null $value
    *   The entity, or NULL to empty the field.
    */
-  #[ReadsField('field_do_n_sector')]
   public function setSector(?TermInterface $value): static {
     $this->set('field_do_n_sector', $value);
 
@@ -227,7 +212,6 @@ class Project extends AbstractNode implements
    * @return \Drupal\node\NodeInterface[]
    *   The entities, keyed by field delta.
    */
-  #[ReadsField('field_do_n_services')]
   public function getServices(): array {
     return array_filter($this->getFieldReferencedEntities('field_do_n_services'), static fn(mixed $entity): bool => $entity instanceof NodeInterface);
   }
@@ -238,7 +222,6 @@ class Project extends AbstractNode implements
    * @param \Drupal\node\NodeInterface[] $values
    *   The entities.
    */
-  #[ReadsField('field_do_n_services')]
   public function setServices(array $values): static {
     $this->set('field_do_n_services', array_values($values));
 
@@ -251,7 +234,6 @@ class Project extends AbstractNode implements
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_do_n_status')]
   public function getProjectStatus(): ?string {
     return $this->getFieldString('field_do_n_status');
   }
@@ -262,7 +244,6 @@ class Project extends AbstractNode implements
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_do_n_status')]
   public function setProjectStatus(?string $value): static {
     $this->set('field_do_n_status', $value);
 
@@ -275,7 +256,6 @@ class Project extends AbstractNode implements
    * @return \Drupal\taxonomy\TermInterface[]
    *   The entities, keyed by field delta.
    */
-  #[ReadsField('field_do_n_technologies')]
   public function getTechnologies(): array {
     return array_filter($this->getFieldReferencedEntities('field_do_n_technologies'), static fn(mixed $entity): bool => $entity instanceof TermInterface);
   }
@@ -286,7 +266,6 @@ class Project extends AbstractNode implements
    * @param \Drupal\taxonomy\TermInterface[] $values
    *   The entities.
    */
-  #[ReadsField('field_do_n_technologies')]
   public function setTechnologies(array $values): static {
     $this->set('field_do_n_technologies', array_values($values));
 
@@ -299,7 +278,6 @@ class Project extends AbstractNode implements
    * @return int|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_do_n_year')]
   public function getYear(): ?int {
     return $this->getFieldInteger('field_do_n_year');
   }
@@ -310,7 +288,6 @@ class Project extends AbstractNode implements
    * @param int|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_do_n_year')]
   public function setYear(?int $value): static {
     $this->set('field_do_n_year', $value);
 

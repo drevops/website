@@ -4,8 +4,3 @@ description: 'Bundle classes generated from tests/fixtures/config, side by side 
 package: Testing
 dependencies:
   - drupal:node
-bundle_class_generator:
-  source: dir
-  source_dir: modules/custom/bundle_class_generator/tests/fixtures/config
-  registration: fill_in
-  entity_types: [node]

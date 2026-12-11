@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity\Paragraph;
 
-use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\ct_entity\Entity\DateRangeFieldInterface;
 use Drupal\ct_entity\Entity\LinkFieldInterface;
 use Drupal\ct_entity\Entity\SummaryFieldInterface;
@@ -13,8 +12,6 @@ use Drupal\ct_entity\Entity\TopicsFieldInterface;
 
 /**
  * Bundle class for the 'Event card' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 class EventCard extends AbstractParagraph implements
   DateRangeFieldInterface,
@@ -44,7 +41,6 @@ class EventCard extends AbstractParagraph implements
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_c_p_location')]
   public function getLocation(): ?string {
     return $this->getFieldString('field_c_p_location');
   }
@@ -55,7 +51,6 @@ class EventCard extends AbstractParagraph implements
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_c_p_location')]
   public function setLocation(?string $value): static {
     $this->set('field_c_p_location', $value);
 

@@ -57,8 +57,7 @@ class ConversionTest extends BundleClassGeneratorKernelTestBase {
   public function testMigrationReport(): void {
     // Act.
     $report = $this->container->get('bundle_class_generator.migration_report');
-    $path = $this->container->get('extension.list.module')->getPath('bcg_test_generated');
-    $entries = $report->build('bcg_test_generated', $this->root . '/' . $path, ['node'], []);
+    $entries = $report->build('bcg_test_generated', ['node'], []);
 
     // Assert.
     $this->assertSame(['node.bcg_event', 'node.bcg_story'], array_column($entries, 'bundle'));
@@ -88,7 +87,7 @@ class ConversionTest extends BundleClassGeneratorKernelTestBase {
   }
 
   /**
-   * Tests coverage reads markers in generated code and parses legacy code.
+   * Tests coverage moves from the legacy classes to the generated ones.
    */
   public function testCoverageBeforeAndAfterCutOver(): void {
     // Prepare.
@@ -96,12 +95,12 @@ class ConversionTest extends BundleClassGeneratorKernelTestBase {
     $coverage = $this->container->get('bundle_class_generator.coverage_report');
 
     // Act.
-    $before = $coverage->build($source->read(['node']), ['bcg_story'], [], 'auto', []);
+    $before = $coverage->build($source->read(['node']), ['bcg_story'], [], []);
     $this->container->get('module_installer')->uninstall(['bcg_test_legacy']);
     // Uninstalling rebuilds the container, so services come from the new one.
     $container = \Drupal::getContainer();
     $coverage = $container->get('bundle_class_generator.coverage_report');
-    $after = $coverage->build($container->get('bundle_class_generator.registry_factory')->siteSource()->read(['node']), ['bcg_story'], [], 'auto', []);
+    $after = $coverage->build($container->get('bundle_class_generator.registry_factory')->siteSource()->read(['node']), ['bcg_story'], [], []);
 
     // Assert.
     $this->assertSame([], $before->failures());
@@ -117,10 +116,10 @@ class ConversionTest extends BundleClassGeneratorKernelTestBase {
   public function testGeneratedCodeIsCurrent(): void {
     $runner = $this->container->get('bundle_class_generator.plan_runner');
 
-    $results = $runner->compare($runner->export(['bcg_test_generated']), tests: FALSE);
+    $results = $runner->compare(['bcg_test_generated'], tests: FALSE);
 
     $this->assertNotEmpty($results);
-    $this->assertSame([], array_values(array_filter($results, static fn(FileResult $result): bool => $result->isChange())), 'Regenerate tests/modules/bcg_test_generated from tests/fixtures/config.');
+    $this->assertSame([], array_values(array_filter($results, static fn(FileResult $result): bool => $result->isChange())), 'Regenerate tests/modules/bcg_test_generated from its manifest.');
   }
 
 }

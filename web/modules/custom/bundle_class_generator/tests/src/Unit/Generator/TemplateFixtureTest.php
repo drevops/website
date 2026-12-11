@@ -17,7 +17,6 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\ct_entity\Entity\SummaryFieldInterface;
 use Drupal\Core\Entity\Attribute\Bundle;
 use Drupal\taxonomy\TermInterface;
-use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\user\UserInterface;
 use Drupal\link\LinkItemInterface;
 use Drupal\image\Plugin\Field\FieldType\ImageItem;
@@ -83,7 +82,7 @@ class TemplateFixtureTest extends UnitTestCase {
     $this->assertFileExists($expected_file);
     $this->assertSame(file_get_contents($expected_file), $actual);
     $this->assertPhpParses($actual);
-    $this->assertTrue(Generator::isGenerated($actual) || str_starts_with($template, 'scaffold/'), 'Every non-scaffold file carries the generated marker.');
+    $this->assertStringNotContainsString('bundle_class_generator', $actual, 'Generated code does not depend on the generator.');
   }
 
   /**
@@ -107,7 +106,7 @@ class TemplateFixtureTest extends UnitTestCase {
       'concept-trait.php.twig',
       [
         'namespace' => 'Drupal\ct_entity\Entity\Node',
-        'imports' => [ReadsField::class, DrupalDateTime::class, DateRangeItem::class, FileInterface::class, ImageItem::class, LinkItemInterface::class, 'Drupal\node\NodeInterface as UpstreamNodeInterface', TermInterface::class, UserInterface::class],
+        'imports' => [DrupalDateTime::class, DateRangeItem::class, FileInterface::class, ImageItem::class, LinkItemInterface::class, 'Drupal\node\NodeInterface as UpstreamNodeInterface', TermInterface::class, UserInterface::class],
         'description' => 'example',
         'entity_words' => 'content items',
         'interface' => '\Drupal\ct_entity\Entity\ExampleFieldInterface',
@@ -121,7 +120,7 @@ class TemplateFixtureTest extends UnitTestCase {
     yield 'bundle class with attribute and every kind' => [
       'bundle-class.php.twig',
       self::bundleClassVariables([
-        'imports' => [ReadsField::class, DrupalDateTime::class, Bundle::class, SummaryFieldInterface::class, DateRangeItem::class, FileInterface::class, ImageItem::class, LinkItemInterface::class, 'Drupal\node\NodeInterface as UpstreamNodeInterface', TermInterface::class, UserInterface::class],
+        'imports' => [DrupalDateTime::class, Bundle::class, SummaryFieldInterface::class, DateRangeItem::class, FileInterface::class, ImageItem::class, LinkItemInterface::class, 'Drupal\node\NodeInterface as UpstreamNodeInterface', TermInterface::class, UserInterface::class],
         'attribute' => TRUE,
         'interfaces' => ['HeadingFieldInterface', 'SummaryFieldInterface'],
         'traits' => ['HeadingFieldTrait', 'SummaryFieldTrait', 'PageExtraTrait'],
@@ -133,7 +132,7 @@ class TemplateFixtureTest extends UnitTestCase {
     yield 'bundle class filled in with wrapped interfaces' => [
       'bundle-class.php.twig',
       self::bundleClassVariables([
-        'imports' => [ReadsField::class],
+        'imports' => [],
         'interfaces' => ['BannerContentFieldInterface', 'BannerFieldInterface', 'ComponentsFieldInterface', 'HideTagsFieldInterface', 'LastUpdatedFieldInterface'],
         'implements_inline' => FALSE,
         'traits' => ['BannerContentFieldTrait', 'BannerFieldTrait', 'ComponentsFieldTrait', 'HideTagsFieldTrait', 'LastUpdatedFieldTrait'],
@@ -158,7 +157,7 @@ class TemplateFixtureTest extends UnitTestCase {
       'bundle-class.php.twig',
       self::bundleClassVariables([
         'namespace' => 'Drupal\do_entity\Entity\Node',
-        'imports' => [ReadsField::class, 'Drupal\ct_entity\Entity\Node\Page as CtEntityPage'],
+        'imports' => ['Drupal\ct_entity\Entity\Node\Page as CtEntityPage'],
         'parent' => 'CtEntityPage',
         'bundle' => '',
         'accessors' => [self::accessor('int', 'field_do_rating', 'Rating', 'Rating')],
@@ -274,14 +273,14 @@ class TemplateFixtureTest extends UnitTestCase {
    * Data provider for testAccessorKind.
    */
   public static function dataProviderAccessorKind(): \Iterator {
-    $imports = [ReadsField::class, DrupalDateTime::class, DateRangeItem::class, FileInterface::class, ImageItem::class, LinkItemInterface::class, 'Drupal\node\NodeInterface as UpstreamNodeInterface', TermInterface::class, UserInterface::class];
+    $imports = [DrupalDateTime::class, DateRangeItem::class, FileInterface::class, ImageItem::class, LinkItemInterface::class, 'Drupal\node\NodeInterface as UpstreamNodeInterface', TermInterface::class, UserInterface::class];
 
     foreach (self::allAccessors() as $accessor) {
       $label = $accessor['kind'] . ' ' . $accessor['field'];
       $getter = 'public function get' . $accessor['method'] . '(';
       $setter = 'public function set' . $accessor['method'] . '(';
       $ids = $accessor['id_getter'] ? ['public function get' . $accessor['id_getter'] . '(): array'] : [];
-      $reads = "#[ReadsField('" . $accessor['field'] . "')]";
+      $reads = "('" . $accessor['field'] . "'";
 
       yield $label . ' declaration' => [
         'concept-interface.php.twig',

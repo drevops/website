@@ -6,8 +6,6 @@ namespace Drupal\ct_entity\Entity\Node;
 
 /**
  * Defines the banner content fields of content items.
- *
- * @generated bundle_class_generator
  */
 interface BannerContentFieldInterface {
 

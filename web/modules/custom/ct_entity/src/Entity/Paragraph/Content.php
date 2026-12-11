@@ -9,8 +9,6 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
  * Bundle class for the 'Content' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 class Content extends AbstractParagraph implements BackgroundFieldInterface, ContentFieldInterface, ThemeFieldInterface, VerticalSpacingFieldInterface {
 

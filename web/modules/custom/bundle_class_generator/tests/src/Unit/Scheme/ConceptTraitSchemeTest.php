@@ -222,16 +222,16 @@ class ConceptTraitSchemeTest extends UnitTestCase {
         [],
       ],
       'ct_entity/src/Entity/Node/SummaryFieldTrait.php' => [
-        [" * Implements SummaryFieldInterface by reading 'field_n_summary'.", 'use Drupal\bundle_class_generator\Attribute\ReadsField;'],
-        [],
+        [" * Implements SummaryFieldInterface by reading 'field_n_summary'."],
+        ['bundle_class_generator', '@generated'],
       ],
       'ct_entity/src/Entity/HeadingFieldInterface.php' => [
         [' * Defines the heading fields of content items and paragraphs.', 'public function getHeading(): ?string;'],
         [],
       ],
       'ct_entity/src/Entity/Paragraph/HeadingFieldTrait.php' => [
-        [' * Implements \Drupal\ct_entity\Entity\HeadingFieldInterface by reading', "#[ReadsField('field_p_heading')]"],
-        [],
+        [' * Implements \Drupal\ct_entity\Entity\HeadingFieldInterface by reading', "public function getHeading(): ?string {"],
+        ['#['],
       ],
       'ct_entity/src/Entity/Node/TagsFieldInterface.php' => [
         [' * @return \Drupal\taxonomy\TermInterface[]', 'public function getTagIds(): array;'],

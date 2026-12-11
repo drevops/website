@@ -8,8 +8,6 @@ use Drupal\ct_entity\Entity\LinkFieldInterface;
 
 /**
  * Bundle class for the 'Social icon' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 class SocialIcon extends AbstractParagraph implements IconFieldInterface, LinkFieldInterface {
 

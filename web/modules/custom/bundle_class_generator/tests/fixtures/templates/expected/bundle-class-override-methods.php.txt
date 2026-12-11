@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\do_entity\Entity\Node;
 
-use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\ct_entity\Entity\Node\Page as CtEntityPage;
 
 /**
  * Bundle class for the 'Page' content type.
- *
- * @generated bundle_class_generator
  */
 class Page extends CtEntityPage {
 
@@ -20,7 +17,6 @@ class Page extends CtEntityPage {
    * @return int|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_do_rating')]
   public function getRating(): ?int {
     return $this->getFieldInteger('field_do_rating');
   }
@@ -31,7 +27,6 @@ class Page extends CtEntityPage {
    * @param int|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_do_rating')]
   public function setRating(?int $value): static {
     $this->set('field_do_rating', $value);
 

@@ -10,8 +10,6 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
  * Bundle class for the 'Promo' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 class Promo extends AbstractParagraph implements
   BackgroundFieldInterface,

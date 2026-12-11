@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Drupal\Tests\bundle_class_generator\Unit\Fixtures;
 
 use Drupal\bundle_class_generator\Analysis\ClassInspector;
+use Drupal\bundle_class_generator\Manifest\ManifestRepository;
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
+use Drupal\Core\Extension\ModuleExtensionList;
 
 /**
- * Builds class inspectors over the fixture root.
+ * Builds class inspectors and manifest repositories over the fixture root.
  */
 trait InspectorTrait {
 
@@ -36,6 +39,28 @@ trait InspectorTrait {
     FixtureRoot::register();
 
     return new ClassInspector($this->createBundleInfo($bundle_info), FixtureRoot::path());
+  }
+
+  /**
+   * Creates a repository over the manifests of the fixture modules.
+   *
+   * The modules depend on each other in the order FixtureRoot lists them.
+   */
+  protected function createManifestRepository(): ManifestRepository {
+    $extensions = [];
+    $previous = [];
+
+    foreach (FixtureRoot::MODULES as $module) {
+      $extension = new TestExtension(FixtureRoot::path(), 'module', 'modules/custom/' . $module . '/' . $module . '.info.yml');
+      $extension->requires = array_fill_keys($previous, TRUE);
+      $extensions[$module] = $extension;
+      $previous[] = $module;
+    }
+
+    $module_list = $this->createMock(ModuleExtensionList::class);
+    $module_list->method('getList')->willReturn($extensions);
+
+    return new ManifestRepository($module_list, FixtureRoot::path(), $this->createMock(TimeInterface::class));
   }
 
 }

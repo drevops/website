@@ -11,6 +11,7 @@ use Drupal\bcg_fixture_upstream\Entity\Node\LandingPage;
 use Drupal\bcg_fixture_upstream\Entity\Node\Story;
 use Drupal\bundle_class_generator\Analysis\ClassInspector;
 use Drupal\bundle_class_generator\Analysis\MigrationReport;
+use Drupal\bundle_class_generator\Plan\PlanException;
 use Drupal\Tests\bundle_class_generator\Unit\Fixtures\FixtureRoot;
 use Drupal\Tests\bundle_class_generator\Unit\Fixtures\InspectorTrait;
 use Drupal\Tests\UnitTestCase;
@@ -37,7 +38,7 @@ class MigrationReportTest extends UnitTestCase {
     $none = NULL;
 
     // Act.
-    $entries = $report->build('bcg_fixture_upstream', FixtureRoot::modulePath('bcg_fixture_upstream'), ['node'], []);
+    $entries = $report->build('bcg_fixture_upstream', ['node'], []);
 
     // Assert.
     $this->assertSame([
@@ -81,7 +82,7 @@ class MigrationReportTest extends UnitTestCase {
    */
   #[DataProvider('dataProviderBuildEntries')]
   public function testBuildEntries(array $classes, string $module, array $bundles, array $expected): void {
-    $entries = $this->createReport($classes)->build($module, FixtureRoot::modulePath($module), ['node'], $bundles);
+    $entries = $this->createReport($classes)->build($module, ['node'], $bundles);
 
     $this->assertSame($expected, array_map(static fn(array $entry): string => $entry['bundle'] . ': ' . $entry['existing'] . ' -> ' . $entry['generated'], $entries));
   }
@@ -105,37 +106,42 @@ class MigrationReportTest extends UnitTestCase {
     // Prepare.
     FixtureRoot::register();
     $inspector = new ClassInspector($this->createBundleInfo(['node' => ['fx_story' => ['class' => LegacyStory::class]]]), '/[TEST] elsewhere');
-    $report = new MigrationReport($inspector, FixtureRoot::path());
+    $report = new MigrationReport($inspector, $this->createManifestRepository(), FixtureRoot::path());
 
     // Act.
-    $entries = $report->build('bcg_fixture_upstream', FixtureRoot::modulePath('bcg_fixture_upstream'), [], []);
+    $entries = $report->build('bcg_fixture_upstream', [], []);
 
     // Assert.
     $this->assertSame([], $entries);
   }
 
   /**
-   * Tests a module without generated bundle classes.
+   * Tests a module whose manifest records no bundle class.
    */
-  #[DataProvider('dataProviderBuildWithoutGeneratedClasses')]
-  public function testBuildWithoutGeneratedClasses(string $path): void {
+  public function testBuildWithoutGeneratedClasses(): void {
     // Prepare.
     $report = $this->createReport(['fx_story' => LegacyStory::class]);
 
     // Assert.
     $this->expectException(\InvalidArgumentException::class);
-    $this->expectExceptionMessage('Module bcg_fixture_legacy contains no generated bundle classes.');
+    $this->expectExceptionMessage('Module bcg_fixture_ids contains no generated bundle classes.');
 
     // Act.
-    $report->build('bcg_fixture_legacy', FixtureRoot::path() . $path, ['node'], []);
+    $report->build('bcg_fixture_ids', ['node'], []);
   }
 
   /**
-   * Data provider for testBuildWithoutGeneratedClasses.
+   * Tests a module without a manifest.
    */
-  public static function dataProviderBuildWithoutGeneratedClasses(): \Iterator {
-    yield 'hand-written classes only' => ['/modules/custom/bcg_fixture_legacy'];
-    yield 'no src directory' => ['/core'];
+  public function testBuildWithoutManifest(): void {
+    // Prepare.
+    $report = $this->createReport(['fx_story' => LegacyStory::class]);
+
+    // Assert.
+    $this->expectException(PlanException::class);
+
+    // Act.
+    $report->build('bcg_fixture_legacy', ['node'], []);
   }
 
   /**
@@ -208,7 +214,7 @@ class MigrationReportTest extends UnitTestCase {
   public function testRenderBuiltEntry(): void {
     // Prepare.
     $report = $this->createReport(['fx_story' => LegacyStory::class]);
-    $entries = $report->build('bcg_fixture_upstream', FixtureRoot::modulePath('bcg_fixture_upstream'), ['node'], []);
+    $entries = $report->build('bcg_fixture_upstream', ['node'], []);
 
     // Act.
     $output = $report->render($entries, 'table');
@@ -248,7 +254,7 @@ class MigrationReportTest extends UnitTestCase {
   protected function createReport(array $classes): MigrationReport {
     $bundle_info = ['node' => array_map(static fn(string $class): array => ['label' => '[TEST] Bundle', 'class' => $class], $classes)];
 
-    return new MigrationReport($this->createInspector($bundle_info), FixtureRoot::path());
+    return new MigrationReport($this->createInspector($bundle_info), $this->createManifestRepository(), FixtureRoot::path());
   }
 
 }

@@ -6,8 +6,6 @@ namespace Drupal\ct_entity\Entity\Media;
 
 /**
  * Defines the media tags fields of media items.
- *
- * @generated bundle_class_generator
  */
 interface MediaTagsFieldInterface {
 

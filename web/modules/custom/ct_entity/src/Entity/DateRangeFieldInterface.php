@@ -8,8 +8,6 @@ use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
 
 /**
  * Defines the date range fields of content items and paragraphs.
- *
- * @generated bundle_class_generator
  */
 interface DateRangeFieldInterface {
 

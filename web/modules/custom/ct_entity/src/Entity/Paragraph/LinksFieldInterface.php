@@ -6,8 +6,6 @@ namespace Drupal\ct_entity\Entity\Paragraph;
 
 /**
  * Defines the links fields of paragraphs.
- *
- * @generated bundle_class_generator
  */
 interface LinksFieldInterface {
 

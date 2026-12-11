@@ -5,12 +5,3 @@ core_version_requirement: ^11
 package: website
 dependencies:
   - ct_entity:ct_entity
-# The classes are generated from the active site, on top of ct_entity.
-# Concepts and method names are read back from the generated code.
-bundle_class_generator:
-  source: site
-  registration: attribute
-  entity_types: [node, block_content, media, paragraph]
-  exclude:
-    # Metatag stores tag overrides that only the metatag module reads.
-    - field_n_metatags

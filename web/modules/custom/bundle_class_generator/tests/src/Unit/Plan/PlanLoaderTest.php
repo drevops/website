@@ -9,15 +9,13 @@ use Drupal\bundle_class_generator\Plan\Layer;
 use Drupal\bundle_class_generator\Plan\Plan;
 use Drupal\bundle_class_generator\Plan\PlanException;
 use Drupal\bundle_class_generator\Plan\PlanLoader;
-use Drupal\Component\Serialization\Yaml;
 use Drupal\Tests\UnitTestCase;
-use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Tests converting plans between YAML, arrays and objects.
+ * Tests converting plans between arrays and objects.
  */
 #[CoversClass(PlanLoader::class)]
 #[CoversClass(PlanException::class)]
@@ -25,81 +23,10 @@ use PHPUnit\Framework\Attributes\Group;
 class PlanLoaderTest extends UnitTestCase {
 
   /**
-   * Tests reading a plan file.
+   * Tests a plan that sets every setting.
    */
-  public function testLoad(): void {
-    // Prepare.
-    $root = vfsStream::setup('root', NULL, ['plan.yml' => Yaml::encode(self::fullData())]);
-
-    // Act.
-    $plan = new PlanLoader()->load($root->url() . '/plan.yml');
-
-    // Assert.
-    $this->assertEquals(self::fullPlan(), $plan);
-  }
-
-  /**
-   * Tests a plan file that cannot be read.
-   */
-  #[DataProvider('dataProviderLoadMissing')]
-  public function testLoadMissing(string $path): void {
-    // Prepare.
-    $file = vfsStream::setup('root', NULL, ['directory' => []])->url() . $path;
-
-    // Act.
-    try {
-      new PlanLoader()->load($file);
-      $this->fail('A missing plan file was read.');
-    }
-    catch (PlanException $exception) {
-      // Assert.
-      $this->assertSame([sprintf('Cannot read the plan file %s.', $file)], $exception->errors);
-    }
-  }
-
-  /**
-   * Data provider for testLoadMissing.
-   */
-  public static function dataProviderLoadMissing(): \Iterator {
-    yield 'missing file' => ['/missing.yml'];
-    yield 'directory' => ['/directory'];
-  }
-
-  /**
-   * Tests YAML that cannot be parsed.
-   */
-  public function testFromYamlInvalid(): void {
-    // Assert.
-    $this->expectException(PlanException::class);
-    $this->expectExceptionMessageMatches('/^The plan is not valid YAML: .+/');
-
-    // Act.
-    new PlanLoader()->fromYaml("layers: [\n  - module: foo\n");
-  }
-
-  /**
-   * Tests YAML that holds no mapping counts as an empty plan.
-   */
-  #[DataProvider('dataProviderFromYamlNotMapping')]
-  public function testFromYamlNotMapping(string $yaml): void {
-    // Act.
-    try {
-      new PlanLoader()->fromYaml($yaml);
-      $this->fail('A plan without layers was accepted.');
-    }
-    catch (PlanException $exception) {
-      // Assert.
-      $this->assertSame(['The plan lists no layers. Add at least 1 entry under "layers".'], $exception->errors);
-    }
-  }
-
-  /**
-   * Data provider for testFromYamlNotMapping.
-   */
-  public static function dataProviderFromYamlNotMapping(): \Iterator {
-    yield 'empty' => [''];
-    yield 'scalar' => ['just text'];
-    yield 'list' => ['- layers'];
+  public function testFromArrayFull(): void {
+    $this->assertEquals(self::fullPlan(), new PlanLoader()->fromArray(self::fullData()));
   }
 
   /**
@@ -300,27 +227,26 @@ class PlanLoaderTest extends UnitTestCase {
   }
 
   /**
-   * Tests a plan survives conversion to YAML and back.
+   * Tests a plan survives conversion to an array and back.
    */
-  #[DataProvider('dataProviderYamlRoundTrip')]
-  public function testYamlRoundTrip(Plan $plan): void {
+  #[DataProvider('dataProviderRoundTrip')]
+  public function testRoundTrip(Plan $plan): void {
     // Prepare.
     $loader = new PlanLoader();
 
     // Act.
-    $yaml = $loader->toYaml($plan);
-    $parsed = $loader->fromYaml($yaml);
+    $data = $loader->toArray($plan);
+    $parsed = $loader->fromArray($data);
 
     // Assert.
-    $this->assertSame(Yaml::encode($loader->toArray($plan)), $yaml);
     $this->assertEquals($plan, $parsed);
-    $this->assertSame($yaml, $loader->toYaml($parsed));
+    $this->assertSame($data, $loader->toArray($parsed));
   }
 
   /**
-   * Data provider for testYamlRoundTrip.
+   * Data provider for testRoundTrip.
    */
-  public static function dataProviderYamlRoundTrip(): \Iterator {
+  public static function dataProviderRoundTrip(): \Iterator {
     yield 'minimal' => [new Plan('concept_trait', [new Layer('site_entity', 'Drupal\\site_entity\\Entity', Layer::SOURCE_SITE, NULL, Layer::REGISTRATION_ATTRIBUTE, ['node' => []])])];
     yield 'every setting' => [self::fullPlan()];
   }

@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace Drupal\ct_entity\Entity\BlockContent;
 
 use Drupal\block\BlockInterface;
-use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
  * Bundle class for the 'Mobile Navigation' block type.
- *
- * @generated bundle_class_generator
  */
 class MobileNavigation extends AbstractBlockContent implements ThemeFieldInterface {
 
@@ -28,7 +25,6 @@ class MobileNavigation extends AbstractBlockContent implements ThemeFieldInterfa
    * @return \Drupal\block\BlockInterface|null
    *   The entity, or NULL when the field is empty or the entity is gone.
    */
-  #[ReadsField('field_c_b_bottom')]
   public function getBottom(): ?BlockInterface {
     $entity = $this->getFieldReferencedEntity('field_c_b_bottom');
 
@@ -41,7 +37,6 @@ class MobileNavigation extends AbstractBlockContent implements ThemeFieldInterfa
    * @param \Drupal\block\BlockInterface|null $value
    *   The entity, or NULL to empty the field.
    */
-  #[ReadsField('field_c_b_bottom')]
   public function setBottom(?BlockInterface $value): static {
     $this->set('field_c_b_bottom', $value);
 
@@ -54,7 +49,6 @@ class MobileNavigation extends AbstractBlockContent implements ThemeFieldInterfa
    * @return \Drupal\block\BlockInterface|null
    *   The entity, or NULL when the field is empty or the entity is gone.
    */
-  #[ReadsField('field_c_b_top')]
   public function getTop(): ?BlockInterface {
     $entity = $this->getFieldReferencedEntity('field_c_b_top');
 
@@ -67,7 +61,6 @@ class MobileNavigation extends AbstractBlockContent implements ThemeFieldInterfa
    * @param \Drupal\block\BlockInterface|null $value
    *   The entity, or NULL to empty the field.
    */
-  #[ReadsField('field_c_b_top')]
   public function setTop(?BlockInterface $value): static {
     $this->set('field_c_b_top', $value);
 
@@ -80,7 +73,6 @@ class MobileNavigation extends AbstractBlockContent implements ThemeFieldInterfa
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_c_b_trigger_text')]
   public function getTriggerText(): ?string {
     return $this->getFieldString('field_c_b_trigger_text');
   }
@@ -91,7 +83,6 @@ class MobileNavigation extends AbstractBlockContent implements ThemeFieldInterfa
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_c_b_trigger_text')]
   public function setTriggerText(?string $value): static {
     $this->set('field_c_b_trigger_text', $value);
 
@@ -104,7 +95,6 @@ class MobileNavigation extends AbstractBlockContent implements ThemeFieldInterfa
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_c_b_trigger_theme')]
   public function getTriggerTheme(): ?string {
     return $this->getFieldString('field_c_b_trigger_theme');
   }
@@ -115,7 +105,6 @@ class MobileNavigation extends AbstractBlockContent implements ThemeFieldInterfa
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_c_b_trigger_theme')]
   public function setTriggerTheme(?string $value): static {
     $this->set('field_c_b_trigger_theme', $value);
 

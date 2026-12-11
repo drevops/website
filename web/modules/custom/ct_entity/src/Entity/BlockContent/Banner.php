@@ -9,8 +9,6 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
  * Bundle class for the 'Banner' block type.
- *
- * @generated bundle_class_generator
  */
 class Banner extends AbstractBlockContent implements BannerFieldInterface, ThemeFieldInterface {
 

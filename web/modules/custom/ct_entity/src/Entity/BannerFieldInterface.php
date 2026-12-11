@@ -8,8 +8,6 @@ use Drupal\media\MediaInterface;
 
 /**
  * Defines the banner appearance fields of content items and content blocks.
- *
- * @generated bundle_class_generator
  */
 interface BannerFieldInterface {
 

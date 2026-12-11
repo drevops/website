@@ -15,7 +15,6 @@ use Drupal\file\FileInterface;
 use Drupal\image\Plugin\Field\FieldType\ImageItem;
 use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
 use Drupal\Core\Datetime\DrupalDateTime;
-use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\bundle_class_generator\Plan\Accessor;
 use Drupal\bundle_class_generator\Plan\Concept;
 use Drupal\bundle_class_generator\Plan\Layer;
@@ -305,7 +304,6 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
     foreach ($entity_types as $entity_type) {
       $trait_namespace = $layer->namespace . '\\' . $entity_type->namespace;
       $imports = new Imports($trait_namespace, $reserved[$trait_namespace] ?? []);
-      $imports->name(ReadsField::class);
       $accessors = array_map(fn(Accessor $accessor): array => $this->accessorVariables($accessor, $imports, TRUE), $concept->accessors[$entity_type->id]);
 
       $files[] = new GeneratedFile($layer->module, self::path($layer->module, $trait_namespace, $concept->concept->name . 'FieldTrait'), 'concept-trait.php.twig', [
@@ -362,10 +360,6 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
 
     foreach ($bundle->traits as $trait) {
       $traits[] = $imports->name($trait);
-    }
-
-    if ($bundle->plain !== []) {
-      $imports->name(ReadsField::class);
     }
 
     $accessors = array_map(fn(Accessor $accessor): array => $this->accessorVariables($accessor, $imports, TRUE), $bundle->plain);

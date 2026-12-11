@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\do_entity\Entity\BlockContent;
 
-use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\Core\Entity\Attribute\Bundle;
 use Drupal\ct_entity\Entity\BlockContent\AbstractBlockContent;
 
 /**
  * Bundle class for the 'Basic block' block type.
- *
- * @generated bundle_class_generator
  */
 #[Bundle(
   entityType: 'block_content',
@@ -30,7 +27,6 @@ class Basic extends AbstractBlockContent {
    * @return string|null
    *   The unfiltered markup, or NULL when the field is empty.
    */
-  #[ReadsField('body')]
   public function getBody(): ?string {
     return $this->getFieldString('body');
   }
@@ -43,7 +39,6 @@ class Basic extends AbstractBlockContent {
    * @param string|null $format
    *   The text format ID, or NULL for the fallback format.
    */
-  #[ReadsField('body')]
   public function setBody(?string $value, ?string $format = NULL): static {
     $this->set('body', $value === NULL ? NULL : ['value' => $value, 'format' => $format]);
 

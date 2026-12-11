@@ -14,8 +14,6 @@ use Drupal\user\UserInterface;
 
 /**
  * Defines the example fields of content items and paragraphs.
- *
- * @generated bundle_class_generator
  */
 interface ExampleFieldInterface {
 

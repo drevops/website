@@ -58,8 +58,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * Tests the accessors of the generated ct_entity bundle classes.
- *
- * @generated bundle_class_generator
  */
 #[CoversClass(BlockContentBanner::class)]
 #[CoversClass(BlockContentComponentBlock::class)]

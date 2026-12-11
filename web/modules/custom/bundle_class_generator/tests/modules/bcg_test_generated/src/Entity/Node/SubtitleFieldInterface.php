@@ -6,8 +6,6 @@ namespace Drupal\bcg_test_generated\Entity\Node;
 
 /**
  * Defines the subtitle fields of content items.
- *
- * @generated bundle_class_generator
  */
 interface SubtitleFieldInterface {
 

@@ -8,8 +8,6 @@ use Drupal\media\MediaInterface;
 
 /**
  * Defines the thumbnail fields of content items.
- *
- * @generated bundle_class_generator
  */
 interface ThumbnailFieldInterface {
 

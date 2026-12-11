@@ -156,33 +156,6 @@ class ClassInspectorTest extends UnitTestCase {
   }
 
   /**
-   * Tests detecting the generated marker.
-   *
-   * @param class-string $name
-   *   The class, interface or trait.
-   * @param bool $expected
-   *   Whether it carries the marker.
-   */
-  #[DataProvider('dataProviderIsGenerated')]
-  public function testIsGenerated(string $name, bool $expected): void {
-    $this->assertSame($expected, $this->createInspector()->isGenerated($name));
-  }
-
-  /**
-   * Data provider for testIsGenerated.
-   */
-  public static function dataProviderIsGenerated(): \Iterator {
-    yield 'generated class' => [Story::class, TRUE];
-    yield 'generated override' => [SiteStory::class, TRUE];
-    yield 'generated interface' => [SubtitleFieldInterface::class, TRUE];
-    yield 'generated trait' => [SubtitleFieldTrait::class, TRUE];
-    yield 'hand-written interface' => [TagsFieldInterface::class, FALSE];
-    yield 'hand-written trait' => [StoryLabelTrait::class, FALSE];
-    yield 'hand-written class' => [LegacyStory::class, FALSE];
-    yield 'internal class' => [\ArrayObject::class, FALSE];
-  }
-
-  /**
    * Tests listing parents, interfaces and traits.
    *
    * @param string $class
@@ -223,14 +196,12 @@ class ClassInspectorTest extends UnitTestCase {
    *
    * @param class-string $class
    *   The class.
-   * @param string $detect
-   *   The detection mode.
    * @param list<string> $expected
-   *   The expected accessors as 'method|field|declarer|module|how'.
+   *   The expected accessors as 'method|field|declarer|module'.
    */
   #[DataProvider('dataProviderAccessors')]
-  public function testAccessors(string $class, string $detect, array $expected): void {
-    $accessors = $this->createInspector()->accessors($class, $detect);
+  public function testAccessors(string $class, array $expected): void {
+    $accessors = $this->createInspector()->accessors($class);
 
     $this->assertSame($expected, array_map(self::describe(...), $accessors));
   }
@@ -243,52 +214,38 @@ class ClassInspectorTest extends UnitTestCase {
     $site = 'bcg_fixture_site';
     $legacy = 'bcg_fixture_legacy';
 
-    yield 'override, auto: markers where present, parsing elsewhere' => [SiteStory::class, ClassInspector::DETECT_AUTO, [
-      'getAuthorName|field_fx_author_name|' . Story::class . '|' . $upstream . '|marked',
-      'getHeadline|field_fx_title_text|' . Story::class . '|' . $upstream . '|marked',
-      'getReadingTime|field_fxs_reading_time|' . SiteStory::class . '|' . $site . '|marked',
-      'getStoryLabel|field_fxs_label|' . StoryLabelTrait::class . '|' . $site . '|parsed',
-      'getStoryLabel|title|' . StoryLabelTrait::class . '|' . $site . '|parsed',
-      'getSubtitle|field_fx_subtitle|' . SubtitleFieldTrait::class . '|' . $upstream . '|marked',
-      'getTagIds|field_fx_tags|' . TagsFieldTrait::class . '|' . $upstream . '|marked',
-      'getTags|field_fx_tags|' . TagsFieldTrait::class . '|' . $upstream . '|marked',
-      'setAuthorName|field_fx_author_name|' . Story::class . '|' . $upstream . '|marked',
-      'setHeadline|field_fx_title_text|' . Story::class . '|' . $upstream . '|marked',
-      'setReadingTime|field_fxs_reading_time|' . SiteStory::class . '|' . $site . '|marked',
-      'setSubtitle|field_fx_subtitle|' . SubtitleFieldTrait::class . '|' . $upstream . '|marked',
-      'setTags|field_fx_tags|' . TagsFieldTrait::class . '|' . $upstream . '|marked',
+    yield 'override of a generated class' => [SiteStory::class, [
+      'getAuthorName|field_fx_author_name|' . Story::class . '|' . $upstream,
+      'getHeadline|field_fx_title_text|' . Story::class . '|' . $upstream,
+      'getReadingTime|field_fxs_reading_time|' . SiteStory::class . '|' . $site,
+      'getStoryLabel|field_fxs_label|' . StoryLabelTrait::class . '|' . $site,
+      'getStoryLabel|title|' . StoryLabelTrait::class . '|' . $site,
+      'getSubtitle|field_fx_subtitle|' . SubtitleFieldTrait::class . '|' . $upstream,
+      'getTagIds|field_fx_tags|' . TagsFieldTrait::class . '|' . $upstream,
+      'getTags|field_fx_tags|' . TagsFieldTrait::class . '|' . $upstream,
+      'setAuthorName|field_fx_author_name|' . Story::class . '|' . $upstream,
+      'setHeadline|field_fx_title_text|' . Story::class . '|' . $upstream,
+      'setReadingTime|field_fxs_reading_time|' . SiteStory::class . '|' . $site,
+      'setSubtitle|field_fx_subtitle|' . SubtitleFieldTrait::class . '|' . $upstream,
+      'setTags|field_fx_tags|' . TagsFieldTrait::class . '|' . $upstream,
     ]];
-    yield 'override, markers only' => [SiteStory::class, ClassInspector::DETECT_MARKERS, [
-      'getAuthorName|field_fx_author_name|' . Story::class . '|' . $upstream . '|marked',
-      'getHeadline|field_fx_title_text|' . Story::class . '|' . $upstream . '|marked',
-      'getReadingTime|field_fxs_reading_time|' . SiteStory::class . '|' . $site . '|marked',
-      'getSubtitle|field_fx_subtitle|' . SubtitleFieldTrait::class . '|' . $upstream . '|marked',
-      'getTagIds|field_fx_tags|' . TagsFieldTrait::class . '|' . $upstream . '|marked',
-      'getTags|field_fx_tags|' . TagsFieldTrait::class . '|' . $upstream . '|marked',
-      'setAuthorName|field_fx_author_name|' . Story::class . '|' . $upstream . '|marked',
-      'setHeadline|field_fx_title_text|' . Story::class . '|' . $upstream . '|marked',
-      'setReadingTime|field_fxs_reading_time|' . SiteStory::class . '|' . $site . '|marked',
-      'setSubtitle|field_fx_subtitle|' . SubtitleFieldTrait::class . '|' . $upstream . '|marked',
-      'setTags|field_fx_tags|' . TagsFieldTrait::class . '|' . $upstream . '|marked',
+    yield 'generated class' => [LandingPage::class, [
+      'getHero|field_fx_hero|' . LandingPage::class . '|' . $upstream,
+      'setHero|field_fx_hero|' . LandingPage::class . '|' . $upstream,
     ]];
-    yield 'generated class, parsing only' => [LandingPage::class, ClassInspector::DETECT_PARSE, [
-      'getHero|field_fx_hero|' . LandingPage::class . '|' . $upstream . '|parsed',
-      'setHero|field_fx_hero|' . LandingPage::class . '|' . $upstream . '|parsed',
+    yield 'hand-written class with inline reads' => [LegacyStory::class, [
+      'getSubtitle|field_fx_subtitle|' . LegacyStory::class . '|' . $legacy,
+      'getTags|field_fx_categories|' . LegacyStory::class . '|' . $legacy,
+      'getTeaser|field_fx_teaser|' . LegacyFormatTrait::class . '|' . $legacy,
+      'getWriter|field_fx_author_name|' . LegacyStory::class . '|' . $legacy,
+      'hasFeatured|field_fx_featured|' . LegacyStory::class . '|' . $legacy,
+      'setWriter|field_fx_author_name|' . LegacyStory::class . '|' . $legacy,
     ]];
-    yield 'hand-written class, auto parses inline reads' => [LegacyStory::class, ClassInspector::DETECT_AUTO, [
-      'getSubtitle|field_fx_subtitle|' . LegacyStory::class . '|' . $legacy . '|parsed',
-      'getTags|field_fx_categories|' . LegacyStory::class . '|' . $legacy . '|parsed',
-      'getTeaser|field_fx_teaser|' . LegacyFormatTrait::class . '|' . $legacy . '|parsed',
-      'getWriter|field_fx_author_name|' . LegacyStory::class . '|' . $legacy . '|parsed',
-      'hasFeatured|field_fx_featured|' . LegacyStory::class . '|' . $legacy . '|parsed',
-      'setWriter|field_fx_author_name|' . LegacyStory::class . '|' . $legacy . '|parsed',
-    ]];
-    yield 'hand-written class, markers only' => [LegacyStory::class, ClassInspector::DETECT_MARKERS, []];
-    yield 'core class' => [CoreEntity::class, ClassInspector::DETECT_PARSE, []];
+    yield 'core class' => [CoreEntity::class, []];
   }
 
   /**
-   * Tests that accessors are read once per class and detection mode.
+   * Tests that accessors are read once per class.
    */
   public function testAccessorsCached(): void {
     // Prepare.
@@ -296,21 +253,18 @@ class ClassInspectorTest extends UnitTestCase {
 
     // Act.
     $first = $inspector->accessors(SiteStory::class);
-    $second = $inspector->accessors(SiteStory::class, ClassInspector::DETECT_AUTO);
-    $parsed = $inspector->accessors(SiteStory::class, ClassInspector::DETECT_PARSE);
+    $second = $inspector->accessors(SiteStory::class);
 
     // Assert.
     $this->assertNotEmpty($first);
     $this->assertSame($first, $second);
-    $this->assertNotSame($first, $parsed);
-    $this->assertFalse($parsed[0]->marked);
   }
 
   /**
    * Describes an accessor as 1 string.
    */
   protected static function describe(AccessorInfo $accessor): string {
-    return implode('|', [$accessor->method, $accessor->field, $accessor->declarer, $accessor->module, $accessor->marked ? 'marked' : 'parsed']);
+    return implode('|', [$accessor->method, $accessor->field, $accessor->declarer, $accessor->module]);
   }
 
 }

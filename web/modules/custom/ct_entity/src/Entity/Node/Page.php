@@ -12,8 +12,6 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
  * Bundle class for the 'Page' content type.
- *
- * @generated bundle_class_generator
  */
 class Page extends AbstractNode implements
   BannerContentFieldInterface,

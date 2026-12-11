@@ -8,8 +8,6 @@ use Drupal\taxonomy\TermInterface;
 
 /**
  * Defines the site section fields of content items.
- *
- * @generated bundle_class_generator
  */
 interface SiteSectionFieldInterface {
 

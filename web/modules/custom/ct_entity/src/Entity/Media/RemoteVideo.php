@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\ct_entity\Entity\Media;
 
-use Drupal\bundle_class_generator\Attribute\ReadsField;
-
 /**
  * Bundle class for the 'Remote video' media type.
- *
- * @generated bundle_class_generator
  */
 class RemoteVideo extends AbstractMedia implements MediaTagsFieldInterface, TranscriptFieldInterface {
 
@@ -27,7 +23,6 @@ class RemoteVideo extends AbstractMedia implements MediaTagsFieldInterface, Tran
    * @return string|null
    *   The value, or NULL when the field is empty.
    */
-  #[ReadsField('field_c_m_oembed_video')]
   public function getOembedVideo(): ?string {
     return $this->getFieldString('field_c_m_oembed_video');
   }
@@ -38,7 +33,6 @@ class RemoteVideo extends AbstractMedia implements MediaTagsFieldInterface, Tran
    * @param string|null $value
    *   The value, or NULL to empty the field.
    */
-  #[ReadsField('field_c_m_oembed_video')]
   public function setOembedVideo(?string $value): static {
     $this->set('field_c_m_oembed_video', $value);
 

@@ -8,8 +8,6 @@ use Drupal\media\MediaInterface;
 
 /**
  * Defines the icon fields of paragraphs.
- *
- * @generated bundle_class_generator
  */
 interface IconFieldInterface {
 

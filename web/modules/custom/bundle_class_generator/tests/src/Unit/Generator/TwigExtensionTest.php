@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\bundle_class_generator\Unit\Generator;
 
-use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\link\LinkItemInterface;
 use Drupal\bundle_class_generator\Generator\TwigExtension;
@@ -81,7 +80,7 @@ class TwigExtensionTest extends UnitTestCase {
    */
   public static function dataProviderSortImports(): \Iterator {
     yield 'empty' => [[], []];
-    yield 'case-insensitive order' => [[LinkItemInterface::class, EntityInterface::class, ReadsField::class], [ReadsField::class, EntityInterface::class, LinkItemInterface::class]];
+    yield 'case-insensitive order' => [[LinkItemInterface::class, EntityInterface::class, 'Drupal\bundle_class_generator\Example'], ['Drupal\bundle_class_generator\Example', EntityInterface::class, LinkItemInterface::class]];
     yield 'duplicates removed and reindexed' => [['B', 'A', 'B', 'A'], ['A', 'B']];
     yield 'aliases kept' => [['Drupal\node\NodeInterface as UpstreamNodeInterface', 'Drupal\ct\Page'], ['Drupal\ct\Page', 'Drupal\node\NodeInterface as UpstreamNodeInterface']];
   }

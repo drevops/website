@@ -8,8 +8,6 @@ use Drupal\ct_entity\Entity\ThemeFieldInterface;
 
 /**
  * Bundle class for the 'Promo reference card' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 class PromoCardRef extends AbstractParagraph implements ReferenceFieldInterface, ThemeFieldInterface {
 

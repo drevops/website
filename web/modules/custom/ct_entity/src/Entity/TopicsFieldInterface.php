@@ -6,8 +6,6 @@ namespace Drupal\ct_entity\Entity;
 
 /**
  * Defines the topics fields of content items and paragraphs.
- *
- * @generated bundle_class_generator
  */
 interface TopicsFieldInterface {
 

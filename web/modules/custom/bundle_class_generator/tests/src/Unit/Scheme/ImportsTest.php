@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\bundle_class_generator\Unit\Scheme;
 
-use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\link\LinkItemInterface;
 use Drupal\ct_entity\Entity\Node\Page;
@@ -123,9 +122,9 @@ class ImportsTest extends UnitTestCase {
 
     yield 'imports are sorted case-insensitively' => [
       [],
-      [[LinkItemInterface::class], [EntityInterface::class], [ReadsField::class]],
-      ['LinkItemInterface', 'EntityInterface', 'ReadsField'],
-      [ReadsField::class, EntityInterface::class, LinkItemInterface::class],
+      [[LinkItemInterface::class], [EntityInterface::class], ['Drupal\bundle_class_generator\Example']],
+      ['LinkItemInterface', 'EntityInterface', 'Example'],
+      ['Drupal\bundle_class_generator\Example', EntityInterface::class, LinkItemInterface::class],
     ];
   }
 

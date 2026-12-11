@@ -21,8 +21,6 @@ use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
 
 /**
  * Bundle class for the 'Image list' paragraphs type.
- *
- * @generated bundle_class_generator
  */
 #[Bundle(
   entityType: 'paragraph',
