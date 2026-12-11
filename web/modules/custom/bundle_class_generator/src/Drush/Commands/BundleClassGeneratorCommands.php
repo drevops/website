@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator\Drush\Commands;
 
+use Drupal\bundle_class_generator\Registry\Field;
 use Consolidation\OutputFormatters\StructuredData\RowsOfFields;
 use Drupal\bundle_class_generator\Analysis\CoverageReport;
 use Drupal\bundle_class_generator\Analysis\DiagramBuilder;
@@ -33,12 +34,12 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   public const int EXIT_OUTDATED = 2;
 
   public function __construct(
-    protected readonly PlanRunner $runner,
+    protected readonly PlanRunner $planRunner,
     protected readonly RegistryFactory $registryFactory,
-    protected readonly PlanLoader $loader,
-    protected readonly CoverageReport $coverage,
-    protected readonly DiagramBuilder $diagram,
-    protected readonly MigrationReport $migration,
+    protected readonly PlanLoader $planLoader,
+    protected readonly CoverageReport $coverageReport,
+    protected readonly DiagramBuilder $diagramBuilder,
+    protected readonly MigrationReport $migrationReport,
   ) {
     parent::__construct();
   }
@@ -53,13 +54,32 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Option(name: 'bundle', description: 'Limit to these bundles, comma separated.')]
   #[CLI\Option(name: 'exclude', description: 'Skip these fields, comma separated. Accepts wildcards, such as field_n_metatags*.')]
   #[CLI\Option(name: 'groups', description: 'Add the shared-field groups: fields that sit on exactly the same set of bundles.')]
-  #[CLI\FieldLabels(labels: ['entity_type' => 'Entity type', 'bundle' => 'Bundle', 'field' => 'Field', 'label' => 'Label', 'type' => 'Type', 'cardinality' => 'Cardinality', 'target' => 'Target', 'bundles' => 'Bundles'])]
+  #[CLI\FieldLabels(labels: [
+    'entity_type' => 'Entity type',
+    'bundle' => 'Bundle',
+    'field' => 'Field',
+    'label' => 'Label',
+    'type' => 'Type',
+    'cardinality' => 'Cardinality',
+    'target' => 'Target',
+    'bundles' => 'Bundles',
+  ])]
   #[CLI\DefaultTableFields(fields: ['entity_type', 'bundle', 'field', 'label', 'type', 'cardinality', 'target'])]
   #[CLI\Usage(name: 'drush bcg:fields', description: 'All fields on the active site, as a table.')]
   #[CLI\Usage(name: 'drush bcg:fields --format=json', description: 'Full registry for tools and AI skills.')]
   #[CLI\Usage(name: 'drush bcg:fields --source=dir --dir=themes/contrib/civictheme/config/install', description: 'Read field config from a directory instead of the site.')]
   #[CLI\Usage(name: 'drush bcg:fields --entity-type=paragraph --groups', description: 'Only paragraph fields, with fields grouped by the exact bundles that carry them.')]
-  public function fields(array $options = ['source' => 'site', 'dir' => NULL, 'entity-type' => NULL, 'bundle' => NULL, 'exclude' => NULL, 'groups' => FALSE, 'format' => 'table']): RowsOfFields {
+  public function fields(
+    array $options = [
+      'source' => 'site',
+      'dir' => NULL,
+      'entity-type' => NULL,
+      'bundle' => NULL,
+      'exclude' => NULL,
+      'groups' => FALSE,
+      'format' => 'table',
+    ],
+  ): RowsOfFields {
     $entity_types = $this->list($options['entity-type']) ?: ['block_content', 'media', 'node', 'paragraph'];
     $source = $options['source'] === Layer::SOURCE_DIR ? $this->registryFactory->directorySource((string) $options['dir']) : $this->registryFactory->siteSource();
     $registry = $source->read($entity_types);
@@ -75,7 +95,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
       foreach ($bundle->fields as $field_name) {
         $field = $registry->field($bundle->entityType, $field_name);
 
-        if ($field === NULL || $layer->excludes($field_name)) {
+        if (!$field instanceof Field || $layer->excludes($field_name)) {
           continue;
         }
 
@@ -94,7 +114,16 @@ final class BundleClassGeneratorCommands extends DrushCommands {
 
     if ($options['groups']) {
       foreach ($registry->groups() as $group) {
-        $rows[] = ['entity_type' => $group['entity_type'], 'bundle' => '(group)', 'field' => implode(',', $group['fields']), 'label' => '', 'type' => '', 'cardinality' => '', 'target' => '', 'bundles' => implode(',', $group['bundles'])];
+        $rows[] = [
+          'entity_type' => $group['entity_type'],
+          'bundle' => '(group)',
+          'field' => implode(',', $group['fields']),
+          'label' => '',
+          'type' => '',
+          'cardinality' => '',
+          'target' => '',
+          'bundles' => implode(',', $group['bundles']),
+        ];
       }
     }
 
@@ -102,7 +131,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   }
 
   /**
-   * Write a plan file that describes the bundle class hierarchy modules contain.
+   * Write a plan file of the bundle class hierarchy that modules contain.
    */
   #[CLI\Command(name: 'bundle-class-generator:plan-export', aliases: ['bcg:export'])]
   #[CLI\Argument(name: 'modules', description: 'The modules that own the generated code, comma separated, from upstream to site.')]
@@ -111,7 +140,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Usage(name: 'drush bcg:export ct_entity,do_entity --output=.artifacts/tmp/site.plan.yml', description: 'Write a 2-layer plan, upstream first, for an AI skill to edit.')]
   public function planExport(string $modules, array $options = ['output' => NULL]): int {
     try {
-      $yaml = $this->loader->toYaml($this->runner->export($this->list($modules)));
+      $yaml = $this->planLoader->toYaml($this->planRunner->export($this->list($modules)));
     }
     catch (PlanException $exception) {
       return $this->failure($exception->errors);
@@ -137,7 +166,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
     $errors = [];
 
     try {
-      $this->runner->resolve($this->runner->load($plan));
+      $this->planRunner->resolve($this->planRunner->load($plan));
     }
     catch (PlanException $exception) {
       $errors = $exception->errors;
@@ -174,11 +203,23 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Usage(name: 'drush bcg:generate .artifacts/tmp/site.plan.yml', description: 'Generate every layer the plan names, upstream first.')]
   #[CLI\Usage(name: 'drush bcg:generate .artifacts/tmp/site.plan.yml --layer=do_entity', description: 'Generate 1 layer only.')]
   #[CLI\Usage(name: 'drush bcg:generate .artifacts/tmp/ct_entity.plan.yml --dry-run --diff', description: 'Show what would change without writing.')]
-  #[CLI\Usage(name: 'drush bcg:generate --check ct_entity,do_entity', description: 'CI: rebuild the plan from the modules\' code and fail if any generated file differs.')]
-  public function generate(string $plan, array $options = ['layer' => NULL, 'dry-run' => FALSE, 'diff' => FALSE, 'check' => FALSE, 'prune' => FALSE, 'destination' => NULL, 'templates' => NULL, 'no-tests' => FALSE]): int {
+  #[CLI\Usage(name: 'drush bcg:generate --check ct_entity,do_entity', description: "CI: rebuild the plan from the modules' code and fail if any generated file differs.")]
+  public function generate(
+    string $plan,
+    array $options = [
+      'layer' => NULL,
+      'dry-run' => FALSE,
+      'diff' => FALSE,
+      'check' => FALSE,
+      'prune' => FALSE,
+      'destination' => NULL,
+      'templates' => NULL,
+      'no-tests' => FALSE,
+    ],
+  ): int {
     try {
-      $loaded = $options['check'] ? $this->runner->export($this->list($plan)) : $this->runner->load($plan);
-      $results = $this->runner->compare($loaded, $this->list($options['layer']), $options['destination'], $options['templates'], (bool) $options['prune'], !$options['no-tests']);
+      $loaded = $options['check'] ? $this->planRunner->export($this->list($plan)) : $this->planRunner->load($plan);
+      $results = $this->planRunner->compare($loaded, $this->list($options['layer']), $options['destination'], $options['templates'], (bool) $options['prune'], !$options['no-tests']);
     }
     catch (PlanException | \InvalidArgumentException $exception) {
       return $this->failure($exception instanceof PlanException ? $exception->errors : [$exception->getMessage()]);
@@ -190,7 +231,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
       $this->output()->writeln(sprintf('%s %s/%s', $result->status, $result->module, $result->path));
 
       if ($options['diff'] && ($options['dry-run'] || $options['check'])) {
-        $this->output()->write($this->runner->generator()->diff($result));
+        $this->output()->write($this->planRunner->generator()->diff($result));
       }
     }
 
@@ -201,7 +242,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
     }
 
     if (!$options['dry-run']) {
-      $this->runner->generator()->apply($changes);
+      $this->planRunner->generator()->apply($changes);
     }
 
     $this->output()->writeln(sprintf('%s %d of %d files.', $options['dry-run'] ? 'Would change' : 'Changed', count($changes), count($results)));
@@ -215,7 +256,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Command(name: 'bundle-class-generator:schemes', aliases: ['bcg:schemes'])]
   #[CLI\Usage(name: 'drush bcg:schemes', description: 'List the schemes.')]
   public function schemes(): int {
-    foreach ($this->runner->schemes() as $id => $scheme) {
+    foreach ($this->planRunner->schemes() as $id => $scheme) {
       $this->output()->writeln(sprintf('%s  %s', $id, $scheme->description()));
     }
 
@@ -240,11 +281,25 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Usage(name: 'drush bcg:coverage', description: 'Per-module coverage, then combined coverage per bundle.')]
   #[CLI\Usage(name: 'drush bcg:coverage --check --site-modules=do_entity', description: 'CI: fail on uncovered fields or stale accessors in the site layer.')]
   #[CLI\Usage(name: 'drush bcg:coverage --module=do_entity --show=uncovered', description: 'Only gaps in fields the site layer should cover.')]
-  public function coverage(array $options = ['source' => 'site', 'dir' => NULL, 'module' => NULL, 'entity-type' => NULL, 'bundle' => NULL, 'exclude' => NULL, 'detect' => 'auto', 'show' => 'all', 'check' => FALSE, 'site-modules' => NULL, 'format' => 'table']): int {
+  public function coverage(
+    array $options = [
+      'source' => 'site',
+      'dir' => NULL,
+      'module' => NULL,
+      'entity-type' => NULL,
+      'bundle' => NULL,
+      'exclude' => NULL,
+      'detect' => 'auto',
+      'show' => 'all',
+      'check' => FALSE,
+      'site-modules' => NULL,
+      'format' => 'table',
+    ],
+  ): int {
     $entity_types = $this->list($options['entity-type']) ?: ['block_content', 'media', 'node', 'paragraph'];
     $source = $options['source'] === Layer::SOURCE_DIR ? $this->registryFactory->directorySource((string) $options['dir']) : $this->registryFactory->siteSource();
-    $report = $this->coverage->build($source->read($entity_types), $this->list($options['bundle']), $this->list($options['exclude']), (string) $options['detect'], $this->list($options['site-modules']));
-    $this->output()->write($this->coverage->render($report, (string) $options['format'], $this->list($options['module']), (string) $options['show']));
+    $report = $this->coverageReport->build($source->read($entity_types), $this->list($options['bundle']), $this->list($options['exclude']), (string) $options['detect'], $this->list($options['site-modules']));
+    $this->output()->write($this->coverageReport->render($report, (string) $options['format'], $this->list($options['module']), (string) $options['show']));
 
     return $options['check'] && $report->failures() !== [] ? self::EXIT_FAILURE : self::EXIT_SUCCESS;
   }
@@ -262,9 +317,18 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Usage(name: 'drush bcg:diagram', description: 'Every bundle class as an ASCII tree.')]
   #[CLI\Usage(name: 'drush bcg:diagram --format=mermaid --entity-type=node --output=docs/bundle-classes.mmd', description: 'A Mermaid class diagram of node classes for the docs.')]
   #[CLI\Usage(name: 'drush bcg:diagram --bundle=project --methods', description: '1 class with its interfaces, traits and every method.')]
-  public function diagram(array $options = ['format' => 'ascii', 'entity-type' => NULL, 'bundle' => NULL, 'module' => NULL, 'methods' => FALSE, 'output' => NULL]): int {
+  public function diagram(
+    array $options = [
+      'format' => 'ascii',
+      'entity-type' => NULL,
+      'bundle' => NULL,
+      'module' => NULL,
+      'methods' => FALSE,
+      'output' => NULL,
+    ],
+  ): int {
     $entity_types = $this->list($options['entity-type']) ?: ['block_content', 'media', 'node', 'paragraph'];
-    $diagram = $this->diagram->render($entity_types, $this->list($options['bundle']), $this->list($options['module']), (bool) $options['methods'], (string) $options['format']);
+    $diagram = $this->diagramBuilder->render($entity_types, $this->list($options['bundle']), $this->list($options['module']), (bool) $options['methods'], (string) $options['format']);
 
     if ($options['output'] === NULL) {
       $this->output()->write($diagram);
@@ -285,15 +349,22 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Option(name: 'format', description: 'Output format: table, json or markdown.')]
   #[CLI\Usage(name: 'drush bcg:migration ct_entity', description: 'Every bundle where an existing class still wins over ct_entity.')]
   #[CLI\Usage(name: 'drush bcg:migration ct_entity --bundle=page --format=markdown', description: 'The cut-over checklist for 1 bundle.')]
-  public function migrationReport(string $module, array $options = ['entity-type' => NULL, 'bundle' => NULL, 'format' => 'table']): int {
+  public function migrationReport(
+    string $module,
+    array $options = [
+      'entity-type' => NULL,
+      'bundle' => NULL,
+      'format' => 'table',
+    ],
+  ): int {
     try {
-      $entries = $this->migration->build($module, $this->runner->modulePath($module), $this->list($options['entity-type']), $this->list($options['bundle']));
+      $entries = $this->migrationReport->build($module, $this->planRunner->modulePath($module), $this->list($options['entity-type']), $this->list($options['bundle']));
     }
     catch (\InvalidArgumentException $exception) {
       return $this->failure([$exception->getMessage()]);
     }
 
-    $this->output()->write($this->migration->render($entries, (string) $options['format']));
+    $this->output()->write($this->migrationReport->render($entries, (string) $options['format']));
 
     return self::EXIT_SUCCESS;
   }

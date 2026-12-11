@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator\Analysis;
 
+use Drupal\bundle_class_generator\Registry\Field;
+use Drupal\bundle_class_generator\Plan\Naming;
 use Drupal\bundle_class_generator\Plan\PlanExporter;
 use Drupal\bundle_class_generator\Registry\FieldRegistry;
 use Drupal\Core\Extension\ModuleExtensionList;
@@ -11,11 +13,11 @@ use Drupal\Core\Extension\ModuleExtensionList;
 /**
  * Reports which module covers each field of each bundle.
  */
-final class CoverageReport {
+final readonly class CoverageReport {
 
   public function __construct(
-    protected readonly ClassInspector $inspector,
-    protected readonly ModuleExtensionList $moduleList,
+    protected ClassInspector $classInspector,
+    protected ModuleExtensionList $moduleExtensionList,
   ) {}
 
   /**
@@ -35,7 +37,7 @@ final class CoverageReport {
    */
   public function build(FieldRegistry $registry, array $bundles, array $exclude, string $detect, array $site_modules): CoverageResult {
     $exclude = [...$exclude, ...$this->layerExclusions()];
-    $classes = $this->inspector->bundleClasses(array_keys($registry->entityTypes()), $bundles);
+    $classes = $this->classInspector->bundleClasses(array_keys($registry->entityTypes()), $bundles);
     $rows = [];
 
     foreach ($registry->bundles() as $bundle) {
@@ -44,10 +46,10 @@ final class CoverageReport {
       }
 
       $class = $classes[$bundle->entityType][$bundle->name] ?? '';
-      $known = array_map(static fn($field): string => $field->name, $registry->fields($bundle->entityType));
+      $known = array_map(static fn(Field $field): string => $field->name, $registry->fields($bundle->entityType));
       $reads = [];
 
-      foreach ($class === '' ? [] : $this->inspector->accessors($class, $detect) as $accessor) {
+      foreach ($class === '' ? [] : $this->classInspector->accessors($class, $detect) as $accessor) {
         // A parsed read counts only when it names a field of the entity type,
         // so base fields such as 'title' are not taken for stale accessors.
         if ($accessor->marked || in_array($accessor->field, $known, TRUE)) {
@@ -81,7 +83,7 @@ final class CoverageReport {
    * @param \Drupal\bundle_class_generator\Analysis\CoverageResult $result
    *   The result.
    * @param string $format
-   *   'table', 'markdown' or 'json'.
+   *   The output format: 'table', 'markdown' or 'json'.
    * @param list<string> $modules
    *   Modules to keep in the per-module section, or an empty list for all.
    * @param string $show
@@ -113,7 +115,9 @@ final class CoverageReport {
     $totals = $result->totals();
 
     if ($format === 'json') {
-      return json_encode(['modules' => $per_module, 'bundles' => $rows, 'totals' => $totals, 'failures' => $result->failures()], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+      $data = ['modules' => $per_module, 'bundles' => $rows, 'totals' => $totals, 'failures' => $result->failures()];
+
+      return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
     }
 
     $markdown = $format === 'markdown';
@@ -121,7 +125,13 @@ final class CoverageReport {
 
     foreach ($per_module as $module => $fields) {
       $output .= ($markdown ? '### ' : '') . $module . "\n\n";
-      $output .= TextTable::render(['Field', 'Bundles'], array_map(static fn(string $field, array $bundles): array => [$field, implode(', ', array_unique($bundles))], array_keys($fields), $fields), $markdown) . "\n";
+      $table = [];
+
+      foreach ($fields as $field => $bundles) {
+        $table[] = [$field, implode(', ', array_unique($bundles))];
+      }
+
+      $output .= TextTable::render(['Field', 'Bundles'], $table, $markdown) . "\n";
     }
 
     $output .= $markdown ? "## Coverage per bundle\n\n" : "Coverage per bundle\n\n";
@@ -169,13 +179,7 @@ final class CoverageReport {
    *   Field names or patterns with '*'.
    */
   protected function matches(string $field_name, array $patterns): bool {
-    foreach ($patterns as $pattern) {
-      if (fnmatch($pattern, $field_name)) {
-        return TRUE;
-      }
-    }
-
-    return FALSE;
+    return Naming::matches($field_name, $patterns);
   }
 
   /**
@@ -187,7 +191,7 @@ final class CoverageReport {
   protected function layerExclusions(): array {
     $exclude = [];
 
-    foreach ($this->moduleList->getAllInstalledInfo() as $info) {
+    foreach ($this->moduleExtensionList->getAllInstalledInfo() as $info) {
       $settings = $info[PlanExporter::INFO_KEY] ?? NULL;
 
       if (is_array($settings) && is_array($settings['exclude'] ?? NULL)) {

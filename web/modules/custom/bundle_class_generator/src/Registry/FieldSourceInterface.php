@@ -17,6 +17,8 @@ interface FieldSourceInterface {
    *
    * @throws \RuntimeException
    *   When the source cannot be read.
+   * @throws \InvalidArgumentException
+   *   When an entity type does not exist.
    */
   public function read(array $entity_type_ids): FieldRegistry;
 

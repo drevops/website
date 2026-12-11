@@ -176,25 +176,25 @@ class MigrationReportTest extends UnitTestCase {
       [$entry, $quiet],
       'table',
       "node.page: Drupal\\legacy\\Page (legacy) -> Drupal\\generated\\Page\n\n"
-      . 'Method   Fields            Replacement' . "\n"
-      . str_repeat('-', 7) . '  ' . str_repeat('-', 16) . '  ' . str_repeat('-', 32) . "\n"
-      . 'getA()   field_a, field_b  getA()' . "\n"
-      . 'build()' . str_repeat(' ', 20) . $none . "\n"
-      . "[collision] [TEST] collision\n[call site] [TEST] call site\n\n"
-      . "node.article: Drupal\\legacy\\Page (legacy) -> Drupal\\generated\\Page\n\n"
-      . 'Method   Fields            Replacement' . "\n"
-      . str_repeat('-', 7) . '  ' . str_repeat('-', 16) . '  ' . str_repeat('-', 32) . "\n"
-      . 'getA()   field_a, field_b  getA()' . "\n"
-      . 'build()' . str_repeat(' ', 20) . $none . "\n\n",
+        . 'Method   Fields            Replacement' . "\n"
+        . str_repeat('-', 7) . '  ' . str_repeat('-', 16) . '  ' . str_repeat('-', 32) . "\n"
+        . 'getA()   field_a, field_b  getA()' . "\n"
+        . 'build()' . str_repeat(' ', 20) . $none . "\n"
+        . "[collision] [TEST] collision\n[call site] [TEST] call site\n\n"
+        . "node.article: Drupal\\legacy\\Page (legacy) -> Drupal\\generated\\Page\n\n"
+        . 'Method   Fields            Replacement' . "\n"
+        . str_repeat('-', 7) . '  ' . str_repeat('-', 16) . '  ' . str_repeat('-', 32) . "\n"
+        . 'getA()   field_a, field_b  getA()' . "\n"
+        . 'build()' . str_repeat(' ', 20) . $none . "\n\n",
     ];
     yield 'markdown' => [
       [$entry],
       'markdown',
       "## node.page: Drupal\\legacy\\Page (legacy) -> Drupal\\generated\\Page\n\n"
-      . "| Method | Fields | Replacement |\n|---|---|---|\n"
-      . "| getA() | field_a, field_b | getA() |\n"
-      . '| build() |  | ' . $none . " |\n"
-      . "[collision] [TEST] collision\n[call site] [TEST] call site\n\n",
+        . "| Method | Fields | Replacement |\n|---|---|---|\n"
+        . "| getA() | field_a, field_b | getA() |\n"
+        . '| build() |  | ' . $none . " |\n"
+        . "[collision] [TEST] collision\n[call site] [TEST] call site\n\n",
     ];
     yield 'json' => [[$quiet], 'json', json_encode([$quiet], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n"];
     yield 'json, no entries' => [[], 'json', "[]\n"];
@@ -236,7 +236,7 @@ class MigrationReportTest extends UnitTestCase {
     // Assert.
     $this->assertNotEmpty($first);
     $this->assertSame($first, $second);
-    $this->assertSame([], array_filter(array_keys($first), static fn(string $path): bool => str_contains($path, '/node_modules/')));
+    $this->assertSame([], array_filter(array_keys($first), static fn(int|string $path): bool => str_contains((string) $path, '/node_modules/')));
   }
 
   /**

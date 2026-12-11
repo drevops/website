@@ -20,7 +20,7 @@ use Twig\Loader\FilesystemLoader;
  * The generator makes no decisions: the same files and variables always
  * render the same content.
  */
-final class Generator {
+final readonly class Generator {
 
   /**
    * The marker every generated file carries.
@@ -30,16 +30,16 @@ final class Generator {
   /**
    * The directories pruning looks for generated files in.
    */
-  protected const array PRUNE_DIRECTORIES = ['src', 'tests/src'];
+  private const array PRUNE_DIRECTORIES = ['src', 'tests/src'];
 
   /**
    * The directory holding the module's templates.
    */
-  protected readonly string $templateDirectory;
+  protected string $templateDirectory;
 
   public function __construct(
     ?string $template_directory = NULL,
-    protected readonly Filesystem $filesystem = new Filesystem(),
+    protected Filesystem $filesystem = new Filesystem(),
   ) {
     $this->templateDirectory = $template_directory ?? dirname(__DIR__, 2) . '/templates';
   }

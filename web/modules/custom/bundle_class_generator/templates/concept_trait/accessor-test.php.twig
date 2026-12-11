@@ -11,13 +11,13 @@
 {% set a = r.a %}
 {% set kind = 'accessor/' ~ a.kind ~ '.twig' %}
 {% if block('test_' ~ name, kind) is defined %}
-{% set line = block('test_' ~ name, kind)|trim("\n") %}
+{% set line = block('test_' ~ name, kind)|trim('\n') %}
 {% if line %}
 {% set lines = lines|merge([line]) %}
 {% endif %}
 {% endif %}
 {% endfor %}
-{% set rows_by = rows_by|merge({(name): lines|join("\n")}) %}
+{% set rows_by = rows_by|merge({(name): lines|join('\n')}) %}
 {% endfor %}
 {% set has = {
   value: rows_by.value != '',

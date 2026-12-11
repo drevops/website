@@ -7,7 +7,7 @@ namespace Drupal\bundle_class_generator\Plan;
 /**
  * A concept with the field behind each of its methods.
  */
-final class ResolvedConcept {
+final readonly class ResolvedConcept {
 
   /**
    * Constructs the resolved concept.
@@ -22,10 +22,10 @@ final class ResolvedConcept {
    *   The accessors in method order, keyed by entity type ID.
    */
   public function __construct(
-    public readonly Concept $concept,
-    public readonly string $module,
-    public readonly bool $manual,
-    public readonly array $accessors,
+    public Concept $concept,
+    public string $module,
+    public bool $manual,
+    public array $accessors,
   ) {}
 
 }

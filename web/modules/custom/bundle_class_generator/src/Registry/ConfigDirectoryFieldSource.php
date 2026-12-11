@@ -9,11 +9,11 @@ use Drupal\Component\Serialization\Yaml;
 /**
  * Reads bundles and fields from exported or shipped configuration files.
  */
-final class ConfigDirectoryFieldSource implements FieldSourceInterface {
+final readonly class ConfigDirectoryFieldSource implements FieldSourceInterface {
 
   public function __construct(
-    protected readonly string $directory,
-    protected readonly EntityTypeResolverInterface $resolver,
+    protected string $directory,
+    protected EntityTypeResolverInterface $entityTypeResolver,
   ) {}
 
   /**
@@ -31,7 +31,7 @@ final class ConfigDirectoryFieldSource implements FieldSourceInterface {
     $fields = [];
 
     foreach ($entity_type_ids as $entity_type_id) {
-      $entity_type = $this->resolver->entityType($entity_type_id);
+      $entity_type = $this->entityTypeResolver->entityType($entity_type_id);
       $entity_types[] = $entity_type;
       $instances = $this->instances($names, $entity_type_id);
 
@@ -53,7 +53,7 @@ final class ConfigDirectoryFieldSource implements FieldSourceInterface {
           (string) ($storage['type'] ?? ''),
           (int) ($storage['cardinality'] ?? 1),
           $target_type,
-          $target_type === NULL ? NULL : $this->resolver->targetInterface($target_type),
+          $target_type === NULL ? NULL : $this->entityTypeResolver->targetInterface($target_type),
           array_keys($instances[$field_name]),
         );
       }

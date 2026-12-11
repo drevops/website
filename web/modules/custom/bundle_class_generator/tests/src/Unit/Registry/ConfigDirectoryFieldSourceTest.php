@@ -10,7 +10,6 @@ use Drupal\bundle_class_generator\Registry\EntityTypeInfo;
 use Drupal\bundle_class_generator\Registry\EntityTypeResolverInterface;
 use Drupal\bundle_class_generator\Registry\Field;
 use Drupal\Component\Serialization\Yaml;
-use Drupal\Core\Entity\EntityInterface;
 use Drupal\file\FileInterface;
 use Drupal\node\Entity\Node;
 use Drupal\node\NodeInterface;

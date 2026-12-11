@@ -29,7 +29,7 @@ final class FieldReadParser {
   /**
    * Methods whose first string argument names a field.
    */
-  protected const string METHODS = '/^(get|set|hasField|getField[A-Za-z]*)$/';
+  private const string METHODS = '/^(get|set|hasField|getField[A-Za-z]*)$/';
 
   /**
    * Lists the field names a method body refers to.

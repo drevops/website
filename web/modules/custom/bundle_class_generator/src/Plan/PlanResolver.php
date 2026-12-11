@@ -47,11 +47,23 @@ final class PlanResolver {
       $resolved[] = $this->resolveLayer($layer, $registry, $resolved);
     }
 
-    if ($this->errors !== []) {
-      throw new PlanException(array_values(array_unique($this->errors)));
+    $errors = $this->collectedErrors();
+
+    if ($errors !== []) {
+      throw new PlanException($errors);
     }
 
     return $resolved;
+  }
+
+  /**
+   * Gets the problems found, each once, in the order they were found.
+   *
+   * @return list<string>
+   *   The problems.
+   */
+  protected function collectedErrors(): array {
+    return array_values(array_unique($this->errors));
   }
 
   /**
@@ -94,7 +106,7 @@ final class PlanResolver {
       foreach ($registry->bundles($entity_type_id) as $bundle) {
         $parent = $this->lowerClass($bundle, $lower);
 
-        if ($parent === NULL) {
+        if (!$parent instanceof ResolvedBundle) {
           $bundles[] = $this->resolveBundle($layer, $registry, $bundle, $available, NULL);
           continue;
         }
@@ -151,7 +163,7 @@ final class PlanResolver {
         foreach ($by_type as $entity_type_id => $field_name) {
           $field = $registry->field($entity_type_id, $field_name);
 
-          if ($field === NULL) {
+          if (!$field instanceof Field) {
             $this->errors[] = sprintf("Concept %s names %s.%s, which the source of layer %s does not ship. Remove it from the concept.", $name, $entity_type_id, $field_name, $layer->module);
             continue;
           }
@@ -275,7 +287,7 @@ final class PlanResolver {
     foreach (array_diff($fields, $covered) as $field_name) {
       $field = $registry->field($bundle->entityType, $field_name);
 
-      if ($field === NULL) {
+      if (!$field instanceof Field) {
         continue;
       }
 
@@ -337,7 +349,7 @@ final class PlanResolver {
       }
     }
 
-    return $bundle->parent === NULL ? $fields : [...$fields, ...$this->coveredFields($bundle->parent)];
+    return $bundle->parent instanceof ResolvedBundle ? [...$fields, ...$this->coveredFields($bundle->parent)] : $fields;
   }
 
   /**
@@ -347,7 +359,7 @@ final class PlanResolver {
    *   The concepts.
    */
   protected function usedConcepts(ResolvedBundle $bundle): array {
-    return $bundle->parent === NULL ? $bundle->concepts : [...$bundle->concepts, ...$this->usedConcepts($bundle->parent)];
+    return $bundle->parent instanceof ResolvedBundle ? [...$bundle->concepts, ...$this->usedConcepts($bundle->parent)] : $bundle->concepts;
   }
 
   /**

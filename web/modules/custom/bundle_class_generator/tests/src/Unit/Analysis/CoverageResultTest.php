@@ -20,7 +20,7 @@ class CoverageResultTest extends UnitTestCase {
   /**
    * Tests listing failures and counting rows per status.
    *
-   * @param list<array<string, mixed>> $rows
+   * @param list<array{entity_type: string, bundle: string, class: string, field: string, status: string, accessors: list<string>, modules: list<string>}> $rows
    *   The rows.
    * @param list<string> $site_modules
    *   The site modules.

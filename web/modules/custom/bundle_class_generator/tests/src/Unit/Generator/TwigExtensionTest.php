@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\bundle_class_generator\Unit\Generator;
 
+use Drupal\bundle_class_generator\Attribute\ReadsField;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\link\LinkItemInterface;
 use Drupal\bundle_class_generator\Generator\TwigExtension;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -25,7 +28,7 @@ class TwigExtensionTest extends UnitTestCase {
    */
   public function testGetFilters(): void {
     // Act.
-    $filters = (new TwigExtension())->getFilters();
+    $filters = new TwigExtension()->getFilters();
 
     // Assert.
     $this->assertSame(['bcg_wrap', 'bcg_sentence', 'bcg_sort_imports'], array_map(static fn(TwigFilter $filter): string => $filter->getName(), $filters));
@@ -78,7 +81,7 @@ class TwigExtensionTest extends UnitTestCase {
    */
   public static function dataProviderSortImports(): \Iterator {
     yield 'empty' => [[], []];
-    yield 'case-insensitive order' => [['Drupal\link\LinkItemInterface', 'Drupal\Core\Entity\EntityInterface', 'Drupal\bundle_class_generator\Attribute\ReadsField'], ['Drupal\bundle_class_generator\Attribute\ReadsField', 'Drupal\Core\Entity\EntityInterface', 'Drupal\link\LinkItemInterface']];
+    yield 'case-insensitive order' => [[LinkItemInterface::class, EntityInterface::class, ReadsField::class], [ReadsField::class, EntityInterface::class, LinkItemInterface::class]];
     yield 'duplicates removed and reindexed' => [['B', 'A', 'B', 'A'], ['A', 'B']];
     yield 'aliases kept' => [['Drupal\node\NodeInterface as UpstreamNodeInterface', 'Drupal\ct\Page'], ['Drupal\ct\Page', 'Drupal\node\NodeInterface as UpstreamNodeInterface']];
   }

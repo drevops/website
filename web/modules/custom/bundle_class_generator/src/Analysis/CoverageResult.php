@@ -7,7 +7,7 @@ namespace Drupal\bundle_class_generator\Analysis;
 /**
  * The field coverage of a set of bundles.
  */
-final class CoverageResult {
+final readonly class CoverageResult {
 
   /**
    * A field with at least 1 accessor.
@@ -33,13 +33,13 @@ final class CoverageResult {
    * Constructs the result.
    *
    * @param list<array{entity_type: string, bundle: string, class: string, field: string, status: string, accessors: list<string>, modules: list<string>}> $rows
-   *   1 row per field of each bundle, then 1 per stale field.
+   *   The rows: 1 per field of each bundle, then 1 per stale field.
    * @param list<string> $siteModules
    *   Modules whose stale accessors are errors.
    */
   public function __construct(
-    public readonly array $rows,
-    public readonly array $siteModules,
+    public array $rows,
+    public array $siteModules,
   ) {}
 
   /**

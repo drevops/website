@@ -9,7 +9,7 @@ use Drupal\bundle_class_generator\Registry\FieldRegistry;
 /**
  * A layer with its concepts and bundle classes resolved against its source.
  */
-final class ResolvedLayer {
+final readonly class ResolvedLayer {
 
   /**
    * Constructs the resolved layer.
@@ -24,10 +24,10 @@ final class ResolvedLayer {
    *   The bundle classes the layer generates.
    */
   public function __construct(
-    public readonly Layer $layer,
-    public readonly FieldRegistry $registry,
-    public readonly array $concepts,
-    public readonly array $bundles,
+    public Layer $layer,
+    public FieldRegistry $registry,
+    public array $concepts,
+    public array $bundles,
   ) {}
 
 }

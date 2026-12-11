@@ -21,6 +21,7 @@ use Drupal\user\UserInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * Tests the entity type resolver.
@@ -183,10 +184,13 @@ class EntityTypeResolverTest extends UnitTestCase {
    *   The original entity class.
    * @param string $label
    *   The singular label.
+   *
+   * @return \Drupal\Core\Entity\EntityTypeInterface&\PHPUnit\Framework\MockObject\MockObject
+   *   The definition mock.
    */
-  protected function definition(string $interface, string $class, string $label): EntityTypeInterface {
+  protected function definition(string $interface, string $class, string $label): EntityTypeInterface&MockObject {
     $definition = $this->createMock($interface);
-    $definition->method('getOriginalClass')->willReturn($class);
+    $definition->method('getDecoratedClasses')->willReturn([$class]);
     $definition->method('getSingularLabel')->willReturn($label);
 
     return $definition;

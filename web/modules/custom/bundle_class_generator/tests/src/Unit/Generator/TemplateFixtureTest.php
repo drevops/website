@@ -4,6 +4,26 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\bundle_class_generator\Unit\Generator;
 
+use Drupal\node\Entity\Node;
+use Drupal\ct_entity\Entity\FieldTrait;
+use Drupal\ct_entity\Entity\BundleGuardTrait;
+use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\node\NodeInterface;
+use Drupal\ct_entity\Entity\Node\Page;
+use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\ct_entity\Entity\SummaryFieldInterface;
+use Drupal\Core\Entity\Attribute\Bundle;
+use Drupal\taxonomy\TermInterface;
+use Drupal\bundle_class_generator\Attribute\ReadsField;
+use Drupal\user\UserInterface;
+use Drupal\link\LinkItemInterface;
+use Drupal\image\Plugin\Field\FieldType\ImageItem;
+use Drupal\file\FileInterface;
+use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
+use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\bundle_class_generator\Generator\Generator;
 use Drupal\bundle_class_generator\Scheme\ConceptTraitScheme;
 use Drupal\bundle_class_generator\Scheme\GeneratedFile;
@@ -74,7 +94,7 @@ class TemplateFixtureTest extends UnitTestCase {
       'concept-interface.php.twig',
       [
         'namespace' => 'Drupal\ct_entity\Entity',
-        'imports' => ['Drupal\Core\Datetime\DrupalDateTime', 'Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem', 'Drupal\file\FileInterface', 'Drupal\image\Plugin\Field\FieldType\ImageItem', 'Drupal\link\LinkItemInterface', 'Drupal\node\NodeInterface as UpstreamNodeInterface', 'Drupal\user\UserInterface'],
+        'imports' => [DrupalDateTime::class, DateRangeItem::class, FileInterface::class, ImageItem::class, LinkItemInterface::class, 'Drupal\node\NodeInterface as UpstreamNodeInterface', UserInterface::class],
         'description' => 'example',
         'entity_words' => ['content items', 'paragraphs'],
         'name' => 'Example',
@@ -87,7 +107,7 @@ class TemplateFixtureTest extends UnitTestCase {
       'concept-trait.php.twig',
       [
         'namespace' => 'Drupal\ct_entity\Entity\Node',
-        'imports' => ['Drupal\bundle_class_generator\Attribute\ReadsField', 'Drupal\Core\Datetime\DrupalDateTime', 'Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem', 'Drupal\file\FileInterface', 'Drupal\image\Plugin\Field\FieldType\ImageItem', 'Drupal\link\LinkItemInterface', 'Drupal\node\NodeInterface as UpstreamNodeInterface', 'Drupal\taxonomy\TermInterface', 'Drupal\user\UserInterface'],
+        'imports' => [ReadsField::class, DrupalDateTime::class, DateRangeItem::class, FileInterface::class, ImageItem::class, LinkItemInterface::class, 'Drupal\node\NodeInterface as UpstreamNodeInterface', TermInterface::class, UserInterface::class],
         'description' => 'example',
         'entity_words' => 'content items',
         'interface' => '\Drupal\ct_entity\Entity\ExampleFieldInterface',
@@ -101,7 +121,7 @@ class TemplateFixtureTest extends UnitTestCase {
     yield 'bundle class with attribute and every kind' => [
       'bundle-class.php.twig',
       self::bundleClassVariables([
-        'imports' => ['Drupal\bundle_class_generator\Attribute\ReadsField', 'Drupal\Core\Datetime\DrupalDateTime', 'Drupal\Core\Entity\Attribute\Bundle', 'Drupal\ct_entity\Entity\SummaryFieldInterface', 'Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem', 'Drupal\file\FileInterface', 'Drupal\image\Plugin\Field\FieldType\ImageItem', 'Drupal\link\LinkItemInterface', 'Drupal\node\NodeInterface as UpstreamNodeInterface', 'Drupal\taxonomy\TermInterface', 'Drupal\user\UserInterface'],
+        'imports' => [ReadsField::class, DrupalDateTime::class, Bundle::class, SummaryFieldInterface::class, DateRangeItem::class, FileInterface::class, ImageItem::class, LinkItemInterface::class, 'Drupal\node\NodeInterface as UpstreamNodeInterface', TermInterface::class, UserInterface::class],
         'attribute' => TRUE,
         'interfaces' => ['HeadingFieldInterface', 'SummaryFieldInterface'],
         'traits' => ['HeadingFieldTrait', 'SummaryFieldTrait', 'PageExtraTrait'],
@@ -113,7 +133,7 @@ class TemplateFixtureTest extends UnitTestCase {
     yield 'bundle class filled in with wrapped interfaces' => [
       'bundle-class.php.twig',
       self::bundleClassVariables([
-        'imports' => ['Drupal\bundle_class_generator\Attribute\ReadsField'],
+        'imports' => [ReadsField::class],
         'interfaces' => ['BannerContentFieldInterface', 'BannerFieldInterface', 'ComponentsFieldInterface', 'HideTagsFieldInterface', 'LastUpdatedFieldInterface'],
         'implements_inline' => FALSE,
         'traits' => ['BannerContentFieldTrait', 'BannerFieldTrait', 'ComponentsFieldTrait', 'HideTagsFieldTrait', 'LastUpdatedFieldTrait'],
@@ -126,7 +146,7 @@ class TemplateFixtureTest extends UnitTestCase {
       'bundle-class.php.twig',
       self::bundleClassVariables([
         'namespace' => 'Drupal\do_entity\Entity\Node',
-        'imports' => ['Drupal\Core\Entity\Attribute\Bundle', 'Drupal\ct_entity\Entity\Node\Page as CtEntityPage'],
+        'imports' => [Bundle::class, 'Drupal\ct_entity\Entity\Node\Page as CtEntityPage'],
         'attribute' => TRUE,
         'parent' => 'CtEntityPage',
         'bundle' => '',
@@ -138,7 +158,7 @@ class TemplateFixtureTest extends UnitTestCase {
       'bundle-class.php.twig',
       self::bundleClassVariables([
         'namespace' => 'Drupal\do_entity\Entity\Node',
-        'imports' => ['Drupal\bundle_class_generator\Attribute\ReadsField', 'Drupal\ct_entity\Entity\Node\Page as CtEntityPage'],
+        'imports' => [ReadsField::class, 'Drupal\ct_entity\Entity\Node\Page as CtEntityPage'],
         'parent' => 'CtEntityPage',
         'bundle' => '',
         'accessors' => [self::accessor('int', 'field_do_rating', 'Rating', 'Rating')],
@@ -150,7 +170,7 @@ class TemplateFixtureTest extends UnitTestCase {
       'bundle-info-alter-hook.php.twig',
       [
         'namespace' => 'Drupal\ct_entity\Hook',
-        'imports' => ['Drupal\Core\Hook\Attribute\Hook', 'Drupal\ct_entity\Entity\Node\Page', 'Drupal\ct_entity\Entity\Paragraph\Card', 'Drupal\ct_entity\Entity\Paragraph\Page as ParagraphPage'],
+        'imports' => [Hook::class, Page::class, 'Drupal\ct_entity\Entity\Paragraph\Card', 'Drupal\ct_entity\Entity\Paragraph\Page as ParagraphPage'],
         'module' => 'ct_entity',
         'class_map' => ['node' => ['Page'], 'paragraph' => ['Card', 'ParagraphPage']],
       ],
@@ -161,7 +181,7 @@ class TemplateFixtureTest extends UnitTestCase {
       'accessor-test.php.twig',
       [
         'namespace' => 'Drupal\Tests\ct_entity\Unit',
-        'imports' => ['Drupal\ct_entity\Entity\Node\Page as NodePage', 'Drupal\node\NodeInterface', 'Drupal\taxonomy\TermInterface', 'Drupal\user\UserInterface'],
+        'imports' => ['Drupal\ct_entity\Entity\Node\Page as NodePage', NodeInterface::class, TermInterface::class, UserInterface::class],
         'module' => 'ct_entity',
         'class_name' => 'CtEntityFieldAccessorTest',
         'covers' => ['NodePage'],
@@ -190,7 +210,7 @@ class TemplateFixtureTest extends UnitTestCase {
       'scaffold/field-trait.php.twig',
       [
         'namespace' => 'Drupal\ct_entity\Entity',
-        'imports' => ['Drupal\Core\Datetime\DrupalDateTime', 'Drupal\Core\Entity\EntityInterface', 'Drupal\Core\Field\EntityReferenceFieldItemListInterface', 'Drupal\Core\Field\FieldItemListInterface', 'Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface', 'Drupal\link\LinkItemInterface'],
+        'imports' => [DrupalDateTime::class, EntityInterface::class, EntityReferenceFieldItemListInterface::class, FieldItemListInterface::class, DateTimeItemInterface::class, LinkItemInterface::class],
       ],
       'scaffold-field-trait',
     ];
@@ -217,7 +237,7 @@ class TemplateFixtureTest extends UnitTestCase {
       'scaffold/abstract-base.php.twig',
       [
         'namespace' => 'Drupal\ct_entity\Entity\Node',
-        'imports' => ['Drupal\ct_entity\Entity\BundleGuardTrait', 'Drupal\ct_entity\Entity\FieldTrait', 'Drupal\node\Entity\Node'],
+        'imports' => [BundleGuardTrait::class, FieldTrait::class, Node::class],
         'label' => 'content item',
         'name' => 'AbstractNode',
         'core_class' => 'Node',
@@ -254,7 +274,7 @@ class TemplateFixtureTest extends UnitTestCase {
    * Data provider for testAccessorKind.
    */
   public static function dataProviderAccessorKind(): \Iterator {
-    $imports = ['Drupal\bundle_class_generator\Attribute\ReadsField', 'Drupal\Core\Datetime\DrupalDateTime', 'Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem', 'Drupal\file\FileInterface', 'Drupal\image\Plugin\Field\FieldType\ImageItem', 'Drupal\link\LinkItemInterface', 'Drupal\node\NodeInterface as UpstreamNodeInterface', 'Drupal\taxonomy\TermInterface', 'Drupal\user\UserInterface'];
+    $imports = [ReadsField::class, DrupalDateTime::class, DateRangeItem::class, FileInterface::class, ImageItem::class, LinkItemInterface::class, 'Drupal\node\NodeInterface as UpstreamNodeInterface', TermInterface::class, UserInterface::class];
 
     foreach (self::allAccessors() as $accessor) {
       $label = $accessor['kind'] . ' ' . $accessor['field'];
@@ -304,7 +324,7 @@ class TemplateFixtureTest extends UnitTestCase {
     $this->expectExceptionMessage('Block "ids" on template "accessor/entity.twig" does not exist');
 
     // Act.
-    $this->render('concept-interface.php.twig', ['namespace' => 'Drupal\ct_entity\Entity', 'imports' => [], 'description' => 'example', 'entity_words' => ['content items'], 'name' => 'Example', 'accessors' => [self::accessor('entity', 'field_author', 'Author', 'Author', 'AuthorId', 'UserInterface', '\Drupal\user\UserInterface')]]);
+    $this->render('concept-interface.php.twig', ['namespace' => 'Drupal\ct_entity\Entity', 'imports' => [], 'description' => 'example', 'entity_words' => ['content items'], 'name' => 'Example', 'accessors' => [self::accessor('entity', 'field_author', 'Author', 'Author', 'AuthorId', 'UserInterface', '\\' . UserInterface::class)]]);
   }
 
   /**
@@ -316,7 +336,7 @@ class TemplateFixtureTest extends UnitTestCase {
    *   The template variables.
    */
   protected function render(string $template, array $variables): string {
-    $results = (new Generator())->compare(new ConceptTraitScheme(), [new GeneratedFile('ct_entity', 'src/Rendered.php', $template, $variables)], ['ct_entity' => vfsStream::url('root/ct_entity')]);
+    $results = new Generator()->compare(new ConceptTraitScheme(), [new GeneratedFile('ct_entity', 'src/Rendered.php', $template, $variables)], ['ct_entity' => vfsStream::url('root/ct_entity')]);
 
     return $results[0]->new;
   }
@@ -326,7 +346,7 @@ class TemplateFixtureTest extends UnitTestCase {
    */
   protected function assertPhpParses(string $code): void {
     try {
-      token_get_all($code, TOKEN_PARSE);
+      $this->assertNotEmpty(token_get_all($code, TOKEN_PARSE));
     }
     catch (\ParseError $error) {
       $this->fail(sprintf('The rendered code does not parse: %s on line %d.', $error->getMessage(), $error->getLine()));
@@ -381,10 +401,10 @@ class TemplateFixtureTest extends UnitTestCase {
       self::accessor('date', 'field_c_date', 'Date', 'Date'),
       self::accessor('daterange', 'field_c_period', 'Period', 'Period'),
       self::accessor('image', 'field_c_image', 'Image', 'Image'),
-      self::accessor('entity', 'field_c_author', 'Author', 'Author', NULL, 'UserInterface', '\Drupal\user\UserInterface'),
-      self::accessor('entity', 'field_c_parent', 'ParentPage', 'Parent page', NULL, 'UpstreamNodeInterface', '\Drupal\node\NodeInterface'),
-      self::accessor('entities', 'field_c_topics', 'Topics', 'Topics', NULL, 'TermInterface', '\Drupal\taxonomy\TermInterface'),
-      self::accessor('entities', 'field_c_related', 'Related', 'Related', 'RelatedIds', 'UpstreamNodeInterface', '\Drupal\node\NodeInterface'),
+      self::accessor('entity', 'field_c_author', 'Author', 'Author', NULL, 'UserInterface', '\\' . UserInterface::class),
+      self::accessor('entity', 'field_c_parent', 'ParentPage', 'Parent page', NULL, 'UpstreamNodeInterface', '\\' . NodeInterface::class),
+      self::accessor('entities', 'field_c_topics', 'Topics', 'Topics', NULL, 'TermInterface', '\\' . TermInterface::class),
+      self::accessor('entities', 'field_c_related', 'Related', 'Related', 'RelatedIds', 'UpstreamNodeInterface', '\\' . NodeInterface::class),
     ];
   }
 

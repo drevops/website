@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator;
 
+use Drupal\bundle_class_generator\Plan\Layer;
 use Drupal\bundle_class_generator\Generator\FileResult;
 use Drupal\bundle_class_generator\Generator\Generator;
 use Drupal\bundle_class_generator\Plan\Plan;
@@ -20,16 +21,16 @@ use Drupal\Core\Extension\ModuleExtensionList;
 /**
  * Runs a plan through resolution, the scheme and the generator.
  */
-final class PlanRunner {
+final readonly class PlanRunner {
 
   public function __construct(
-    protected readonly ModuleExtensionList $moduleList,
-    protected readonly RegistryFactory $registryFactory,
-    protected readonly PlanLoader $loader,
-    protected readonly PlanExporter $exporter,
-    protected readonly Generator $generator,
-    protected readonly ConceptTraitScheme $conceptTraitScheme,
-    protected readonly string $root,
+    protected ModuleExtensionList $moduleExtensionList,
+    protected RegistryFactory $registryFactory,
+    protected PlanLoader $planLoader,
+    protected PlanExporter $planExporter,
+    protected Generator $generator,
+    protected ConceptTraitScheme $conceptTraitScheme,
+    protected string $root,
   ) {}
 
   /**
@@ -56,7 +57,7 @@ final class PlanRunner {
    * Reads a plan file.
    */
   public function load(string $file): Plan {
-    return $this->loader->load($file);
+    return $this->planLoader->load($file);
   }
 
   /**
@@ -72,14 +73,15 @@ final class PlanRunner {
     $layers = [];
 
     foreach ($modules as $module) {
-      if (!$this->moduleList->exists($module)) {
+      if (!$this->moduleExtensionList->exists($module)) {
         throw new PlanException([sprintf('Module %s does not exist.', $module)]);
       }
 
-      $layers[$module] = ['path' => $this->modulePath($module), 'info' => $this->moduleList->getExtensionInfo($module)];
+      $info = $this->moduleExtensionList->getExtensionInfo($module);
+      $layers[$module] = ['path' => $this->modulePath($module), 'info' => $info];
     }
 
-    return $this->exporter->export($layers);
+    return $this->planExporter->export($layers);
   }
 
   /**
@@ -130,9 +132,9 @@ final class PlanRunner {
   public function compare(Plan $plan, array $layers = [], ?string $destination = NULL, ?string $templates = NULL, bool $prune = FALSE, bool $tests = TRUE): array {
     $resolved = $this->resolve($plan);
     $scheme = $this->scheme($plan);
-    $modules = $layers === [] ? array_map(static fn($layer): string => $layer->module, $plan->layers) : $layers;
+    $modules = $layers === [] ? array_map(static fn(Layer $layer): string => $layer->module, $plan->layers) : $layers;
 
-    foreach (array_diff($modules, array_map(static fn($layer): string => $layer->module, $plan->layers)) as $module) {
+    foreach (array_diff($modules, array_map(static fn(Layer $layer): string => $layer->module, $plan->layers)) as $module) {
       throw new PlanException([sprintf('The plan has no layer for module %s.', $module)]);
     }
 
@@ -146,7 +148,7 @@ final class PlanRunner {
     $results = $this->generator->compare($scheme, $files, $destinations, $templates, $prune);
 
     // With tests skipped, pruning keeps the tests the plan still produces.
-    return $tests ? $results : array_values(array_filter($results, static fn(FileResult $result): bool => !($result->status === FileResult::DELETED && str_starts_with($result->path, 'tests/'))));
+    return $tests ? $results : array_values(array_filter($results, static fn(FileResult $result): bool => $result->status !== FileResult::DELETED || !str_starts_with($result->path, 'tests/')));
   }
 
   /**
@@ -160,7 +162,7 @@ final class PlanRunner {
    * Gets the absolute directory of a module.
    */
   public function modulePath(string $module): string {
-    return $this->root . '/' . $this->moduleList->getPath($module);
+    return $this->root . '/' . $this->moduleExtensionList->getPath($module);
   }
 
 }

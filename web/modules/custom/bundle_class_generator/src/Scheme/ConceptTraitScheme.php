@@ -4,6 +4,17 @@ declare(strict_types=1);
 
 namespace Drupal\bundle_class_generator\Scheme;
 
+use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Entity\Attribute\Bundle;
+use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\link\LinkItemInterface;
+use Drupal\file\FileInterface;
+use Drupal\image\Plugin\Field\FieldType\ImageItem;
+use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
+use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\bundle_class_generator\Attribute\ReadsField;
 use Drupal\bundle_class_generator\Plan\Accessor;
 use Drupal\bundle_class_generator\Plan\Concept;
@@ -34,19 +45,19 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
    *
    * 'target' stands for the reference target interface of the field.
    */
-  protected const array KIND_IMPORTS = [
-    'date' => ['Drupal\\Core\\Datetime\\DrupalDateTime'],
-    'daterange' => ['Drupal\\datetime_range\\Plugin\\Field\\FieldType\\DateRangeItem'],
+  private const array KIND_IMPORTS = [
+    'date' => [DrupalDateTime::class],
+    'daterange' => [DateRangeItem::class],
     'entities' => ['target'],
     'entity' => ['target'],
-    'image' => ['Drupal\\image\\Plugin\\Field\\FieldType\\ImageItem', 'Drupal\\file\\FileInterface'],
-    'link' => ['Drupal\\link\\LinkItemInterface'],
+    'image' => [ImageItem::class, FileInterface::class],
+    'link' => [LinkItemInterface::class],
   ];
 
   /**
    * The maximum length of a class declaration kept on 1 line.
    */
-  protected const int LINE_LENGTH = 160;
+  private const int LINE_LENGTH = 160;
 
   /**
    * {@inheritdoc}
@@ -210,15 +221,18 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
       new GeneratedFile($layer->module, self::path($layer->module, $root, 'FieldTrait'), 'scaffold/field-trait.php.twig', [
         'namespace' => $root,
         'imports' => [
-          'Drupal\\Core\\Datetime\\DrupalDateTime',
-          'Drupal\\Core\\Entity\\EntityInterface',
-          'Drupal\\Core\\Field\\EntityReferenceFieldItemListInterface',
-          'Drupal\\Core\\Field\\FieldItemListInterface',
-          'Drupal\\datetime\\Plugin\\Field\\FieldType\\DateTimeItemInterface',
-          'Drupal\\link\\LinkItemInterface',
+          DrupalDateTime::class,
+          EntityInterface::class,
+          EntityReferenceFieldItemListInterface::class,
+          FieldItemListInterface::class,
+          DateTimeItemInterface::class,
+          LinkItemInterface::class,
         ],
       ], TRUE),
-      new GeneratedFile($layer->module, self::path($layer->module, $root, 'BundleGuardTrait'), 'scaffold/bundle-guard-trait.php.twig', ['namespace' => $root, 'imports' => []], TRUE),
+      new GeneratedFile($layer->module, self::path($layer->module, $root, 'BundleGuardTrait'), 'scaffold/bundle-guard-trait.php.twig', [
+        'namespace' => $root,
+        'imports' => [],
+      ], TRUE),
     ];
 
     foreach ($scaffolds as $entity_type) {
@@ -271,7 +285,7 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
     // Entity types follow the layer's order, so the plan's method maps can
     // list them in any order.
     $entity_type_ids = array_values(array_intersect(array_keys($layer->entityTypes), array_keys($concept->accessors)));
-    $entity_types = array_map(static fn(string $entity_type_id): EntityTypeInfo => $resolved->registry->entityType($entity_type_id), $entity_type_ids);
+    $entity_types = array_map($resolved->registry->entityType(...), $entity_type_ids);
     $interface = self::interfaceName($layer, $concept);
     $namespace = substr($interface, 0, (int) strrpos($interface, '\\'));
     $imports = new Imports($namespace, $reserved[$namespace] ?? []);
@@ -330,12 +344,12 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
     $imports = new Imports($namespace, $reserved[$namespace] ?? []);
 
     if ($layer->registration === Layer::REGISTRATION_ATTRIBUTE) {
-      $imports->name('Drupal\\Core\\Entity\\Attribute\\Bundle');
+      $imports->name(Bundle::class);
     }
 
-    $parent = $bundle->parent === NULL
-      ? $imports->name($bases[$entity_type->id]->namespace . '\\' . $entity_type->namespace . '\\Abstract' . $entity_type->namespace)
-      : $imports->name($this->bundleClassName($layers[$bundle->parent->module], $entity_type, $bundle->parent), Naming::camel($bundle->parent->module));
+    $parent = $bundle->parent instanceof ResolvedBundle
+      ? $imports->name($this->bundleClassName($layers[$bundle->parent->module], $entity_type, $bundle->parent), Naming::camel($bundle->parent->module))
+      : $imports->name($bases[$entity_type->id]->namespace . '\\' . $entity_type->namespace . '\\Abstract' . $entity_type->namespace);
 
     $interfaces = [];
     $traits = [];
@@ -370,7 +384,7 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
       'interfaces' => $interfaces,
       'implements_inline' => strlen($declaration) <= self::LINE_LENGTH,
       'traits' => $traits,
-      'bundle' => $bundle->parent === NULL ? $bundle->bundle->name : '',
+      'bundle' => $bundle->parent instanceof ResolvedBundle ? '' : $bundle->bundle->name,
       'accessors' => $accessors,
     ]);
   }
@@ -382,7 +396,7 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
     $layer = $resolved->layer;
     $namespace = 'Drupal\\' . $layer->module . '\\Hook';
     $imports = new Imports($namespace, ['EntityBundleInfoAlterHook']);
-    $imports->name('Drupal\\Core\\Hook\\Attribute\\Hook');
+    $imports->name(Hook::class);
     $class_map = [];
 
     foreach ($resolved->bundles as $bundle) {
@@ -454,7 +468,7 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
         ];
 
         if ($accessor->kind === 'image') {
-          $imports->name('Drupal\\file\\FileInterface');
+          $imports->name(FileInterface::class);
         }
       }
     }

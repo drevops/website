@@ -16,12 +16,25 @@ final class AccessorKinds {
   /**
    * Every accessor kind.
    */
-  public const array KINDS = ['bool', 'date', 'daterange', 'entities', 'entity', 'image', 'int', 'link', 'links', 'string', 'strings', 'text'];
+  public const array KINDS = [
+    'bool',
+    'date',
+    'daterange',
+    'entities',
+    'entity',
+    'image',
+    'int',
+    'link',
+    'links',
+    'string',
+    'strings',
+    'text',
+  ];
 
   /**
    * Kinds that read only the first value, so multi-value storage is refused.
    */
-  protected const array SINGLE_ONLY = ['bool', 'date', 'daterange', 'int', 'text'];
+  private const array SINGLE_ONLY = ['bool', 'date', 'daterange', 'int', 'text'];
 
   /**
    * Gets the accessor kind of a field.

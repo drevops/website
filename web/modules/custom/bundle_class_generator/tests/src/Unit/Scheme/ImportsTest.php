@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\bundle_class_generator\Unit\Scheme;
 
+use Drupal\bundle_class_generator\Attribute\ReadsField;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\link\LinkItemInterface;
+use Drupal\ct_entity\Entity\Node\Page;
+use Drupal\node\NodeInterface;
 use Drupal\bundle_class_generator\Scheme\Imports;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -55,16 +60,16 @@ class ImportsTest extends UnitTestCase {
 
     yield 'other namespace is imported' => [
       [],
-      [['Drupal\node\NodeInterface']],
+      [[NodeInterface::class]],
       ['NodeInterface'],
-      ['Drupal\node\NodeInterface'],
+      [NodeInterface::class],
     ];
 
     yield 'leading backslash is stripped' => [
       [],
-      [['\Drupal\node\NodeInterface']],
+      [[NodeInterface::class]],
       ['NodeInterface'],
-      ['Drupal\node\NodeInterface'],
+      [NodeInterface::class],
     ];
 
     yield 'global class is imported by its name' => [
@@ -76,37 +81,37 @@ class ImportsTest extends UnitTestCase {
 
     yield 'reserved short name gets the default prefix' => [
       ['NodeInterface'],
-      [['Drupal\node\NodeInterface']],
+      [[NodeInterface::class]],
       ['UpstreamNodeInterface'],
       ['Drupal\node\NodeInterface as UpstreamNodeInterface'],
     ];
 
     yield 'reserved short name gets a given prefix' => [
       ['Page'],
-      [['Drupal\ct_entity\Entity\Node\Page', 'CtEntity']],
+      [[Page::class, 'CtEntity']],
       ['CtEntityPage'],
       ['Drupal\ct_entity\Entity\Node\Page as CtEntityPage'],
     ];
 
     yield 'short name taken by an earlier import' => [
       [],
-      [['Drupal\node\NodeInterface'], ['Drupal\ct\NodeInterface', 'Ct']],
+      [[NodeInterface::class], ['Drupal\ct\NodeInterface', 'Ct']],
       ['NodeInterface', 'CtNodeInterface'],
-      ['Drupal\ct\NodeInterface as CtNodeInterface', 'Drupal\node\NodeInterface'],
+      ['Drupal\ct\NodeInterface as CtNodeInterface', NodeInterface::class],
     ];
 
     yield 'repeated class keeps its first name' => [
       ['NodeInterface'],
-      [['Drupal\node\NodeInterface'], ['Drupal\node\NodeInterface', 'Other']],
+      [[NodeInterface::class], [NodeInterface::class, 'Other']],
       ['UpstreamNodeInterface', 'UpstreamNodeInterface'],
       ['Drupal\node\NodeInterface as UpstreamNodeInterface'],
     ];
 
     yield 'imports are sorted case-insensitively' => [
       [],
-      [['Drupal\link\LinkItemInterface'], ['Drupal\Core\Entity\EntityInterface'], ['Drupal\bundle_class_generator\Attribute\ReadsField']],
+      [[LinkItemInterface::class], [EntityInterface::class], [ReadsField::class]],
       ['LinkItemInterface', 'EntityInterface', 'ReadsField'],
-      ['Drupal\bundle_class_generator\Attribute\ReadsField', 'Drupal\Core\Entity\EntityInterface', 'Drupal\link\LinkItemInterface'],
+      [ReadsField::class, EntityInterface::class, LinkItemInterface::class],
     ];
   }
 

@@ -10,12 +10,12 @@ use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 /**
  * Reads bundles and configurable fields from the active site.
  */
-final class SiteFieldSource implements FieldSourceInterface {
+final readonly class SiteFieldSource implements FieldSourceInterface {
 
   public function __construct(
-    protected readonly EntityTypeBundleInfoInterface $bundleInfo,
-    protected readonly EntityFieldManagerInterface $entityFieldManager,
-    protected readonly EntityTypeResolverInterface $resolver,
+    protected EntityTypeBundleInfoInterface $entityTypeBundleInfo,
+    protected EntityFieldManagerInterface $entityFieldManager,
+    protected EntityTypeResolverInterface $entityTypeResolver,
   ) {}
 
   /**
@@ -27,8 +27,8 @@ final class SiteFieldSource implements FieldSourceInterface {
     $fields = [];
 
     foreach ($entity_type_ids as $entity_type_id) {
-      $entity_types[] = $this->resolver->entityType($entity_type_id);
-      $info = $this->bundleInfo->getBundleInfo($entity_type_id);
+      $entity_types[] = $this->entityTypeResolver->entityType($entity_type_id);
+      $info = $this->entityTypeBundleInfo->getBundleInfo($entity_type_id);
       ksort($info);
       $storages = [];
       $carriers = [];
@@ -71,7 +71,7 @@ final class SiteFieldSource implements FieldSourceInterface {
           $storage->getType(),
           $storage->getCardinality(),
           $target_type,
-          $target_type === NULL ? NULL : $this->resolver->targetInterface($target_type),
+          $target_type === NULL ? NULL : $this->entityTypeResolver->targetInterface($target_type),
           $field_bundles,
         );
       }

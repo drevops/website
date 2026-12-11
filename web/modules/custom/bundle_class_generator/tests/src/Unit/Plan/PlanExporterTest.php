@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\bundle_class_generator\Unit\Plan;
 
+use Drupal\do_entity\Entity\Node\ProjectStatusLabelTrait;
+use Drupal\ct_entity\Entity\FieldTrait;
+use Drupal\ct_entity\Entity\Node\BodyFieldTrait;
+use Drupal\ct_entity\Entity\Node\BannerFieldTrait;
 use Drupal\bundle_class_generator\Plan\Concept;
 use Drupal\bundle_class_generator\Plan\Layer;
 use Drupal\bundle_class_generator\Plan\PlanException;
@@ -248,10 +252,10 @@ class PlanExporterTest extends UnitTestCase {
    * Data provider for testIsConceptTrait.
    */
   public static function dataProviderIsConceptTrait(): \Iterator {
-    yield 'shared concept with the interface 1 level up' => ['Drupal\ct_entity\Entity\Node\BannerFieldTrait', TRUE];
-    yield 'concept with the interface beside it' => ['Drupal\ct_entity\Entity\Node\BodyFieldTrait', TRUE];
-    yield 'hand-written trait with the suffix but no interface' => ['Drupal\ct_entity\Entity\FieldTrait', FALSE];
-    yield 'hand-written trait without the suffix' => ['Drupal\do_entity\Entity\Node\ProjectStatusLabelTrait', FALSE];
+    yield 'shared concept with the interface 1 level up' => [BannerFieldTrait::class, TRUE];
+    yield 'concept with the interface beside it' => [BodyFieldTrait::class, TRUE];
+    yield 'hand-written trait with the suffix but no interface' => [FieldTrait::class, FALSE];
+    yield 'hand-written trait without the suffix' => [ProjectStatusLabelTrait::class, FALSE];
   }
 
   /**

@@ -98,16 +98,17 @@ class ConversionTest extends BundleClassGeneratorKernelTestBase {
     // Act.
     $before = $coverage->build($source->read(['node']), ['bcg_story'], [], 'auto', []);
     $this->container->get('module_installer')->uninstall(['bcg_test_legacy']);
-    $this->container = $this->container->get('kernel')->getContainer();
-    $coverage = $this->container->get('bundle_class_generator.coverage_report');
-    $after = $coverage->build($this->container->get('bundle_class_generator.registry_factory')->siteSource()->read(['node']), ['bcg_story'], [], 'auto', []);
+    // Uninstalling rebuilds the container, so services come from the new one.
+    $container = \Drupal::getContainer();
+    $coverage = $container->get('bundle_class_generator.coverage_report');
+    $after = $coverage->build($container->get('bundle_class_generator.registry_factory')->siteSource()->read(['node']), ['bcg_story'], [], 'auto', []);
 
     // Assert.
     $this->assertSame([], $before->failures());
     $this->assertSame(['bcg_test_legacy'], array_values(array_unique(array_merge(...array_column($before->rows, 'modules')))));
     $this->assertSame(2, $after->totals()[CoverageResult::COVERED]);
     $this->assertSame(['bcg_test_generated'], array_values(array_unique(array_merge(...array_column($after->rows, 'modules')))));
-    $this->assertInstanceOf(GeneratedStory::class, $this->container->get('entity_type.manager')->getStorage('node')->create(['type' => 'bcg_story']), 'Removing the old registration hands the bundle to the generated class.');
+    $this->assertInstanceOf(GeneratedStory::class, $container->get('entity_type.manager')->getStorage('node')->create(['type' => 'bcg_story']), 'Removing the old registration hands the bundle to the generated class.');
   }
 
   /**

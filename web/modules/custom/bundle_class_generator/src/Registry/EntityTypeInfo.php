@@ -7,7 +7,7 @@ namespace Drupal\bundle_class_generator\Registry;
 /**
  * Describes an entity type the way generated code refers to it.
  */
-final class EntityTypeInfo {
+final readonly class EntityTypeInfo {
 
   /**
    * Constructs the description.
@@ -28,13 +28,13 @@ final class EntityTypeInfo {
    *   The interface of the core class, such as \Drupal\node\NodeInterface.
    */
   public function __construct(
-    public readonly string $id,
-    public readonly string $namespace,
-    public readonly string $coreClass,
-    public readonly string $label,
-    public readonly string $bundleLabel,
-    public readonly string $bundleConfigPrefix,
-    public readonly string $coreInterface,
+    public string $id,
+    public string $namespace,
+    public string $coreClass,
+    public string $label,
+    public string $bundleLabel,
+    public string $bundleConfigPrefix,
+    public string $coreInterface,
   ) {}
 
 }

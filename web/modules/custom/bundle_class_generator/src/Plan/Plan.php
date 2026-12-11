@@ -7,7 +7,7 @@ namespace Drupal\bundle_class_generator\Plan;
 /**
  * Records how fields group into concepts across 1 or more layers.
  */
-final class Plan {
+final readonly class Plan {
 
   /**
    * Constructs the plan.
@@ -18,8 +18,8 @@ final class Plan {
    *   The layers, from upstream to site.
    */
   public function __construct(
-    public readonly string $scheme,
-    public readonly array $layers,
+    public string $scheme,
+    public array $layers,
   ) {}
 
   /**

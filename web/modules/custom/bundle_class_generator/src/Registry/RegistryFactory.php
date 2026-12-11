@@ -10,12 +10,12 @@ use Drupal\bundle_class_generator\Plan\Plan;
 /**
  * Builds the field registry each layer of a plan reads from.
  */
-final class RegistryFactory {
+final readonly class RegistryFactory {
 
   public function __construct(
-    protected readonly EntityTypeResolverInterface $resolver,
-    protected readonly FieldSourceInterface $siteSource,
-    protected readonly string $root,
+    protected EntityTypeResolverInterface $entityTypeResolver,
+    protected FieldSourceInterface $fieldSource,
+    protected string $root,
   ) {}
 
   /**
@@ -25,14 +25,14 @@ final class RegistryFactory {
    *   The directory, absolute or relative to the Drupal root.
    */
   public function directorySource(string $directory): FieldSourceInterface {
-    return new ConfigDirectoryFieldSource(str_starts_with($directory, '/') || str_contains($directory, '://') ? $directory : $this->root . '/' . $directory, $this->resolver);
+    return new ConfigDirectoryFieldSource(str_starts_with($directory, '/') || str_contains($directory, '://') ? $directory : $this->root . '/' . $directory, $this->entityTypeResolver);
   }
 
   /**
    * Creates the source of the active site.
    */
   public function siteSource(): FieldSourceInterface {
-    return $this->siteSource;
+    return $this->fieldSource;
   }
 
   /**
@@ -43,12 +43,14 @@ final class RegistryFactory {
    *
    * @throws \RuntimeException
    *   When a source cannot be read.
+   * @throws \InvalidArgumentException
+   *   When a layer names an entity type that does not exist.
    */
   public function forPlan(Plan $plan): array {
     $registries = [];
 
     foreach ($plan->layers as $layer) {
-      $source = $layer->source === Layer::SOURCE_DIR ? $this->directorySource((string) $layer->sourceDir) : $this->siteSource;
+      $source = $layer->source === Layer::SOURCE_DIR ? $this->directorySource((string) $layer->sourceDir) : $this->fieldSource;
       $registries[$layer->module] = $source->read(array_keys($layer->entityTypes));
     }
 

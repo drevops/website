@@ -7,7 +7,7 @@ namespace Drupal\bundle_class_generator\Scheme;
 /**
  * A file a scheme asks the generator to render.
  */
-final class GeneratedFile {
+final readonly class GeneratedFile {
 
   /**
    * Constructs the file description.
@@ -24,11 +24,11 @@ final class GeneratedFile {
    *   Whether the file is written only when missing and never overwritten.
    */
   public function __construct(
-    public readonly string $module,
-    public readonly string $path,
-    public readonly string $template,
-    public readonly array $variables,
-    public readonly bool $scaffold = FALSE,
+    public string $module,
+    public string $path,
+    public string $template,
+    public array $variables,
+    public bool $scaffold = FALSE,
   ) {}
 
 }

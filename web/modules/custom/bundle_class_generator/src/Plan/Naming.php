@@ -44,14 +44,29 @@ final class Naming {
   }
 
   /**
+   * Checks whether a name matches any pattern.
+   *
+   * In a pattern, '*' matches any run of characters and '?' matches 1.
+   *
+   * @param string $name
+   *   The name.
+   * @param list<string> $patterns
+   *   The names or patterns.
+   */
+  public static function matches(string $name, array $patterns): bool {
+    $wildcards = ['\\*' => '.*', '\\?' => '.'];
+
+    return array_any($patterns, fn(string $pattern): bool => preg_match('/^' . strtr(preg_quote($pattern, '/'), $wildcards) . '$/', $name) === 1);
+  }
+
+  /**
    * Derives the method name base of a field that has no explicit name.
    */
   public static function methodName(Layer $layer, string $entity_type_id, string $field_name): string {
-    if (isset($layer->methodNames[$field_name])) {
-      return $layer->methodNames[$field_name];
-    }
+    $prefixes = $layer->entityTypes[$entity_type_id] ?? [];
+    $prefixes[] = 'field_';
 
-    return self::camel(self::strip($field_name, [...($layer->entityTypes[$entity_type_id] ?? []), 'field_']));
+    return $layer->methodNames[$field_name] ?? self::camel(self::strip($field_name, $prefixes));
   }
 
   /**

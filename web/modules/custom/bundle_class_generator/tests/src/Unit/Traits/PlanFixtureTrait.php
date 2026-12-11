@@ -45,7 +45,7 @@ trait PlanFixtureTrait {
    *   The bundles carrying the field.
    * @param int $cardinality
    *   The storage cardinality.
-   * @param string|null $target_interface
+   * @param class-string|null $target_interface
    *   The reference target interface.
    * @param string|null $label
    *   The label, derived from the field name when NULL.

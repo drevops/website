@@ -16,13 +16,13 @@ class LegacyStory extends CoreEntity {
   }
 
   /**
-   * Constructs the story.
+   * Constructs the story with an empty subtitle by default.
    *
    * @param array<string, mixed> $values
    *   The field values, keyed by field name.
    */
   public function __construct(array $values = []) {
-    parent::__construct($values);
+    parent::__construct($values + ['field_fx_subtitle' => '']);
   }
 
   /**

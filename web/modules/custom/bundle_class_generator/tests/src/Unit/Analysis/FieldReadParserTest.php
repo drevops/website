@@ -55,8 +55,8 @@ class FieldReadParserTest extends UnitTestCase {
     yield 'unknown method' => [self::method('return $this->load(\'field_a\');'), []];
     yield 'method with a reader prefix' => [self::method('return $this->getter(\'field_a\');'), []];
     yield 'dynamic method name' => [self::method('return $this->$method(\'field_a\');'), []];
-    yield 'static call' => [self::method('return self::get(\'field_a\');'), []];
-    yield 'function call' => [self::method('return get(\'field_a\');'), []];
+    yield 'static call' => [self::method("return self::get('field_a');"), []];
+    yield 'function call' => [self::method("return get('field_a');"), []];
     yield 'nullsafe method call' => [self::method('return $this?->get(\'field_a\');'), ['field_a']];
     yield 'nullsafe property fetch' => [self::method('return $node?->field_b;'), ['field_b']];
     yield 'dynamic property' => [self::method('return $this->{\'field_a\'};'), []];

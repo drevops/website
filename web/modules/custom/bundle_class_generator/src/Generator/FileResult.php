@@ -7,7 +7,7 @@ namespace Drupal\bundle_class_generator\Generator;
 /**
  * The outcome of rendering 1 file against what is on disk.
  */
-final class FileResult {
+final readonly class FileResult {
 
   /**
    * The file does not exist yet.
@@ -51,12 +51,12 @@ final class FileResult {
    *   The rendered content, or an empty string for a deleted file.
    */
   public function __construct(
-    public readonly string $module,
-    public readonly string $path,
-    public readonly string $absolutePath,
-    public readonly string $status,
-    public readonly string $old,
-    public readonly string $new,
+    public string $module,
+    public string $path,
+    public string $absolutePath,
+    public string $status,
+    public string $old,
+    public string $new,
   ) {}
 
   /**

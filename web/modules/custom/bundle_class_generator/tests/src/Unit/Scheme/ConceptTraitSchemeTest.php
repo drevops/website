@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\bundle_class_generator\Unit\Scheme;
 
+use Drupal\ct_entity\Entity\Node\BannerContentFieldInterface;
 use Drupal\bundle_class_generator\Generator\FileResult;
 use Drupal\bundle_class_generator\Generator\Generator;
 use Drupal\bundle_class_generator\Plan\Concept;
@@ -122,7 +123,7 @@ class ConceptTraitSchemeTest extends UnitTestCase {
   public static function dataProviderInterfaceName(): \Iterator {
     yield 'shared concept' => [Concept::SHARED, FALSE, 'Drupal\ct_entity\Entity\BannerContentFieldInterface'];
     yield 'entity type concept' => ['paragraph', FALSE, 'Drupal\ct_entity\Entity\Paragraph\BannerContentFieldInterface'];
-    yield 'resolved concept' => ['node', TRUE, 'Drupal\ct_entity\Entity\Node\BannerContentFieldInterface'];
+    yield 'resolved concept' => ['node', TRUE, BannerContentFieldInterface::class];
   }
 
   /**
@@ -130,12 +131,12 @@ class ConceptTraitSchemeTest extends UnitTestCase {
    */
   public function testTwoLayerScheme(): void {
     // Prepare.
-    $layers = (new PlanResolver())->resolve(self::twoLayerPlan(), self::twoLayerRegistries());
+    $layers = new PlanResolver()->resolve(self::twoLayerPlan(), self::twoLayerRegistries());
     $scheme = new ConceptTraitScheme();
 
     // Act.
     $files = $scheme->files($layers);
-    $results = (new Generator())->compare($scheme, $files, ['ct_entity' => vfsStream::url('root/ct_entity'), 'do_entity' => vfsStream::url('root/do_entity')]);
+    $results = new Generator()->compare($scheme, $files, ['ct_entity' => vfsStream::url('root/ct_entity'), 'do_entity' => vfsStream::url('root/do_entity')]);
 
     // Assert.
     $this->assertSame([
@@ -204,7 +205,7 @@ class ConceptTraitSchemeTest extends UnitTestCase {
         [],
       ],
       'ct_entity/src/Entity/Node/SummaryFieldTrait.php' => [
-        [' * Implements SummaryFieldInterface by reading \'field_n_summary\'.', 'use Drupal\bundle_class_generator\Attribute\ReadsField;'],
+        [" * Implements SummaryFieldInterface by reading 'field_n_summary'.", 'use Drupal\bundle_class_generator\Attribute\ReadsField;'],
         [],
       ],
       'ct_entity/src/Entity/HeadingFieldInterface.php' => [
@@ -284,12 +285,12 @@ class ConceptTraitSchemeTest extends UnitTestCase {
   public function testSingleLayerFiles(string $registration, array $empty_bundles, array $expected): void {
     // Prepare.
     $layer = self::layer('bare', ['paragraph' => []], ['registration' => $registration]);
-    $layers = (new PlanResolver())->resolve(new Plan('concept_trait', [$layer]), ['bare' => self::registry([self::paragraphType()], [], $empty_bundles)]);
+    $layers = new PlanResolver()->resolve(new Plan('concept_trait', [$layer]), ['bare' => self::registry([self::paragraphType()], [], $empty_bundles)]);
     $scheme = new ConceptTraitScheme();
 
     // Act.
     $files = $scheme->files($layers);
-    $results = (new Generator())->compare($scheme, $files, ['bare' => vfsStream::url('root/bare')]);
+    $results = new Generator()->compare($scheme, $files, ['bare' => vfsStream::url('root/bare')]);
 
     // Assert.
     $this->assertSame($expected, array_map(static fn(GeneratedFile $file): string => $file->path, $files));
@@ -315,7 +316,7 @@ class ConceptTraitSchemeTest extends UnitTestCase {
    */
   protected function assertPhpParses(string $code, string $message = ''): void {
     try {
-      token_get_all($code, TOKEN_PARSE);
+      $this->assertNotEmpty(token_get_all($code, TOKEN_PARSE));
     }
     catch (\ParseError $error) {
       $this->fail(sprintf('%s does not parse: %s on line %d.', $message, $error->getMessage(), $error->getLine()));

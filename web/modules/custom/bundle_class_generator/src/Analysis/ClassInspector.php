@@ -39,9 +39,9 @@ final class ClassInspector {
   protected array $accessors = [];
 
   public function __construct(
-    protected readonly EntityTypeBundleInfoInterface $bundleInfo,
+    protected readonly EntityTypeBundleInfoInterface $entityTypeBundleInfo,
     protected readonly string $root,
-    protected readonly FieldReadParser $parser = new FieldReadParser(),
+    protected readonly FieldReadParser $fieldReadParser = new FieldReadParser(),
   ) {}
 
   /**
@@ -58,10 +58,10 @@ final class ClassInspector {
    */
   public function bundleClasses(array $entity_type_ids, array $bundles = []): array {
     $classes = [];
-    $entity_type_ids = $entity_type_ids === [] ? array_map(strval(...), array_keys($this->bundleInfo->getAllBundleInfo())) : $entity_type_ids;
+    $entity_type_ids = $entity_type_ids === [] ? array_map(strval(...), array_keys($this->entityTypeBundleInfo->getAllBundleInfo())) : $entity_type_ids;
 
     foreach ($entity_type_ids as $entity_type_id) {
-      foreach ($this->bundleInfo->getBundleInfo($entity_type_id) as $bundle => $info) {
+      foreach ($this->entityTypeBundleInfo->getBundleInfo($entity_type_id) as $bundle => $info) {
         $class = $info['class'] ?? NULL;
 
         if (is_string($class) && class_exists($class) && ($bundles === [] || in_array((string) $bundle, $bundles, TRUE))) {
@@ -90,6 +90,9 @@ final class ClassInspector {
 
   /**
    * Checks whether a class or trait is inspected rather than treated as core.
+   *
+   * @param class-string $name
+   *   The class, interface or trait.
    */
   public function isInspected(string $name): bool {
     $file = new \ReflectionClass($name)->getFileName();
@@ -99,6 +102,9 @@ final class ClassInspector {
 
   /**
    * Checks whether a class or trait carries the generated marker.
+   *
+   * @param class-string $name
+   *   The class, interface or trait.
    */
   public function isGenerated(string $name): bool {
     $file = new \ReflectionClass($name)->getFileName();
@@ -154,7 +160,7 @@ final class ClassInspector {
   /**
    * Lists the methods of a class that read or write fields.
    *
-   * @param string $class
+   * @param class-string $class
    *   The class.
    * @param string $detect
    *   One of the DETECT_* constants.
@@ -186,14 +192,14 @@ final class ClassInspector {
       }
 
       $use_markers = $detect === self::DETECT_MARKERS || ($detect === self::DETECT_AUTO && $marked !== []);
-      $fields = $use_markers ? $marked : $this->parser->parse($this->source($method));
+      $fields = $use_markers ? $marked : $this->fieldReadParser->parse($this->source($method));
 
       foreach (array_unique($fields) as $field) {
         $accessors[] = new AccessorInfo($method->getName(), $field, $declarer, self::moduleOf($declarer), $use_markers);
       }
     }
 
-    usort($accessors, static fn(AccessorInfo $a, AccessorInfo $b): int => [$a->method, $a->field] <=> [$b->method, $b->field]);
+    usort($accessors, static fn(AccessorInfo $a, AccessorInfo $b): int => $a->method <=> $b->method ?: $a->field <=> $b->field);
     $this->accessors[$key] = $accessors;
 
     return $accessors;
@@ -209,6 +215,9 @@ final class ClassInspector {
    *   The method.
    * @param list<class-string> $traits
    *   The traits of the class.
+   *
+   * @return class-string|null
+   *   The declaring class or trait, or NULL when no trait holds the method.
    */
   protected function declarer(\ReflectionMethod $method, array $traits): ?string {
     $file = $method->getFileName();

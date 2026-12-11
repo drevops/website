@@ -67,7 +67,7 @@ class ConceptTest extends UnitTestCase {
     yield 'empty' => ['', ''];
     yield 'single word' => ['Banner', 'banner'];
     yield 'several words' => ['BannerAppearance', 'banner appearance'];
-    yield 'long name' =>['CallToActionLink', 'call to action link'];
+    yield 'long name' => ['CallToActionLink', 'call to action link'];
     yield 'digits' => ['Card2Column', 'card2 column'];
   }
 

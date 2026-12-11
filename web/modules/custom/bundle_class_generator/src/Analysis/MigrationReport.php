@@ -17,7 +17,7 @@ final class MigrationReport {
   /**
    * The directories searched for call sites, relative to the Drupal root.
    */
-  protected const array CALL_SITE_DIRECTORIES = ['modules/custom', 'themes/custom'];
+  private const array CALL_SITE_DIRECTORIES = ['modules/custom', 'themes/custom'];
 
   /**
    * The lines of each custom source file, read once per report.
@@ -27,7 +27,7 @@ final class MigrationReport {
   protected ?array $sources = NULL;
 
   public function __construct(
-    protected readonly ClassInspector $inspector,
+    protected readonly ClassInspector $classInspector,
     protected readonly string $root,
   ) {}
 
@@ -64,7 +64,7 @@ final class MigrationReport {
     }
 
     $entries = [];
-    $effective = $this->inspector->bundleClasses($entity_type_ids, $bundles);
+    $effective = $this->classInspector->bundleClasses($entity_type_ids, $bundles);
 
     foreach ($effective as $entity_type_id => $classes) {
       foreach ($classes as $bundle => $existing) {
@@ -87,7 +87,7 @@ final class MigrationReport {
    * @param list<array<string, mixed>> $entries
    *   The entries.
    * @param string $format
-   *   'table', 'markdown' or 'json'.
+   *   The output format: 'table', 'markdown' or 'json'.
    */
   public function render(array $entries, string $format): string {
     if ($format === 'json') {
@@ -103,7 +103,14 @@ final class MigrationReport {
 
     foreach ($entries as $entry) {
       $output .= ($markdown ? '## ' : '') . sprintf("%s: %s (%s) -> %s\n\n", $entry['bundle'], $entry['existing'], $entry['module'], $entry['generated']);
-      $output .= TextTable::render(['Method', 'Fields', 'Replacement'], array_map(static fn(array $method): array => [$method['method'] . '()', implode(', ', $method['fields']), $method['replacement'] === NULL ? '(none: move to a feature module)' : $method['replacement'] . '()'], $entry['methods']), $markdown);
+      $rows = [];
+
+      foreach ($entry['methods'] as $method) {
+        $replacement = $method['replacement'] === NULL ? '(none: move to a feature module)' : $method['replacement'] . '()';
+        $rows[] = [$method['method'] . '()', implode(', ', $method['fields']), $replacement];
+      }
+
+      $output .= TextTable::render(['Method', 'Fields', 'Replacement'], $rows, $markdown);
 
       foreach ($entry['collisions'] as $collision) {
         $output .= '[collision] ' . $collision . "\n";
@@ -135,7 +142,7 @@ final class MigrationReport {
     foreach ($candidates as $candidate) {
       $same_type = is_a($existing, $this->coreClass($candidate), TRUE);
 
-      if ($same_type && $existing !== $candidate && !is_a($existing, $candidate, TRUE) && !$this->inspector->isGenerated($existing)) {
+      if ($same_type && $existing !== $candidate && !is_a($existing, $candidate, TRUE) && !$this->classInspector->isGenerated($existing)) {
         return $candidate;
       }
     }
@@ -159,19 +166,19 @@ final class MigrationReport {
   protected function entry(string $bundle, string $existing, string $generated): array {
     $generated_reads = [];
 
-    foreach ($this->inspector->accessors($generated) as $accessor) {
+    foreach ($this->classInspector->accessors($generated) as $accessor) {
       $generated_reads[$accessor->method][] = $accessor->field;
     }
 
     $existing_reads = [];
 
-    foreach ($this->inspector->accessors($existing) as $accessor) {
-      if (!$this->inspector->isGenerated($accessor->declarer)) {
+    foreach ($this->classInspector->accessors($existing) as $accessor) {
+      if (!$this->classInspector->isGenerated($accessor->declarer)) {
         $existing_reads[$accessor->method][] = $accessor->field;
       }
     }
 
-    $declared = array_filter(new \ReflectionClass($existing)->getMethods(\ReflectionMethod::IS_PUBLIC), fn(\ReflectionMethod $method): bool => $this->inspector->isInspected($method->getDeclaringClass()->getName()) && !$this->inspector->isGenerated($method->getDeclaringClass()->getName()) && !$method->isConstructor());
+    $declared = array_filter(new \ReflectionClass($existing)->getMethods(\ReflectionMethod::IS_PUBLIC), fn(\ReflectionMethod $method): bool => $this->classInspector->isInspected($method->getDeclaringClass()->getName()) && !$this->classInspector->isGenerated($method->getDeclaringClass()->getName()) && !$method->isConstructor());
     $methods = [];
     $collisions = [];
     $unreplaced = [];
@@ -341,12 +348,15 @@ final class MigrationReport {
   /**
    * Finds the nearest core ancestor of a class.
    *
+   * @param class-string $class
+   *   The class.
+   *
    * @return class-string
    *   The first parent class that is not inspected code.
    */
   protected function coreClass(string $class): string {
     foreach (class_parents($class) ?: [] as $parent) {
-      if (!$this->inspector->isInspected($parent)) {
+      if (!$this->classInspector->isInspected($parent)) {
         return $parent;
       }
     }

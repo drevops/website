@@ -11,10 +11,10 @@ namespace Drupal\bundle_class_generator\Attribute;
  * read its arguments through reflection.
  */
 #[\Attribute(\Attribute::TARGET_METHOD)]
-final class ReadsField {
+final readonly class ReadsField {
 
   public function __construct(
-    public readonly string $fieldName,
+    public string $fieldName,
   ) {}
 
 }

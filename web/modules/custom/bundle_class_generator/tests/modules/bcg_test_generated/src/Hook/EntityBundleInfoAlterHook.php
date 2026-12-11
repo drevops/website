@@ -9,7 +9,7 @@ use Drupal\bcg_test_generated\Entity\Node\Story;
 use Drupal\Core\Hook\Attribute\Hook;
 
 /**
- * Assigns the bcg_test_generated bundle classes to bundles no other class claims.
+ * Assigns this module's bundle classes to bundles no other class claims.
  *
  * The classes carry no #[Bundle] attribute: core applies attributes before
  * this alter hook, so a class declared with #[Bundle] for the same bundle is
@@ -20,7 +20,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 final class EntityBundleInfoAlterHook {
 
   /**
-   * The bcg_test_generated bundle classes, keyed by entity type ID.
+   * The bundle classes of this module, keyed by entity type ID.
    */
   public const array CLASSES = [
     'node' => [

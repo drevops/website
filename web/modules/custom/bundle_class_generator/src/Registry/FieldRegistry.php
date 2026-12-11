@@ -140,7 +140,8 @@ final class FieldRegistry {
     }
 
     $groups = array_values($groups);
-    usort($groups, static fn(array $a, array $b): int => [$a['entity_type'], count($b['bundles']), $a['fields'][0]] <=> [$b['entity_type'], count($a['bundles']), $b['fields'][0]]);
+    $key = static fn(array $group): array => [$group['entity_type'], -count($group['bundles']), $group['fields'][0]];
+    usort($groups, static fn(array $a, array $b): int => $key($a) <=> $key($b));
 
     return $groups;
   }

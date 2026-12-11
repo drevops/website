@@ -18,11 +18,11 @@
 class {{ class_name }} extends {{ parent }}
 {%- if interfaces and implements_inline %} implements {{ interfaces|join(', ') }}
 {%- elseif interfaces %} implements
-  {{ interfaces|join(",\n  ") }}
+  {{ interfaces|join(',\n  ') }}
 {%- endif %} {
 {% set members = [] %}
 {% if traits %}
-{% set members = members|merge([traits|map(t => '  use ' ~ t ~ ';')|join("\n")]) %}
+{% set members = members|merge([traits|map(t => '  use ' ~ t ~ ';')|join('\n')]) %}
 {% endif %}
 {% if bundle %}
 {% set members = members|merge(["  /**\n   * {@inheritdoc}\n   */\n  public const string BUNDLE = '" ~ bundle ~ "';"]) %}
@@ -33,7 +33,7 @@ class {{ class_name }} extends {{ parent }}
 {% endif %}
 {% if members %}
 
-{{ members|join("\n\n") }}
+{{ members|join('\n\n') }}
 
 {% endif %}
 }

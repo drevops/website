@@ -12,7 +12,7 @@ services:
   bundle_class_generator.registry_factory:
     class: Drupal\bundle_class_generator\Registry\RegistryFactory
     arguments:
-      $siteSource: '@bundle_class_generator.site_source'
+      $fieldSource: '@bundle_class_generator.site_source'
       $root: '%app.root%'
   Drupal\bundle_class_generator\Registry\RegistryFactory: '@bundle_class_generator.registry_factory'
 
@@ -31,7 +31,7 @@ services:
   bundle_class_generator.plan_runner:
     class: Drupal\bundle_class_generator\PlanRunner
     arguments:
-      $moduleList: '@extension.list.module'
+      $moduleExtensionList: '@extension.list.module'
       $root: '%app.root%'
   Drupal\bundle_class_generator\PlanRunner: '@bundle_class_generator.plan_runner'
 
@@ -44,7 +44,7 @@ services:
   bundle_class_generator.coverage_report:
     class: Drupal\bundle_class_generator\Analysis\CoverageReport
     arguments:
-      $moduleList: '@extension.list.module'
+      $moduleExtensionList: '@extension.list.module'
   Drupal\bundle_class_generator\Analysis\CoverageReport: '@bundle_class_generator.coverage_report'
 
   bundle_class_generator.diagram_builder:

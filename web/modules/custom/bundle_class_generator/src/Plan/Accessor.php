@@ -9,7 +9,7 @@ use Drupal\bundle_class_generator\Registry\Field;
 /**
  * Pairs a field with the getter and setter that read and write it.
  */
-final class Accessor {
+final readonly class Accessor {
 
   /**
    * Constructs the accessor.
@@ -24,10 +24,10 @@ final class Accessor {
    *   The method name base of the target ID getter, or NULL.
    */
   public function __construct(
-    public readonly Field $field,
-    public readonly string $method,
-    public readonly string $kind,
-    public readonly ?string $idGetter = NULL,
+    public Field $field,
+    public string $method,
+    public string $kind,
+    public ?string $idGetter = NULL,
   ) {}
 
 }

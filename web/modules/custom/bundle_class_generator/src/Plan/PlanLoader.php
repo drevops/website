@@ -15,7 +15,7 @@ final class PlanLoader {
   /**
    * The keys a layer accepts.
    */
-  protected const array LAYER_KEYS = [
+  private const array LAYER_KEYS = [
     'module',
     'namespace',
     'source',
@@ -127,7 +127,7 @@ final class PlanLoader {
         $methods = [];
 
         foreach ($this->map($concept['methods'] ?? NULL) as $method => $by_type) {
-          $methods[(string) $method] = array_map(strval(...), array_filter($this->map($by_type), is_string(...)));
+          $methods[(string) $method] = $this->stringMap($by_type);
 
           if ($methods[(string) $method] === []) {
             $errors[] = sprintf('%s: method %s of concept "%s" maps no field. Map it per entity type, such as "%s: { node: field_name }".', $label, $method, $name, $method);
@@ -167,8 +167,8 @@ final class PlanLoader {
         $this->strings($layer['bundle_prefixes'] ?? []),
         $concepts,
         $this->strings($layer['manual'] ?? []),
-        array_map(strval(...), $this->map($layer['id_getters'] ?? NULL)),
-        array_map(strval(...), $this->map($layer['method_names'] ?? NULL)),
+        $this->stringMap($layer['id_getters'] ?? NULL),
+        $this->stringMap($layer['method_names'] ?? NULL),
         $traits,
         $class_names,
         $this->strings($layer['exclude'] ?? []),
@@ -261,6 +261,24 @@ final class PlanLoader {
    */
   protected function map(mixed $value): array {
     return is_array($value) ? $value : [];
+  }
+
+  /**
+   * Reads a mapping of strings, dropping values that are not scalar.
+   *
+   * @return array<string, string>
+   *   The mapping, with string keys and values.
+   */
+  protected function stringMap(mixed $value): array {
+    $map = [];
+
+    foreach ($this->map($value) as $key => $item) {
+      if (is_scalar($item)) {
+        $map[(string) $key] = (string) $item;
+      }
+    }
+
+    return $map;
   }
 
   /**

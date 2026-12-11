@@ -7,7 +7,7 @@ namespace Drupal\bundle_class_generator\Registry;
 /**
  * Describes a bundle and the configurable fields it carries.
  */
-final class Bundle {
+final readonly class Bundle {
 
   /**
    * Constructs the description.
@@ -22,10 +22,10 @@ final class Bundle {
    *   The field names, sorted.
    */
   public function __construct(
-    public readonly string $entityType,
-    public readonly string $name,
-    public readonly string $label,
-    public readonly array $fields,
+    public string $entityType,
+    public string $name,
+    public string $label,
+    public array $fields,
   ) {}
 
   /**

@@ -7,7 +7,7 @@ namespace Drupal\bundle_class_generator\Plan;
 /**
  * Describes 1 module of generated code and the source it is generated from.
  */
-final class Layer {
+final readonly class Layer {
 
   /**
    * Reads fields from a config directory.
@@ -37,12 +37,12 @@ final class Layer {
    * @param string $namespace
    *   The root namespace of the generated classes.
    * @param string $source
-   *   'dir' or 'site'.
+   *   The source: 'dir' or 'site'.
    * @param string|null $sourceDir
    *   The config directory, relative to the Drupal root, when the source is
    *   'dir'.
    * @param string $registration
-   *   'fill_in' or 'attribute'.
+   *   The registration: 'fill_in' or 'attribute'.
    * @param array<string, list<string>> $entityTypes
    *   Field name prefixes stripped from method names, keyed by entity type ID.
    * @param list<string> $bundlePrefixes
@@ -64,33 +64,27 @@ final class Layer {
    *   Field names, or patterns with '*', that get no accessor.
    */
   public function __construct(
-    public readonly string $module,
-    public readonly string $namespace,
-    public readonly string $source,
-    public readonly ?string $sourceDir,
-    public readonly string $registration,
-    public readonly array $entityTypes,
-    public readonly array $bundlePrefixes = [],
-    public readonly array $concepts = [],
-    public readonly array $manual = [],
-    public readonly array $idGetters = [],
-    public readonly array $methodNames = [],
-    public readonly array $traits = [],
-    public readonly array $classNames = [],
-    public readonly array $exclude = [],
+    public string $module,
+    public string $namespace,
+    public string $source,
+    public ?string $sourceDir,
+    public string $registration,
+    public array $entityTypes,
+    public array $bundlePrefixes = [],
+    public array $concepts = [],
+    public array $manual = [],
+    public array $idGetters = [],
+    public array $methodNames = [],
+    public array $traits = [],
+    public array $classNames = [],
+    public array $exclude = [],
   ) {}
 
   /**
    * Checks whether a field is excluded from accessors.
    */
   public function excludes(string $field_name): bool {
-    foreach ($this->exclude as $pattern) {
-      if (fnmatch($pattern, $field_name)) {
-        return TRUE;
-      }
-    }
-
-    return FALSE;
+    return Naming::matches($field_name, $this->exclude);
   }
 
 }

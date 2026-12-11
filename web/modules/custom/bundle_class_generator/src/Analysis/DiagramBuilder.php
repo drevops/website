@@ -7,10 +7,10 @@ namespace Drupal\bundle_class_generator\Analysis;
 /**
  * Draws bundle classes with their parents, interfaces, traits and methods.
  */
-final class DiagramBuilder {
+final readonly class DiagramBuilder {
 
   public function __construct(
-    protected readonly ClassInspector $inspector,
+    protected ClassInspector $classInspector,
   ) {}
 
   /**
@@ -26,12 +26,12 @@ final class DiagramBuilder {
    * @param bool $methods
    *   Whether to list each class's methods.
    * @param string $format
-   *   'ascii' or 'mermaid'.
+   *   The format: 'ascii' or 'mermaid'.
    */
   public function render(array $entity_type_ids, array $bundles, array $modules, bool $methods, string $format): string {
     $nodes = [];
 
-    foreach ($this->inspector->bundleClasses($entity_type_ids, $bundles) as $entity_type_id => $classes) {
+    foreach ($this->classInspector->bundleClasses($entity_type_ids, $bundles) as $entity_type_id => $classes) {
       foreach ($classes as $bundle => $class) {
         $keep = fn(string $name): bool => $modules === [] || in_array(ClassInspector::moduleOf($name), $modules, TRUE);
 
@@ -41,7 +41,7 @@ final class DiagramBuilder {
 
         $traits = [];
 
-        foreach (array_filter($this->inspector->traits($class), fn(string $trait): bool => $keep($trait) && $this->inspector->isInspected($trait)) as $trait) {
+        foreach (array_filter($this->classInspector->traits($class), fn(string $trait): bool => $keep($trait) && $this->classInspector->isInspected($trait)) as $trait) {
           $traits[ClassInspector::moduleOf($trait)][] = $trait;
         }
 
@@ -50,8 +50,8 @@ final class DiagramBuilder {
         $nodes[] = [
           'bundle' => $entity_type_id . '.' . $bundle,
           'class' => $class,
-          'parents' => array_values(array_filter($this->inspector->parents($class), $keep)),
-          'interfaces' => array_values(array_filter($this->inspector->interfaces($class), $keep)),
+          'parents' => array_values(array_filter($this->classInspector->parents($class), $keep)),
+          'interfaces' => array_values(array_filter($this->classInspector->interfaces($class), $keep)),
           'traits' => $traits,
           'methods' => $methods ? $this->methods($class) : [],
         ];
@@ -64,12 +64,15 @@ final class DiagramBuilder {
   /**
    * Lists the public methods declared in inspected code, by declarer.
    *
+   * @param class-string $class
+   *   The bundle class.
+   *
    * @return array<string, list<string>>
    *   Method names, keyed by the declaring class or trait.
    */
   protected function methods(string $class): array {
     $methods = [];
-    $traits = $this->inspector->traits($class);
+    $traits = $this->classInspector->traits($class);
 
     foreach (new \ReflectionClass($class)->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
       $declarer = $method->getDeclaringClass()->getName();
@@ -80,7 +83,7 @@ final class DiagramBuilder {
         }
       }
 
-      if ($this->inspector->isInspected($declarer)) {
+      if ($this->classInspector->isInspected($declarer)) {
         $methods[$declarer][] = $method->getName() . '()';
       }
     }
@@ -152,7 +155,8 @@ final class DiagramBuilder {
     $edges = [];
     $declare = static function (string $name, string $stereotype, array $members = [], bool $is_bundle = FALSE) use (&$classes): string {
       $id = str_replace('\\', '_', ltrim($name, '\\'));
-      $classes[$id] ??= ['label' => substr($name, (int) strrpos($name, '\\') + 1), 'stereotype' => $stereotype, 'bundles' => [], 'members' => []];
+      $label = substr($name, (int) strrpos($name, '\\') + 1);
+      $classes[$id] ??= ['label' => $label, 'stereotype' => $stereotype, 'bundles' => [], 'members' => []];
       $classes[$id]['members'] = array_values(array_unique([...$classes[$id]['members'], ...$members]));
 
       if ($is_bundle) {

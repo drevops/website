@@ -52,7 +52,7 @@ use Drupal\ct_entity\Entity\Paragraph\SubjectCardRef;
 use Drupal\ct_entity\Entity\Paragraph\Webform;
 
 /**
- * Assigns the ct_entity bundle classes to bundles no other class claims.
+ * Assigns this module's bundle classes to bundles no other class claims.
  *
  * The classes carry no #[Bundle] attribute: core applies attributes before
  * this alter hook, so a class declared with #[Bundle] for the same bundle is
@@ -63,7 +63,7 @@ use Drupal\ct_entity\Entity\Paragraph\Webform;
 final class EntityBundleInfoAlterHook {
 
   /**
-   * The ct_entity bundle classes, keyed by entity type ID.
+   * The bundle classes of this module, keyed by entity type ID.
    */
   public const array CLASSES = [
     'block_content' => [

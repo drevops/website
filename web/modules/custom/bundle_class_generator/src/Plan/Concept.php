@@ -7,7 +7,7 @@ namespace Drupal\bundle_class_generator\Plan;
 /**
  * Groups fields that several bundles share under 1 interface.
  */
-final class Concept {
+final readonly class Concept {
 
   /**
    * The scope of a concept that more than 1 entity type carries.
@@ -28,10 +28,10 @@ final class Concept {
    *   Field names keyed by method name and then by entity type ID.
    */
   public function __construct(
-    public readonly string $name,
-    public readonly string $scope,
-    public readonly string $description,
-    public readonly array $methods,
+    public string $name,
+    public string $scope,
+    public string $description,
+    public array $methods,
   ) {}
 
   /**

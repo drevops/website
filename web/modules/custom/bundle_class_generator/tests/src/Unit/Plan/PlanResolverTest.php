@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\bundle_class_generator\Unit\Plan;
 
+use Drupal\node\Entity\Node;
 use Drupal\bundle_class_generator\Plan\Accessor;
 use Drupal\bundle_class_generator\Plan\Concept;
 use Drupal\bundle_class_generator\Plan\Layer;
@@ -139,13 +140,13 @@ class PlanResolverTest extends UnitTestCase {
     yield 'core getter collision in a concept' => [
       new Plan('concept_trait', [self::upstreamLayer(['concepts' => self::upstreamConcepts(['Summary' => self::concept('Summary', 'node', ['Title' => ['node' => 'field_n_summary']])])])]),
       ['ct' => $upstream],
-      'Drupal\node\Entity\Node::getTitle() exists. Give the method another name in the plan.',
+      Node::class . '::getTitle() exists. Give the method another name in the plan.',
     ];
 
     yield 'core setter collision in a concept' => [
       new Plan('concept_trait', [self::upstreamLayer(['concepts' => self::upstreamConcepts(['Summary' => self::concept('Summary', 'node', ['Title' => ['node' => 'field_n_summary']])])])]),
       ['ct' => $upstream],
-      'Drupal\node\Entity\Node::setTitle() exists. Give the method another name in the plan.',
+      Node::class . '::setTitle() exists. Give the method another name in the plan.',
     ];
 
     yield 'shared concept mapping a method on 1 entity type only' => [
@@ -157,13 +158,13 @@ class PlanResolverTest extends UnitTestCase {
     yield 'ID getter replacing a core method' => [
       new Plan('concept_trait', [self::layer('ct', ['node' => ['field_n_']], ['idGetters' => ['field_n_tags' => 'Title']])]),
       ['ct' => self::registry([self::nodeType()], [self::field('node.field_n_tags', 'entity_reference', ['page'], -1, TermInterface::class)])],
-      'Drupal\node\Entity\Node::getTitle() exists. Give the ID getter of node.field_n_tags another name in the plan.',
+      Node::class . '::getTitle() exists. Give the ID getter of node.field_n_tags another name in the plan.',
     ];
 
     yield 'core method collision on a plain method' => [
       new Plan('concept_trait', [self::upstreamLayer(['methodNames' => ['field_n_body' => 'Title']])]),
       ['ct' => $upstream],
-      'Drupal\node\Entity\Node::getTitle() exists. Give the method another name in the plan.',
+      Node::class . '::getTitle() exists. Give the method another name in the plan.',
     ];
 
     $unknown = self::registry([self::nodeType()], [
@@ -221,15 +222,15 @@ class PlanResolverTest extends UnitTestCase {
 
     // Act.
     try {
-      (new PlanResolver())->resolve(new Plan('concept_trait', [$layer]), ['ct' => self::upstreamRegistry()]);
+      new PlanResolver()->resolve(new Plan('concept_trait', [$layer]), ['ct' => self::upstreamRegistry()]);
       $this->fail('The plan resolved without errors.');
     }
     catch (PlanException $exception) {
       // Assert.
       $this->assertSame([
         'Layer ct marks concept Missing as manual, but declares no such concept.',
-        'Drupal\node\Entity\Node::getTitle() exists. Give the method another name in the plan.',
-        'Drupal\node\Entity\Node::setTitle() exists. Give the method another name in the plan.',
+        Node::class . '::getTitle() exists. Give the method another name in the plan.',
+        Node::class . '::setTitle() exists. Give the method another name in the plan.',
         'node.page gets getTitle() from concept Summary and field field_n_body. Give the methods different names in the plan.',
       ], $exception->errors);
     }
@@ -244,7 +245,7 @@ class PlanResolverTest extends UnitTestCase {
     $this->expectExceptionMessage('No field registry was given for layer site.');
 
     // Act.
-    (new PlanResolver())->resolve(new Plan('concept_trait', [self::upstreamLayer(), self::siteLayer()]), ['ct' => self::upstreamRegistry()]);
+    new PlanResolver()->resolve(new Plan('concept_trait', [self::upstreamLayer(), self::siteLayer()]), ['ct' => self::upstreamRegistry()]);
   }
 
   /**
@@ -258,7 +259,7 @@ class PlanResolverTest extends UnitTestCase {
     ]);
 
     // Act.
-    $layers = (new PlanResolver())->resolve(new Plan('concept_trait', [self::upstreamLayer(['concepts' => $concepts])]), ['ct' => self::upstreamRegistry()]);
+    $layers = new PlanResolver()->resolve(new Plan('concept_trait', [self::upstreamLayer(['concepts' => $concepts])]), ['ct' => self::upstreamRegistry()]);
 
     // Assert.
     $bundles = self::describeBundles($layers[0]->bundles);
@@ -268,7 +269,7 @@ class PlanResolverTest extends UnitTestCase {
   }
 
   /**
-   * Tests an override reads an upstream field its parent class has no accessor for.
+   * Tests an override reads an upstream field its parent class lacks.
    *
    * The site adds an upstream field to an upstream bundle that does not ship
    * it, so the field stays owned upstream but the parent class lacks a method.
@@ -283,7 +284,7 @@ class PlanResolverTest extends UnitTestCase {
     $plan = new Plan('concept_trait', [self::upstreamLayer(), self::layer('site', ['node' => ['field_n_']], ['concepts' => []])]);
 
     // Act.
-    $layers = (new PlanResolver())->resolve($plan, ['ct' => self::upstreamRegistry(), 'site' => $site]);
+    $layers = new PlanResolver()->resolve($plan, ['ct' => self::upstreamRegistry(), 'site' => $site]);
 
     // Assert.
     $this->assertSame(['node.event' => ['class' => 'Event', 'parent' => 'ct:Event', 'concepts' => [], 'plain' => ['field_n_body:Body:text:'], 'traits' => []]], self::describeBundles($layers[1]->bundles), 'The page class already reads the body, so only the event gets an override.');
@@ -297,7 +298,7 @@ class PlanResolverTest extends UnitTestCase {
     $registry = new FieldRegistry([self::nodeType()], [new Bundle('node', 'page', 'Page', ['field_n_body', 'field_n_ghost'])], [self::field('node.field_n_body', 'text_long', ['page'])]);
 
     // Act.
-    $layers = (new PlanResolver())->resolve(new Plan('concept_trait', [self::layer('ct', ['node' => ['field_n_']])]), ['ct' => $registry]);
+    $layers = new PlanResolver()->resolve(new Plan('concept_trait', [self::layer('ct', ['node' => ['field_n_']])]), ['ct' => $registry]);
 
     // Assert.
     $this->assertSame(['node.page' => ['class' => 'Page', 'parent' => NULL, 'concepts' => [], 'plain' => ['field_n_body:Body:text:'], 'traits' => []]], self::describeBundles($layers[0]->bundles));
@@ -330,7 +331,7 @@ class PlanResolverTest extends UnitTestCase {
     ]);
 
     // Act.
-    $layers = (new PlanResolver())->resolve(new Plan('concept_trait', [$layer]), ['ct' => $registry]);
+    $layers = new PlanResolver()->resolve(new Plan('concept_trait', [$layer]), ['ct' => $registry]);
 
     // Assert.
     $this->assertCount(1, $layers);
@@ -370,7 +371,7 @@ class PlanResolverTest extends UnitTestCase {
     $plan = new Plan('concept_trait', [self::upstreamLayer(['manual' => ['Summary']]), self::siteLayer($options)]);
 
     // Act.
-    $layers = (new PlanResolver())->resolve($plan, ['ct' => self::upstreamRegistry(), 'site' => self::siteRegistry()]);
+    $layers = new PlanResolver()->resolve($plan, ['ct' => self::upstreamRegistry(), 'site' => self::siteRegistry()]);
 
     // Assert.
     $this->assertCount(2, $layers);
@@ -513,7 +514,7 @@ class PlanResolverTest extends UnitTestCase {
   protected static function describeBundle(ResolvedBundle $bundle): array {
     return [
       'class' => $bundle->className,
-      'parent' => $bundle->parent === NULL ? NULL : $bundle->parent->module . ':' . $bundle->parent->className,
+      'parent' => $bundle->parent instanceof ResolvedBundle ? $bundle->parent->module . ':' . $bundle->parent->className : NULL,
       'concepts' => array_map(static fn(ResolvedConcept $concept): string => $concept->concept->name, $bundle->concepts),
       'plain' => array_map(self::describeAccessor(...), $bundle->plain),
       'traits' => $bundle->traits,

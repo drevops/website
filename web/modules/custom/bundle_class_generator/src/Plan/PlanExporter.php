@@ -16,7 +16,7 @@ use Drupal\bundle_class_generator\Scheme\ConceptTraitScheme;
  * Source and registration come from the module's info file, because code
  * cannot record them.
  */
-final class PlanExporter {
+final readonly class PlanExporter {
 
   /**
    * The key of the layer settings in a module's info file.
@@ -24,7 +24,7 @@ final class PlanExporter {
   public const string INFO_KEY = 'bundle_class_generator';
 
   public function __construct(
-    protected readonly PlanLoader $loader = new PlanLoader(),
+    protected PlanLoader $planLoader = new PlanLoader(),
   ) {}
 
   /**
@@ -63,7 +63,7 @@ final class PlanExporter {
       throw new PlanException($errors);
     }
 
-    return $this->loader->fromArray(['scheme' => ConceptTraitScheme::ID, 'layers' => $layers]);
+    return $this->planLoader->fromArray(['scheme' => ConceptTraitScheme::ID, 'layers' => $layers]);
   }
 
   /**
@@ -106,6 +106,7 @@ final class PlanExporter {
       $methods = [];
 
       foreach ($entity_types as $entity_type_id) {
+        /** @var class-string $trait */
         $trait = $namespace . '\\' . Naming::camel($entity_type_id) . '\\' . $concept . 'FieldTrait';
 
         if (!isset($declarations[$trait])) {
@@ -181,7 +182,7 @@ final class PlanExporter {
    * @param string $namespace
    *   The root namespace of the generated code.
    *
-   * @return array<string, array{type: string, generated: bool}>
+   * @return array<class-string, array{type: string, generated: bool}>
    *   The declaration type and whether it is generated, keyed by name and
    *   sorted.
    */
@@ -202,7 +203,9 @@ final class PlanExporter {
         continue;
       }
 
-      $declarations[$ns[1] . '\\' . $match[2]] = ['type' => $match[1], 'generated' => Generator::isGenerated($content)];
+      /** @var class-string $name */
+      $name = $ns[1] . '\\' . $match[2];
+      $declarations[$name] = ['type' => $match[1], 'generated' => Generator::isGenerated($content)];
     }
 
     ksort($declarations);
@@ -283,6 +286,7 @@ final class PlanExporter {
    *   hand-written traits, and plain accessors by entity type.
    */
   protected function bundles(array $declarations, string $namespace, array $by_namespace): array {
+    /** @var array<class-string, string> $classes */
     $classes = [];
 
     foreach ($declarations as $name => $declaration) {
@@ -313,6 +317,7 @@ final class PlanExporter {
     $plain = [];
 
     foreach ($classes as $name => $entity_type_id) {
+      /** @var class-string $name */
       $short = substr($name, (int) strrpos($name, '\\') + 1);
       $bundle = (string) constant($name . '::BUNDLE');
       $key = $entity_type_id . '.' . $bundle;

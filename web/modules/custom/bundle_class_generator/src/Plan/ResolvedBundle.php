@@ -9,7 +9,7 @@ use Drupal\bundle_class_generator\Registry\Bundle;
 /**
  * A bundle class a layer generates, with what it is made of.
  */
-final class ResolvedBundle {
+final readonly class ResolvedBundle {
 
   /**
    * Constructs the resolved bundle.
@@ -31,13 +31,13 @@ final class ResolvedBundle {
    *   Fully qualified hand-written traits.
    */
   public function __construct(
-    public readonly string $module,
-    public readonly Bundle $bundle,
-    public readonly string $className,
-    public readonly ?ResolvedBundle $parent,
-    public readonly array $concepts,
-    public readonly array $plain,
-    public readonly array $traits,
+    public string $module,
+    public Bundle $bundle,
+    public string $className,
+    public ?ResolvedBundle $parent,
+    public array $concepts,
+    public array $plain,
+    public array $traits,
   ) {}
 
 }

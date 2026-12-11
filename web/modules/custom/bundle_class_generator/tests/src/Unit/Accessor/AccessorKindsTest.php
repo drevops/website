@@ -22,6 +22,15 @@ class AccessorKindsTest extends UnitTestCase {
 
   /**
    * Tests the kind of a field.
+   *
+   * @param string $type
+   *   The field storage type.
+   * @param int $cardinality
+   *   The storage cardinality.
+   * @param class-string|null $target_interface
+   *   The reference target interface.
+   * @param string $expected
+   *   The expected kind.
    */
   #[DataProvider('dataProviderKind')]
   public function testKind(string $type, int $cardinality, ?string $target_interface, string $expected): void {
@@ -109,6 +118,15 @@ class AccessorKindsTest extends UnitTestCase {
 
   /**
    * Creates a field description.
+   *
+   * @param string $type
+   *   The field storage type.
+   * @param int $cardinality
+   *   The storage cardinality.
+   * @param string|null $target_type
+   *   The reference target entity type.
+   * @param class-string|null $target_interface
+   *   The reference target interface.
    */
   protected function field(string $type, int $cardinality, ?string $target_type, ?string $target_interface): Field {
     return new Field('node', 'field_test', '[TEST] Field', $type, $cardinality, $target_type, $target_interface, ['page']);

@@ -7,7 +7,7 @@ namespace Drupal\bundle_class_generator\Analysis;
 /**
  * A method that reads or writes a field, and where it is declared.
  */
-final class AccessorInfo {
+final readonly class AccessorInfo {
 
   /**
    * Constructs the description.
@@ -16,7 +16,7 @@ final class AccessorInfo {
    *   The method name.
    * @param string $field
    *   The field name.
-   * @param string $declarer
+   * @param class-string $declarer
    *   The class or trait declaring the method.
    * @param string $module
    *   The module of the declarer.
@@ -24,11 +24,11 @@ final class AccessorInfo {
    *   Whether a #[ReadsField] marker names the field, rather than parsing.
    */
   public function __construct(
-    public readonly string $method,
-    public readonly string $field,
-    public readonly string $declarer,
-    public readonly string $module,
-    public readonly bool $marked,
+    public string $method,
+    public string $field,
+    public string $declarer,
+    public string $module,
+    public bool $marked,
   ) {}
 
 }

@@ -6,10 +6,10 @@
 {% set parts = [] %}
 {% for a in accessors %}
 {% set kind = 'accessor/' ~ a.kind ~ '.twig' %}
-{% set parts = parts|merge([block('get', kind)|trim("\n")]) %}
+{% set parts = parts|merge([block('get', kind)|trim('\n')]) %}
 {% if a.id_getter %}
-{% set parts = parts|merge([block('ids', kind)|trim("\n")]) %}
+{% set parts = parts|merge([block('ids', kind)|trim('\n')]) %}
 {% endif %}
-{% set parts = parts|merge([block('set', kind)|trim("\n")]) %}
+{% set parts = parts|merge([block('set', kind)|trim('\n')]) %}
 {% endfor %}
-{{- parts|join("\n\n") -}}
+{{- parts|join('\n\n') -}}
