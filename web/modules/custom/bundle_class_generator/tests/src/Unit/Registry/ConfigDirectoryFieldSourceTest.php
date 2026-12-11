@@ -66,7 +66,8 @@ class ConfigDirectoryFieldSourceTest extends UnitTestCase {
       new Bundle('node', 'article', '[TEST] Article', ['field_image', 'field_title']),
       new Bundle('node', 'landing', 'landing', ['field_untyped']),
       new Bundle('node', 'page', '[TEST] Page', ['field_tags', 'field_title']),
-    ], $registry->bundles());
+      new Bundle('user', 'user', '[TEST] user', ['field_name']),
+    ], $registry->bundles(), 'An entity type without bundle config has 1 bundle named after it.');
     $this->assertEquals([
       new Field('node', 'field_image', '[TEST] Image', 'image', 1, 'file', FileInterface::class, ['article']),
       new Field('node', 'field_tags', 'field_tags', 'entity_reference', -1, 'missing', NULL, ['page']),

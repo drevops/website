@@ -237,7 +237,7 @@ Run `ahoy drush help <command>` for every option. The following table lists the 
 
 ## Convert hand-written bundle classes
 
-On a site whose bundle classes were written by hand, generate the new classes into a new module first. Its fill-in hook leaves the existing classes in charge. Then compare each existing class with its replacement:
+On a site whose bundle classes were written by hand, generate the new classes into a new module first, then install the module. Its fill-in hook leaves the existing classes in charge. Then compare each existing class with its replacement:
 
 ```bash
 ahoy drush bcg:migration ct_entity --format=markdown

@@ -193,7 +193,8 @@ final class MigrationReport {
         $collisions[] = sprintf('%s() reads %s in %s but %s in %s.', $name, implode(', ', $fields), $existing, implode(', ', $generated_reads[$name]), $generated);
       }
 
-      if ($replacement === NULL) {
+      // A caller of a method that keeps its name works after the cut-over.
+      if ($replacement !== $name) {
         $unreplaced[] = $name;
       }
     }

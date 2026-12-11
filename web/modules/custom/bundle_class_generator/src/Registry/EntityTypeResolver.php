@@ -26,7 +26,7 @@ final readonly class EntityTypeResolver implements EntityTypeResolverInterface {
     $bundle_type_id = $definition->getBundleEntityType();
     $bundle_type = $bundle_type_id === NULL ? NULL : $this->entityTypeManager->getDefinition($bundle_type_id, FALSE);
     /** @var class-string $class */
-    $class = $definition->getDecoratedClasses()[0];
+    $class = $definition->getDecoratedClasses()[0] ?? $definition->getClass();
 
     return new EntityTypeInfo(
       $entity_type_id,
@@ -55,7 +55,7 @@ final readonly class EntityTypeResolver implements EntityTypeResolverInterface {
    *   The interface named after the entity class, or EntityInterface.
    */
   protected function interfaceOf(EntityTypeInterface $definition): string {
-    $class = $definition->getDecoratedClasses()[0];
+    $class = $definition->getDecoratedClasses()[0] ?? $definition->getClass();
     $expected = substr($class, strrpos($class, '\\') + 1) . 'Interface';
 
     // An entity class conventionally implements an interface named after it,

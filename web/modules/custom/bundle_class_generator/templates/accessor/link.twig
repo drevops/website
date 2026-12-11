@@ -1,7 +1,7 @@
 {# A single-value link field. #}
 {% block get %}
 {% embed 'partials/method.twig' with {summary: 'Gets the ' ~ a.label ~ ' link.', fallback: 'Gets the link.', return: '\\Drupal\\link\\LinkItemInterface|null', return_description: 'The link item, or NULL when the field is empty.'} %}
-{% block signature %}get{{ a.method }}(): ?LinkItemInterface{% endblock %}
+{% block signature %}get{{ a.method }}(): ?{{ a.names.LinkItemInterface }}{% endblock %}
 {% block body %}return $this->getFieldLinks('{{ a.field }}')[0] ?? NULL;{% endblock %}
 {% endembed %}
 {% endblock %}

@@ -237,7 +237,21 @@ class PlanExporterTest extends UnitTestCase {
     $layer = new PlanExporter()->export($modules)->layer('bcg_fixture_ids');
 
     $this->assertSame(['field_fx_related' => 'RelatedKeys'], $layer->idGetters);
+    $this->assertSame(['Related'], array_keys($layer->concepts), 'A hand-written interface without a concept trait is not a concept.');
     $this->assertSame(['Related' => ['node' => 'field_fx_related']], $layer->concepts['Related']->methods);
+  }
+
+  /**
+   * Tests a generated concept interface that lost its trait is reported.
+   */
+  public function testExportGeneratedConceptWithoutTrait(): void {
+    FixtureRoot::register();
+    $modules = ['bcg_fixture_orphan' => ['path' => FixtureRoot::modulePath('bcg_fixture_orphan'), 'info' => [PlanExporter::INFO_KEY => ['entity_types' => ['node']]]]];
+
+    $this->expectException(PlanException::class);
+    $this->expectExceptionMessage('The generated concept interface Drupal\bcg_fixture_orphan\Entity\Node\OrphanFieldInterface has no trait with #[ReadsField] markers. Regenerate it or remove it.');
+
+    new PlanExporter()->export($modules);
   }
 
   /**

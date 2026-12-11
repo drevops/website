@@ -1,17 +1,17 @@
 {# A single-value image field. #}
 {% block get %}
 {% embed 'partials/method.twig' with {summary: 'Gets the ' ~ a.label ~ ' image.', fallback: 'Gets the image.', return: '\\Drupal\\image\\Plugin\\Field\\FieldType\\ImageItem|null', return_description: 'The item carrying the file and its alternative text, or NULL when the field is empty.'} %}
-{% block signature %}get{{ a.method }}(): ?ImageItem{% endblock %}
+{% block signature %}get{{ a.method }}(): ?{{ a.names.ImageItem }}{% endblock %}
 {% block body %}$item = $this->getFieldItems('{{ a.field }}')?->first();
 
-    return $item instanceof ImageItem && !$item->isEmpty() ? $item : NULL;{% endblock %}
+    return $item instanceof {{ a.names.ImageItem }} && !$item->isEmpty() ? $item : NULL;{% endblock %}
 {% endembed %}
 {% endblock %}
 
 {% block set %}
 {% embed 'partials/method.twig' with {summary: 'Sets the ' ~ a.label ~ ' image.', fallback: 'Sets the image.', params: {'\\Drupal\\file\\FileInterface|null $file': 'The image file, or NULL to empty the field.', 'string $alt': 'The alternative text.'}} %}
-{% block signature %}set{{ a.method }}(?FileInterface $file, string $alt = ''): static{% endblock %}
-{% block body %}$this->set('{{ a.field }}', $file instanceof FileInterface ? ['entity' => $file, 'alt' => $alt] : NULL);
+{% block signature %}set{{ a.method }}(?{{ a.names.FileInterface }} $file, string $alt = ''): static{% endblock %}
+{% block body %}$this->set('{{ a.field }}', $file instanceof {{ a.names.FileInterface }} ? ['entity' => $file, 'alt' => $alt] : NULL);
 
     return $this;{% endblock %}
 {% endembed %}

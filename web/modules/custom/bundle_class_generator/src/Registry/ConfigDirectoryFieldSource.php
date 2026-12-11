@@ -59,10 +59,20 @@ final readonly class ConfigDirectoryFieldSource implements FieldSourceInterface 
       }
 
       $prefix = $entity_type->bundleConfigPrefix;
+      $labels = [];
 
       foreach ($prefix === '' ? [] : $this->matching($names, $prefix . '.*.yml') as $file) {
-        $bundle = substr(basename($file, '.yml'), strlen($prefix) + 1);
         $yaml = $this->yaml($file);
+        $bundle = substr(basename($file, '.yml'), strlen($prefix) + 1);
+        $labels[$bundle] = (string) ($yaml['label'] ?? $yaml['name'] ?? $bundle);
+      }
+
+      // An entity type without bundle config has 1 bundle named after it.
+      if ($prefix === '') {
+        $labels[$entity_type_id] = $entity_type->label;
+      }
+
+      foreach ($labels as $bundle => $label) {
         $bundle_fields = [];
 
         foreach ($instances as $field_name => $carriers) {
@@ -71,7 +81,7 @@ final readonly class ConfigDirectoryFieldSource implements FieldSourceInterface 
           }
         }
 
-        $bundles[] = new Bundle($entity_type_id, $bundle, (string) ($yaml['label'] ?? $yaml['name'] ?? $bundle), $bundle_fields);
+        $bundles[] = new Bundle($entity_type_id, (string) $bundle, $label, $bundle_fields);
       }
     }
 

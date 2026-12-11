@@ -53,10 +53,28 @@ final class Imports {
       return $this->names[$class];
     }
 
-    $taken = in_array($short, $this->reserved, TRUE) || in_array($short, $this->names, TRUE);
-    $this->names[$class] = $taken ? $alias_prefix . $short : $short;
+    $candidate = $short;
+    $suffix = 1;
 
-    return $this->names[$class];
+    while ($this->isTaken($candidate)) {
+      $candidate = $alias_prefix . $short . ($suffix > 1 ? $suffix : '');
+      $suffix++;
+    }
+
+    $this->names[$class] = $candidate;
+
+    return $candidate;
+  }
+
+  /**
+   * Checks whether a short name is declared or already imported.
+   *
+   * PHP compares class names case-insensitively, so the check does too.
+   */
+  protected function isTaken(string $name): bool {
+    $taken = array_map(strtolower(...), [...$this->reserved, ...array_values($this->names)]);
+
+    return in_array(strtolower($name), $taken, TRUE);
   }
 
   /**

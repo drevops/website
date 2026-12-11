@@ -91,6 +91,7 @@ final class PlanResolver {
 
     $concepts = $this->resolveConcepts($layer, $registry, $lower);
     $this->checkUnclaimedFields($layer, $registry, $concepts, $lower);
+    $this->checkInheritedShapes($layer, $registry, $lower);
     $available = $concepts;
 
     foreach ($lower as $below) {
@@ -158,7 +159,11 @@ final class PlanResolver {
       $accessors = [];
 
       foreach ($concept->methods as $method => $by_type) {
+        // The first mapping with a supported kind is what the others are
+        // compared with, so an unsupported field is reported only once.
         $first = NULL;
+        $first_kind = NULL;
+        $id_getters = [];
 
         foreach ($by_type as $entity_type_id => $field_name) {
           $field = $registry->field($entity_type_id, $field_name);
@@ -176,14 +181,25 @@ final class PlanResolver {
           }
 
           $kind = $this->kind($field);
-          $first ??= $field;
 
-          if ($kind !== NULL && ($kind !== $this->kind($first) || $field->targetInterface !== $first->targetInterface)) {
+          if ($kind !== NULL && !$first instanceof Field) {
+            $first = $field;
+            $first_kind = $kind;
+          }
+          elseif ($kind !== NULL && $first instanceof Field && ($kind !== $first_kind || $field->targetInterface !== $first->targetInterface)) {
             $this->errors[] = sprintf('Concept %s reads %s with different field types. Split it into a concept per entity type.', $name, $method);
           }
 
           $this->checkCoreMethod($registry, $entity_type_id, $method);
-          $accessors[$entity_type_id][] = new Accessor($field, $method, $kind ?? '', $this->idGetter($layer, $registry, $field, $kind));
+          $id_getter = $this->idGetter($layer, $registry, $field, $kind);
+          $id_getters[(string) $id_getter] = TRUE;
+          $accessors[$entity_type_id][] = new Accessor($field, $method, $kind ?? '', $id_getter);
+        }
+
+        // The interface declares the ID getter of the first entity type, so
+        // every trait must provide the same one.
+        if (count($id_getters) > 1) {
+          $this->errors[] = sprintf('Concept %s gives %s an ID getter on some entity types only, or different ones. Give every mapped field the same ID getter.', $name, $method);
         }
       }
 
@@ -233,6 +249,62 @@ final class PlanResolver {
         }
       }
     }
+  }
+
+  /**
+   * Reports lower-owned fields whose storage differs between the sources.
+   *
+   * The lower layer generates the accessor from its own source, so a field
+   * whose cardinality or target differs in this layer's source would be read
+   * through an accessor of the wrong shape.
+   *
+   * @param \Drupal\bundle_class_generator\Plan\Layer $layer
+   *   The layer.
+   * @param \Drupal\bundle_class_generator\Registry\FieldRegistry $registry
+   *   The fields of its source.
+   * @param list<\Drupal\bundle_class_generator\Plan\ResolvedLayer> $lower
+   *   The resolved layers below it.
+   */
+  protected function checkInheritedShapes(Layer $layer, FieldRegistry $registry, array $lower): void {
+    foreach (array_keys($layer->entityTypes) as $entity_type_id) {
+      foreach ($registry->fields($entity_type_id) as $field) {
+        foreach ($lower as $below) {
+          $upstream = isset($below->layer->entityTypes[$entity_type_id]) ? $below->registry->field($entity_type_id, $field->name) : NULL;
+
+          if (!$upstream instanceof Field) {
+            continue;
+          }
+
+          // Hand-written accessors decide for themselves how to read a field.
+          if ($this->isManualField($below, $upstream)) {
+            break;
+          }
+
+          $is_same = $field->type === $upstream->type && ($field->cardinality === 1) === ($upstream->cardinality === 1) && $field->targetInterface === $upstream->targetInterface;
+
+          if (!$is_same && !$layer->excludes($field->name)) {
+            $this->errors[] = sprintf('%s is stored differently in the sources of layers %s and %s, so the inherited accessor has the wrong shape. Align the storage, or exclude the field.', $field->key(), $below->layer->module, $layer->module);
+          }
+
+          break;
+        }
+      }
+    }
+  }
+
+  /**
+   * Checks whether a manual concept of a layer reads a field.
+   */
+  protected function isManualField(ResolvedLayer $layer, Field $field): bool {
+    foreach ($layer->concepts as $concept) {
+      foreach ($concept->manual ? $concept->accessors[$field->entityType] ?? [] : [] as $accessor) {
+        if ($accessor->field->name === $field->name) {
+          return TRUE;
+        }
+      }
+    }
+
+    return FALSE;
   }
 
   /**
@@ -297,7 +369,7 @@ final class PlanResolver {
       $plain[] = new Accessor($field, $method, $kind ?? '', $this->idGetter($layer, $registry, $field, $kind));
     }
 
-    $this->checkMethodCollisions($bundle, $used, $plain);
+    $this->checkMethodCollisions($bundle, $used, $plain, $parent);
 
     $traits = [];
 
@@ -426,7 +498,8 @@ final class PlanResolver {
    * Records an error when 2 accessors of 1 class share a method name.
    *
    * PHP refuses a class whose traits declare the same method, and a plain
-   * method would silently replace a trait method.
+   * method would silently replace a trait method or an inherited one that
+   * reads another field. PHP compares method names case-insensitively.
    *
    * @param \Drupal\bundle_class_generator\Registry\Bundle $bundle
    *   The bundle.
@@ -434,33 +507,64 @@ final class PlanResolver {
    *   The concepts the class uses.
    * @param list<\Drupal\bundle_class_generator\Plan\Accessor> $plain
    *   The plain accessors of the class.
+   * @param \Drupal\bundle_class_generator\Plan\ResolvedBundle|null $parent
+   *   The lower layer's class the class overrides, or NULL.
    */
-  protected function checkMethodCollisions(Bundle $bundle, array $concepts, array $plain): void {
-    $sources = [];
+  protected function checkMethodCollisions(Bundle $bundle, array $concepts, array $plain, ?ResolvedBundle $parent): void {
+    $own = $this->methodSources($bundle->entityType, $concepts, $plain);
+    $inherited = [];
+
+    for ($class = $parent; $class instanceof ResolvedBundle; $class = $class->parent) {
+      $inherited += $this->methodSources($bundle->entityType, $class->concepts, $class->plain);
+    }
+
+    foreach ($own as $key => $sources) {
+      $fields = array_unique(array_column($sources, 'field'));
+
+      if (count($sources) > 1) {
+        $this->errors[] = sprintf('%s gets get%s() from %s. Give the methods different names in the plan.', $bundle->key(), $sources[0]['method'], implode(' and ', array_column($sources, 'label')));
+      }
+      elseif (isset($inherited[$key]) && !in_array($inherited[$key][0]['field'], $fields, TRUE)) {
+        $this->errors[] = sprintf('%s gets get%s() from %s, which replaces the inherited method that reads %s. Give the method another name in the plan.', $bundle->key(), $sources[0]['method'], $sources[0]['label'], $inherited[$key][0]['field']);
+      }
+    }
+  }
+
+  /**
+   * Lists the methods accessors generate, keyed by lowercase method name.
+   *
+   * @param string $entity_type_id
+   *   The entity type ID.
+   * @param list<\Drupal\bundle_class_generator\Plan\ResolvedConcept> $concepts
+   *   The concepts.
+   * @param list<\Drupal\bundle_class_generator\Plan\Accessor> $plain
+   *   The plain accessors.
+   *
+   * @return array<string, list<array{method: string, field: string, label: string}>>
+   *   The sources of each method.
+   */
+  protected function methodSources(string $entity_type_id, array $concepts, array $plain): array {
+    $accessors = [];
 
     foreach ($concepts as $concept) {
-      foreach ($concept->accessors[$bundle->entityType] ?? [] as $accessor) {
-        $sources[$accessor->method][] = 'concept ' . $concept->concept->name;
-
-        if ($accessor->idGetter !== NULL) {
-          $sources[$accessor->idGetter][] = 'concept ' . $concept->concept->name;
-        }
+      foreach ($concept->accessors[$entity_type_id] ?? [] as $accessor) {
+        $accessors[] = [$accessor, 'concept ' . $concept->concept->name];
       }
     }
 
     foreach ($plain as $accessor) {
-      $sources[$accessor->method][] = 'field ' . $accessor->field->name;
+      $accessors[] = [$accessor, 'field ' . $accessor->field->name];
+    }
 
-      if ($accessor->idGetter !== NULL) {
-        $sources[$accessor->idGetter][] = 'field ' . $accessor->field->name;
+    $sources = [];
+
+    foreach ($accessors as [$accessor, $label]) {
+      foreach (array_filter([$accessor->method, $accessor->idGetter]) as $method) {
+        $sources[strtolower($method)][] = ['method' => $method, 'field' => $accessor->field->name, 'label' => $label];
       }
     }
 
-    foreach ($sources as $method => $names) {
-      if (count($names) > 1) {
-        $this->errors[] = sprintf('%s gets get%s() from %s. Give the methods different names in the plan.', $bundle->key(), $method, implode(' and ', $names));
-      }
-    }
+    return $sources;
   }
 
   /**

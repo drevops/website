@@ -219,7 +219,7 @@ final class ClassInspector {
    * @return class-string|null
    *   The declaring class or trait, or NULL when no trait holds the method.
    */
-  protected function declarer(\ReflectionMethod $method, array $traits): ?string {
+  public function declarer(\ReflectionMethod $method, array $traits): ?string {
     $file = $method->getFileName();
 
     if ($file === $method->getDeclaringClass()->getFileName()) {

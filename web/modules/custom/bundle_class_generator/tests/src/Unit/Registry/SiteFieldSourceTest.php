@@ -72,7 +72,7 @@ class SiteFieldSourceTest extends UnitTestCase {
     ]);
 
     $field_manager = $this->createMock(EntityFieldManagerInterface::class);
-    $field_manager->method('getFieldStorageDefinitions')->willReturnCallback(static fn(string $entity_type_id): array => $storages[$entity_type_id]);
+    $field_manager->expects($this->never())->method('getFieldStorageDefinitions');
     $field_manager->method('getFieldDefinitions')->willReturnCallback(static fn(string $entity_type_id, string $bundle): array => $definitions[$entity_type_id][$bundle]);
 
     $resolver = $this->createMock(EntityTypeResolverInterface::class);

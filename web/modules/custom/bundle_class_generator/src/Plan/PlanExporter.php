@@ -124,6 +124,15 @@ final readonly class PlanExporter {
         }
       }
 
+      // A hand-written interface without concept traits is not a concept.
+      if ($methods === [] && !$declaration['generated']) {
+        continue;
+      }
+
+      if ($methods === []) {
+        throw new PlanException([sprintf('The generated concept interface %s has no trait with #[ReadsField] markers. Regenerate it or remove it.', $name)]);
+      }
+
       $description = $this->description($name);
       $concepts[$concept] = ['scope' => $sub === '' ? Concept::SHARED : ($by_namespace[$sub] ?? mb_strtolower($sub))];
       $concepts[$concept] += $description === NULL ? [] : ['description' => $description];

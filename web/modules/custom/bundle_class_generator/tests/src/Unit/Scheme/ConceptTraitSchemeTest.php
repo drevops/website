@@ -7,6 +7,7 @@ namespace Drupal\Tests\bundle_class_generator\Unit\Scheme;
 use Drupal\ct_entity\Entity\Node\BannerContentFieldInterface;
 use Drupal\bundle_class_generator\Generator\FileResult;
 use Drupal\bundle_class_generator\Generator\Generator;
+use Drupal\bundle_class_generator\Plan\Accessor;
 use Drupal\bundle_class_generator\Plan\Concept;
 use Drupal\bundle_class_generator\Plan\Layer;
 use Drupal\bundle_class_generator\Plan\Plan;
@@ -43,6 +44,22 @@ class ConceptTraitSchemeTest extends UnitTestCase {
     parent::setUp();
 
     vfsStream::setup('root', NULL, ['ct_entity' => [], 'do_entity' => [], 'bare' => []]);
+  }
+
+  /**
+   * Tests an accessor uses the alias of a class that clashes with a local one.
+   */
+  public function testAccessorUsesImportAlias(): void {
+    // Prepare.
+    $imports = new Imports('Drupal\ct_entity\Entity\Paragraph', ['ImageItem']);
+    $accessor = new Accessor(self::field('paragraph.field_p_photo', 'image', ['card']), 'Photo', 'image');
+
+    // Act.
+    $variables = new \ReflectionMethod(ConceptTraitScheme::class, 'accessorVariables')->invoke(new ConceptTraitScheme(), $accessor, $imports, TRUE);
+
+    // Assert.
+    $this->assertSame(['ImageItem' => 'UpstreamImageItem', 'FileInterface' => 'FileInterface'], $variables['names']);
+    $this->assertContains('Drupal\image\Plugin\Field\FieldType\ImageItem as UpstreamImageItem', $imports->lines());
   }
 
   /**

@@ -58,8 +58,9 @@ Apply the answers, validate again and repeat until the human approves. Nothing i
 In `convert` mode, the target module must be a new module that holds no hand-written bundle classes. Generating into a module that still holds them overwrites their files before Phase 5 can read them. Create the module with its info file and layer settings first, and stop if the plan targets a module that holds hand-written classes.
 
 1. Run `ahoy drush bcg:generate /app/.artifacts/tmp/bcg/proposed.plan.yml --prune`.
-2. Run `ahoy drush cr`.
-3. Run `ahoy drush bcg:generate --check <modules>` and confirm it reports every file current.
+2. For a target module that is not installed yet, run `ahoy drush pm:install -y <module>`, then `ahoy drush cex -y`. Its fill-in hook registers nothing until the module is installed.
+3. Run `ahoy drush cr`.
+4. Run `ahoy drush bcg:generate --check <modules>` and confirm it reports every file current.
 
 ## Phase 5: Migrate (convert mode only, 1 agent per entity type, in parallel)
 

@@ -75,15 +75,9 @@ final readonly class DiagramBuilder {
     $traits = $this->classInspector->traits($class);
 
     foreach (new \ReflectionClass($class)->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
-      $declarer = $method->getDeclaringClass()->getName();
+      $declarer = $this->classInspector->declarer($method, $traits);
 
-      foreach ($traits as $trait) {
-        if (new \ReflectionClass($trait)->getFileName() === $method->getFileName() && method_exists($trait, $method->getName())) {
-          $declarer = $trait;
-        }
-      }
-
-      if ($this->classInspector->isInspected($declarer)) {
+      if ($declarer !== NULL && $this->classInspector->isInspected($declarer)) {
         $methods[$declarer][] = $method->getName() . '()';
       }
     }

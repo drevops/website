@@ -1,7 +1,7 @@
 {# A single-value date field. #}
 {% block get %}
 {% embed 'partials/method.twig' with {summary: 'Gets the ' ~ a.label ~ ' date.', fallback: 'Gets the date.', return: '\\Drupal\\Core\\Datetime\\DrupalDateTime|null', return_description: 'The date, or NULL when the field is empty.'} %}
-{% block signature %}get{{ a.method }}(): ?DrupalDateTime{% endblock %}
+{% block signature %}get{{ a.method }}(): ?{{ a.names.DrupalDateTime }}{% endblock %}
 {% block body %}return $this->getFieldDate('{{ a.field }}');{% endblock %}
 {% endembed %}
 {% endblock %}

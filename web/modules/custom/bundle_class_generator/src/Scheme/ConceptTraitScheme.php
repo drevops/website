@@ -512,6 +512,7 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
   protected function accessorVariables(Accessor $accessor, Imports $imports, bool $implemented): array {
     $target = $accessor->field->targetInterface;
     $short = '';
+    $names = [];
 
     foreach (self::KIND_IMPORTS[$accessor->kind] ?? [] as $class) {
       // A declaration of a multi-reference getter returns a plain array, so
@@ -520,11 +521,18 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
         continue;
       }
 
-      $name = $imports->name($class === 'target' ? (string) $target : $class);
-      $short = $class === 'target' ? $name : $short;
+      if ($class === 'target') {
+        $short = $imports->name((string) $target);
+        continue;
+      }
+
+      // An imported class can get an alias when a local class shares its
+      // name, so the templates use the name the file imports it under.
+      $names[substr($class, (int) strrpos($class, '\\') + 1)] = $imports->name($class);
     }
 
     return [
+      'names' => $names,
       'kind' => $accessor->kind,
       'field' => $accessor->field->name,
       'label' => "'" . $accessor->field->label . "'",

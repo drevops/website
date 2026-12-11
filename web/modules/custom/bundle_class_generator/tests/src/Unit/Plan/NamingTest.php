@@ -19,6 +19,33 @@ use PHPUnit\Framework\Attributes\Group;
 class NamingTest extends UnitTestCase {
 
   /**
+   * Tests matching names against patterns with wildcards.
+   *
+   * @param string $name
+   *   The name.
+   * @param list<string> $patterns
+   *   The patterns.
+   * @param bool $expected
+   *   Whether any pattern matches.
+   */
+  #[DataProvider('dataProviderMatches')]
+  public function testMatches(string $name, array $patterns, bool $expected): void {
+    $this->assertSame($expected, Naming::matches($name, $patterns));
+  }
+
+  /**
+   * Data provider for testMatches.
+   */
+  public static function dataProviderMatches(): \Iterator {
+    yield 'no patterns' => ['field_a', [], FALSE];
+    yield 'exact name' => ['field_a', ['field_b', 'field_a'], TRUE];
+    yield 'star wildcard' => ['field_n_metatags', ['field_n_meta*'], TRUE];
+    yield 'question mark wildcard' => ['field_a', ['field_?'], TRUE];
+    yield 'question mark matches 1 character only' => ['field_ab', ['field_?'], FALSE];
+    yield 'regex characters are literal' => ['fieldXa', ['field.a'], FALSE];
+  }
+
+  /**
    * Tests converting snake_case to PascalCase.
    */
   #[DataProvider('dataProviderCamel')]

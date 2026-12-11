@@ -73,6 +73,38 @@ class PlanResolverTest extends UnitTestCase {
       'Layer ct lists entity type media, which its source does not cover.',
     ];
 
+    $related = self::registry([self::nodeType(), self::paragraphType()], [
+      self::field('node.field_n_related', 'entity_reference', ['page'], -1, NodeInterface::class),
+      self::field('paragraph.field_p_related', 'entity_reference', ['card'], -1, NodeInterface::class),
+    ]);
+
+    yield 'shared concept with an ID getter on 1 entity type' => [
+      new Plan('concept_trait', [self::upstreamLayer([
+        'concepts' => ['Related' => new Concept('Related', Concept::SHARED, 'related', ['Related' => ['node' => 'field_n_related', 'paragraph' => 'field_p_related']])],
+        'idGetters' => ['field_n_related' => 'RelatedIds'],
+      ])]),
+      ['ct' => $related],
+      'Concept Related gives Related an ID getter on some entity types only, or different ones. Give every mapped field the same ID getter.',
+    ];
+
+    yield 'plain methods that differ only in case' => [
+      new Plan('concept_trait', [self::layer('ct', ['node' => ['field_n_']], ['methodNames' => ['field_n_one' => 'Title2', 'field_n_two' => 'TITLE2']])]),
+      ['ct' => self::registry([self::nodeType()], [self::field('node.field_n_one', 'string', ['page']), self::field('node.field_n_two', 'string', ['page'])])],
+      'node.page gets getTitle2() from field field_n_one and field field_n_two. Give the methods different names in the plan.',
+    ];
+
+    yield 'override method replacing an inherited method of another field' => [
+      new Plan('concept_trait', [self::upstreamLayer(), self::layer('site', ['node' => ['field_n_', 'field_s_']], ['methodNames' => ['field_s_client' => 'Body']])]),
+      ['ct' => $upstream, 'site' => $site],
+      'node.page gets getBody() from field field_s_client, which replaces the inherited method that reads field_n_body. Give the method another name in the plan.',
+    ];
+
+    yield 'upstream field stored differently in the site' => [
+      new Plan('concept_trait', [self::upstreamLayer(), self::layer('site', ['node' => ['field_n_']])]),
+      ['ct' => $upstream, 'site' => self::registry([self::nodeType(), self::paragraphType()], [self::field('node.field_n_body', 'string', ['page'])])],
+      'node.field_n_body is stored differently in the sources of layers ct and site, so the inherited accessor has the wrong shape. Align the storage, or exclude the field.',
+    ];
+
     yield 'manual concept not declared' => [
       new Plan('concept_trait', [self::upstreamLayer(['manual' => ['Missing']])]),
       ['ct' => $upstream],
@@ -266,6 +298,31 @@ class PlanResolverTest extends UnitTestCase {
     $this->assertSame(['Summary'], $bundles['node.event']['concepts']);
     $this->assertSame(['Banner', 'Summary'], $bundles['node.page']['concepts']);
     $this->assertSame([], $bundles['node.page']['plain']);
+  }
+
+  /**
+   * Tests an unsupported field in a concept is reported once.
+   *
+   * The supported mapping that follows is compared with nothing, so no
+   * different-field-types error follows the unsupported one.
+   */
+  public function testResolveReportsUnsupportedKindOnce(): void {
+    // Prepare.
+    $registry = self::registry([self::nodeType(), self::paragraphType()], [
+      self::field('node.field_n_price', 'decimal', ['page']),
+      self::field('paragraph.field_p_price', 'string', ['card']),
+    ]);
+    $concept = new Concept('Price', Concept::SHARED, 'price', ['Price' => ['node' => 'field_n_price', 'paragraph' => 'field_p_price']]);
+
+    // Act.
+    try {
+      new PlanResolver()->resolve(new Plan('concept_trait', [self::upstreamLayer(['concepts' => ['Price' => $concept]])]), ['ct' => $registry]);
+      $this->fail('The plan was accepted.');
+    }
+    catch (PlanException $exception) {
+      // Assert.
+      $this->assertSame(['node.field_n_price: Field type decimal has no accessor kind. Exclude the field, or add a kind for it.'], $exception->errors);
+    }
   }
 
   /**

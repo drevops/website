@@ -412,7 +412,10 @@ class TemplateFixtureTest extends UnitTestCase {
    * Builds the variables of 1 accessor.
    */
   protected static function accessor(string $kind, string $field, string $method, string $label, ?string $id_getter = NULL, string $target = '', string $target_fqcn = ''): array {
+    $names = ['DateRangeItem', 'DrupalDateTime', 'FileInterface', 'ImageItem', 'LinkItemInterface'];
+
     return [
+      'names' => array_combine($names, $names),
       'kind' => $kind,
       'field' => $field,
       'label' => "'" . $label . "'",

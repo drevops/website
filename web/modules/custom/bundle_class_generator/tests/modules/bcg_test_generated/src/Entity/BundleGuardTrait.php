@@ -13,7 +13,7 @@ trait BundleGuardTrait {
    * {@inheritdoc}
    */
   public function __construct(array $values, string $entity_type, bool|string $bundle = FALSE, array $translations = []) {
-    if (empty(static::BUNDLE)) {
+    if (static::BUNDLE === NULL || static::BUNDLE === '') {
       throw new \LogicException(sprintf('Bundle class %s does not set the BUNDLE constant.', static::class));
     }
 

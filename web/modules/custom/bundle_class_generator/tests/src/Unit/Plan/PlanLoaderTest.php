@@ -133,11 +133,6 @@ class PlanLoaderTest extends UnitTestCase {
       new Plan('concept_trait', [new Layer('upstream_entity', 'Drupal\\upstream_entity\\Entity', Layer::SOURCE_DIR, 'config/upstream', Layer::REGISTRATION_FILL_IN, ['node' => []])]),
     ];
 
-    yield 'non-string scheme falls back to the default' => [
-      ['scheme' => ['x'], 'layers' => [['module' => 'site_entity', 'entity_types' => ['node' => []]]]],
-      new Plan('concept_trait', [new Layer('site_entity', 'Drupal\\site_entity\\Entity', Layer::SOURCE_SITE, NULL, Layer::REGISTRATION_ATTRIBUTE, ['node' => []])]),
-    ];
-
     yield 'every setting' => [self::fullData(), self::fullPlan()];
   }
 
@@ -199,6 +194,12 @@ class PlanLoaderTest extends UnitTestCase {
     ];
     yield 'concept without methods' => [['layers' => [$valid + ['concepts' => ['Banner' => ['methods' => []]]]]], ['Layer foo: concept "Banner" needs a PascalCase name and at least 1 method.']];
     yield 'concept with methods not a mapping' => [['layers' => [$valid + ['concepts' => ['Banner' => ['methods' => 'Title']]]]], ['Layer foo: concept "Banner" needs a PascalCase name and at least 1 method.']];
+    yield 'non-string scheme' => [['scheme' => ['x'], 'layers' => [$valid]], ['The plan has a "scheme" that is not a string. Name 1 scheme, such as "concept_trait".']];
+    yield 'blank source directory' => [['layers' => [['source' => 'dir', 'source_dir' => '  '] + $valid]], ['Layer foo reads a config directory but names none in "source_dir".']];
+    yield 'entity types as a list' => [['layers' => [['module' => 'foo', 'entity_types' => ['node']]]], ['Layer foo lists entity types as a list. Map each entity type ID to its settings, such as "node: {  }".', 'Layer foo lists no entity types under "entity_types".']];
+    yield 'exclude as a scalar' => [['layers' => [$valid + ['exclude' => 'field_internal']]], ['Layer foo has "exclude" that is not a list. Write it as a list, such as "exclude: [value]".']];
+    yield 'manual as a mapping' => [['layers' => [$valid + ['manual' => ['a' => 'Image']]]], ['Layer foo has "manual" that is not a list. Write it as a list, such as "manual: [value]".']];
+    yield 'numeric method name' => [['layers' => [$valid + ['concepts' => ['Summary' => ['methods' => [123 => ['node' => 'field_title'], 'Text' => ['node' => 'field_text']]]]]]], ['Layer foo: concept "Summary" has the method "123". Use a PascalCase name, such as "Title".']];
     yield 'concept method without a field map' => [['layers' => [$valid + ['concepts' => ['Summary' => ['methods' => ['Summary' => 'field_summary']]]]]], ['Layer foo: method Summary of concept "Summary" maps no field. Map it per entity type, such as "Summary: { node: field_name }".']];
     yield 'concept method with a non-string field' => [['layers' => [$valid + ['concepts' => ['Summary' => ['methods' => ['Summary' => ['node' => ['x']]]]]]]], ['Layer foo: method Summary of concept "Summary" maps no field. Map it per entity type, such as "Summary: { node: field_name }".']];
     yield 'concept not a mapping' => [['layers' => [$valid + ['concepts' => ['Banner' => 'Title']]]], ['Layer foo: concept "Banner" needs a PascalCase name and at least 1 method.']];

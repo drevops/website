@@ -51,6 +51,20 @@ class ImportsTest extends UnitTestCase {
    * Data provider for testName.
    */
   public static function dataProviderName(): \Iterator {
+    yield '3 classes sharing a short name get unique aliases' => [
+      [],
+      [['Drupal\one\Entity\Item'], ['Drupal\two\Entity\Item'], ['Drupal\three\Entity\Item']],
+      ['Item', 'UpstreamItem', 'UpstreamItem2'],
+      ['Drupal\one\Entity\Item', 'Drupal\three\Entity\Item as UpstreamItem2', 'Drupal\two\Entity\Item as UpstreamItem'],
+    ];
+
+    yield 'a short name differing only in case is taken' => [
+      ['item'],
+      [['Drupal\one\Entity\Item']],
+      ['UpstreamItem'],
+      ['Drupal\one\Entity\Item as UpstreamItem'],
+    ];
+
     yield 'same namespace is not imported' => [
       [],
       [['Drupal\ct\Entity\Node\Page']],

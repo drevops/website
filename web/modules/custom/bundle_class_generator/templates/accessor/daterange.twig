@@ -1,10 +1,10 @@
 {# A single-value date range field. #}
 {% block get %}
 {% embed 'partials/method.twig' with {summary: 'Gets the ' ~ a.label ~ ' date range.', fallback: 'Gets the date range.', return: '\\Drupal\\datetime_range\\Plugin\\Field\\FieldType\\DateRangeItem|null', return_description: 'The item carrying the start and end dates, or NULL when the field is empty.'} %}
-{% block signature %}get{{ a.method }}(): ?DateRangeItem{% endblock %}
+{% block signature %}get{{ a.method }}(): ?{{ a.names.DateRangeItem }}{% endblock %}
 {% block body %}$item = $this->getFieldItems('{{ a.field }}')?->first();
 
-    return $item instanceof DateRangeItem && !$item->isEmpty() ? $item : NULL;{% endblock %}
+    return $item instanceof {{ a.names.DateRangeItem }} && !$item->isEmpty() ? $item : NULL;{% endblock %}
 {% endembed %}
 {% endblock %}
 

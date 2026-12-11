@@ -114,10 +114,16 @@ final class BundleClassGeneratorCommands extends DrushCommands {
 
     if ($options['groups']) {
       foreach ($registry->groups() as $group) {
+        $fields = array_filter($group['fields'], static fn(string $field_name): bool => !$layer->excludes($field_name));
+
+        if ($fields === [] || ($bundles !== [] && array_intersect($bundles, $group['bundles']) === [])) {
+          continue;
+        }
+
         $rows[] = [
           'entity_type' => $group['entity_type'],
           'bundle' => '(group)',
-          'field' => implode(',', $group['fields']),
+          'field' => implode(',', $fields),
           'label' => '',
           'type' => '',
           'cardinality' => '',

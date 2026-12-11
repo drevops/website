@@ -101,7 +101,7 @@ final class PlanLoader {
         $errors[] = sprintf('%s has source "%s". Use "dir" or "site".', $label, $this->text($source));
       }
 
-      if ($source === Layer::SOURCE_DIR && !is_string($layer['source_dir'] ?? NULL)) {
+      if ($source === Layer::SOURCE_DIR && trim(is_string($layer['source_dir'] ?? NULL) ? $layer['source_dir'] : '') === '') {
         $errors[] = sprintf('%s reads a config directory but names none in "source_dir".', $label);
       }
 
@@ -112,7 +112,18 @@ final class PlanLoader {
       $entity_types = [];
 
       foreach ($this->map($layer['entity_types'] ?? NULL) as $entity_type_id => $settings) {
-        $entity_types[(string) $entity_type_id] = $this->strings(is_array($settings) ? ($settings['prefixes'] ?? []) : []);
+        if (!is_string($entity_type_id)) {
+          $errors[] = sprintf('%s lists entity types as a list. Map each entity type ID to its settings, such as "node: {  }".', $label);
+          continue;
+        }
+
+        $entity_types[$entity_type_id] = $this->strings(is_array($settings) ? ($settings['prefixes'] ?? []) : []);
+      }
+
+      foreach (['bundle_prefixes', 'manual', 'exclude'] as $key) {
+        if (isset($layer[$key]) && (!is_array($layer[$key]) || !array_is_list($layer[$key]))) {
+          $errors[] = sprintf('%s has "%s" that is not a list. Write it as a list, such as "%s: [value]".', $label, $key, $key);
+        }
       }
 
       if ($entity_types === []) {
@@ -127,9 +138,14 @@ final class PlanLoader {
         $methods = [];
 
         foreach ($this->map($concept['methods'] ?? NULL) as $method => $by_type) {
-          $methods[(string) $method] = $this->stringMap($by_type);
+          if (!is_string($method) || !preg_match('/^[A-Z][A-Za-z0-9]*$/', $method)) {
+            $errors[] = sprintf('%s: concept "%s" has the method "%s". Use a PascalCase name, such as "Title".', $label, $name, $method);
+            continue;
+          }
 
-          if ($methods[(string) $method] === []) {
+          $methods[$method] = $this->stringMap($by_type);
+
+          if ($methods[$method] === []) {
             $errors[] = sprintf('%s: method %s of concept "%s" maps no field. Map it per entity type, such as "%s: { node: field_name }".', $label, $method, $name, $method);
           }
         }
@@ -179,6 +195,10 @@ final class PlanLoader {
 
     foreach (array_unique(array_diff_assoc($modules, array_unique($modules))) as $module) {
       $errors[] = sprintf('Module %s appears in more than 1 layer.', $module);
+    }
+
+    if (isset($data['scheme']) && !is_string($data['scheme'])) {
+      $errors[] = 'The plan has a "scheme" that is not a string. Name 1 scheme, such as "concept_trait".';
     }
 
     if ($errors !== []) {

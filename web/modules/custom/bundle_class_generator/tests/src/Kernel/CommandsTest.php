@@ -71,7 +71,8 @@ class CommandsTest extends BundleClassGeneratorKernelTestBase {
     yield 'site' => [[], ['bcg_event.field_bcg_organiser', 'bcg_event.field_bcg_subtitle', 'bcg_story.field_bcg_featured', 'bcg_story.field_bcg_subtitle']];
     yield 'config directory' => [['source' => 'dir', 'dir' => self::FIXTURE_DIR], ['bcg_event.field_bcg_organiser', 'bcg_event.field_bcg_subtitle', 'bcg_story.field_bcg_featured', 'bcg_story.field_bcg_subtitle']];
     yield 'bundle and exclusion' => [['bundle' => 'bcg_story', 'exclude' => 'field_bcg_feat*'], ['bcg_story.field_bcg_subtitle']];
-    yield 'groups' => [['bundle' => 'bcg_event', 'groups' => TRUE], ['bcg_event.field_bcg_organiser', 'bcg_event.field_bcg_subtitle', '(group).field_bcg_subtitle', '(group).field_bcg_featured', '(group).field_bcg_organiser']];
+    yield 'groups of a bundle' => [['bundle' => 'bcg_event', 'groups' => TRUE], ['bcg_event.field_bcg_organiser', 'bcg_event.field_bcg_subtitle', '(group).field_bcg_subtitle', '(group).field_bcg_organiser']];
+    yield 'groups without excluded fields' => [['exclude' => 'field_bcg_subtitle', 'groups' => TRUE], ['bcg_event.field_bcg_organiser', 'bcg_story.field_bcg_featured', '(group).field_bcg_featured', '(group).field_bcg_organiser']];
   }
 
   /**
