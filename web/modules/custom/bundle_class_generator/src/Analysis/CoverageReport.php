@@ -103,6 +103,12 @@ final class CoverageReport {
     }
 
     ksort($per_module);
+
+    foreach ($per_module as &$fields) {
+      ksort($fields);
+    }
+
+    unset($fields);
     $rows = array_values(array_filter($result->rows, static fn(array $row): bool => $show === 'all' || $row['status'] === $show));
     $totals = $result->totals();
 
@@ -114,7 +120,6 @@ final class CoverageReport {
     $output = $markdown ? "## Coverage per module\n\n" : "Coverage per module\n\n";
 
     foreach ($per_module as $module => $fields) {
-      ksort($fields);
       $output .= ($markdown ? '### ' : '') . $module . "\n\n";
       $output .= TextTable::render(['Field', 'Bundles'], array_map(static fn(string $field, array $bundles): array => [$field, implode(', ', array_unique($bundles))], array_keys($fields), $fields), $markdown) . "\n";
     }

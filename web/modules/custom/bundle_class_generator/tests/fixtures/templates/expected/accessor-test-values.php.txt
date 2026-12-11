@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\do_entity\Unit;
+
+use Drupal\do_entity\Entity\Node\Page as NodePage;
+use Drupal\do_entity\Entity\Node\Project as NodeProject;
+use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\MockObject\MockObject;
+
+/**
+ * Tests the accessors of the generated do_entity bundle classes.
+ *
+ * @generated bundle_class_generator
+ */
+#[CoversClass(NodePage::class)]
+#[CoversClass(NodeProject::class)]
+#[Group('do_entity')]
+class DoEntityFieldAccessorTest extends UnitTestCase {
+
+  /**
+   * Tests a getter that returns the value its typed reader resolves.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $getter
+   *   The getter under test.
+   * @param non-empty-string $reader
+   *   The typed reader the getter delegates to.
+   * @param string $field_name
+   *   The field the getter reads.
+   * @param mixed $value
+   *   The value the reader returns.
+   */
+  #[DataProvider('dataProviderValueGetter')]
+  public function testValueGetter(string $class, string $getter, string $reader, string $field_name, mixed $value): void {
+    $entity = $this->mockEntity($class, [$reader]);
+    $entity->expects($this->once())->method($reader)->with($field_name)->willReturn($value);
+
+    $this->assertSame($value, $entity->{$getter}());
+  }
+
+  /**
+   * Data provider for testValueGetter.
+   */
+  public static function dataProviderValueGetter(): \Iterator {
+    yield 'NodePage::Client' => [NodePage::class, 'getClient', 'getFieldString', 'field_do_client', '[TEST] Value'];
+    yield 'NodeProject::Rating' => [NodeProject::class, 'getRating', 'getFieldInteger', 'field_do_rating', 3];
+  }
+
+  /**
+   * Tests a setter writes the value it receives to its field.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param array $arguments
+   *   The arguments passed to the setter.
+   * @param string $field_name
+   *   The field the setter writes.
+   * @param mixed $expected
+   *   The value written to the field.
+   */
+  #[DataProvider('dataProviderSetter')]
+  public function testSetter(string $class, string $setter, array $arguments, string $field_name, mixed $expected): void {
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->once())->method('set')->with($field_name, $expected)->willReturnSelf();
+
+    $this->assertSame($entity, $entity->{$setter}(...$arguments));
+  }
+
+  /**
+   * Data provider for testSetter.
+   */
+  public static function dataProviderSetter(): \Iterator {
+    yield 'NodePage::Client' => [NodePage::class, 'setClient', ['[TEST] Value'], 'field_do_client', '[TEST] Value'];
+    yield 'NodeProject::Rating' => [NodeProject::class, 'setRating', [3], 'field_do_rating', 3];
+  }
+
+  /**
+   * Creates a bundle class mock that stubs only the given methods.
+   *
+   * @param class-string<T> $class
+   *   The bundle class.
+   * @param list<non-empty-string> $methods
+   *   The methods to stub.
+   *
+   * @return T&\PHPUnit\Framework\MockObject\MockObject
+   *   The mock.
+   *
+   * @template T of object
+   */
+  protected function mockEntity(string $class, array $methods): MockObject {
+    return $this->getMockBuilder($class)->disableOriginalConstructor()->onlyMethods($methods)->getMock();
+  }
+
+}

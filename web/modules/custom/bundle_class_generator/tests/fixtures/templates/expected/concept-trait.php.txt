@@ -1,0 +1,320 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\ct_entity\Entity\Node;
+
+use Drupal\bundle_class_generator\Attribute\ReadsField;
+use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
+use Drupal\file\FileInterface;
+use Drupal\image\Plugin\Field\FieldType\ImageItem;
+use Drupal\link\LinkItemInterface;
+use Drupal\node\NodeInterface as UpstreamNodeInterface;
+use Drupal\taxonomy\TermInterface;
+use Drupal\user\UserInterface;
+
+/**
+ * Provides the example fields of content items.
+ *
+ * Implements \Drupal\ct_entity\Entity\ExampleFieldInterface by reading
+ * 'field_c_title', 'field_c_long', 'field_c_body', 'field_c_keywords',
+ * 'field_c_weight', 'field_c_featured', 'field_c_link', 'field_c_links',
+ * 'field_c_date', 'field_c_period', 'field_c_image', 'field_c_author',
+ * 'field_c_parent', 'field_c_topics' and 'field_c_related'.
+ *
+ * @generated bundle_class_generator
+ */
+trait ExampleFieldTrait {
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_title')]
+  public function getTitle(): ?string {
+    return $this->getFieldString('field_c_title');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_title')]
+  public function setTitle(?string $value): static {
+    $this->set('field_c_title', $value);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_long')]
+  public function getLongLabel(): ?string {
+    return $this->getFieldString('field_c_long');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_long')]
+  public function setLongLabel(?string $value): static {
+    $this->set('field_c_long', $value);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_body')]
+  public function getBody(): ?string {
+    return $this->getFieldString('field_c_body');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_body')]
+  public function setBody(?string $value, ?string $format = NULL): static {
+    $this->set('field_c_body', $value === NULL ? NULL : ['value' => $value, 'format' => $format]);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_keywords')]
+  public function getKeywords(): array {
+    return $this->getFieldStrings('field_c_keywords');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_keywords')]
+  public function setKeywords(array $values): static {
+    $this->set('field_c_keywords', array_values($values));
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_weight')]
+  public function getWeight(): ?int {
+    return $this->getFieldInteger('field_c_weight');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_weight')]
+  public function setWeight(?int $value): static {
+    $this->set('field_c_weight', $value);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_featured')]
+  public function getFeatured(): bool {
+    return $this->getFieldBoolean('field_c_featured');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_featured')]
+  public function setFeatured(bool $value): static {
+    $this->set('field_c_featured', $value);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_link')]
+  public function getLink(): ?LinkItemInterface {
+    return $this->getFieldLinks('field_c_link')[0] ?? NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_link')]
+  public function setLink(string $uri, string $title = ''): static {
+    $this->set('field_c_link', ['uri' => $uri, 'title' => $title]);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_links')]
+  public function getLinks(): array {
+    return $this->getFieldLinks('field_c_links');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_links')]
+  public function setLinks(array $values): static {
+    $this->set('field_c_links', array_values($values));
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_date')]
+  public function getDate(): ?DrupalDateTime {
+    return $this->getFieldDate('field_c_date');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_date')]
+  public function setDate(?string $value): static {
+    $this->set('field_c_date', $value);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_period')]
+  public function getPeriod(): ?DateRangeItem {
+    $item = $this->getFieldItems('field_c_period')?->first();
+
+    return $item instanceof DateRangeItem && !$item->isEmpty() ? $item : NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_period')]
+  public function setPeriod(?string $start, ?string $end = NULL): static {
+    if ($start !== NULL && $end === NULL) {
+      throw new \InvalidArgumentException('A date range needs an end.');
+    }
+
+    $this->set('field_c_period', $start === NULL ? NULL : ['value' => $start, 'end_value' => $end]);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_image')]
+  public function getImage(): ?ImageItem {
+    $item = $this->getFieldItems('field_c_image')?->first();
+
+    return $item instanceof ImageItem && !$item->isEmpty() ? $item : NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_image')]
+  public function setImage(?FileInterface $file, string $alt = ''): static {
+    $this->set('field_c_image', $file instanceof FileInterface ? ['target_id' => $file->id(), 'alt' => $alt] : NULL);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_author')]
+  public function getAuthor(): ?UserInterface {
+    $entity = $this->getFieldReferencedEntity('field_c_author');
+
+    return $entity instanceof UserInterface ? $entity : NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_author')]
+  public function setAuthor(?UserInterface $value): static {
+    $this->set('field_c_author', $value);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_parent')]
+  public function getParentPage(): ?UpstreamNodeInterface {
+    $entity = $this->getFieldReferencedEntity('field_c_parent');
+
+    return $entity instanceof UpstreamNodeInterface ? $entity : NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_parent')]
+  public function setParentPage(?UpstreamNodeInterface $value): static {
+    $this->set('field_c_parent', $value);
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_topics')]
+  public function getTopics(): array {
+    return array_filter($this->getFieldReferencedEntities('field_c_topics'), static fn(mixed $entity): bool => $entity instanceof TermInterface);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_topics')]
+  public function setTopics(array $values): static {
+    $this->set('field_c_topics', array_values($values));
+
+    return $this;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_related')]
+  public function getRelated(): array {
+    return array_filter($this->getFieldReferencedEntities('field_c_related'), static fn(mixed $entity): bool => $entity instanceof UpstreamNodeInterface);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_related')]
+  public function getRelatedIds(): array {
+    return $this->getFieldTargetIds('field_c_related');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  #[ReadsField('field_c_related')]
+  public function setRelated(array $values): static {
+    $this->set('field_c_related', array_values($values));
+
+    return $this;
+  }
+
+}

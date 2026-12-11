@@ -156,9 +156,9 @@ final class PlanLoader {
       $layers[] = new Layer(
         $layer['module'],
         is_string($layer['namespace'] ?? NULL) ? $layer['namespace'] : 'Drupal\\' . $layer['module'] . '\\Entity',
-        (string) $source,
+        $this->text($source),
         is_string($layer['source_dir'] ?? NULL) ? $layer['source_dir'] : NULL,
-        (string) $registration,
+        $this->text($registration),
         $entity_types,
         $this->strings($layer['bundle_prefixes'] ?? []),
         $concepts,

@@ -162,7 +162,7 @@ final class PlanResolver {
           }
 
           $this->checkCoreMethod($registry, $entity_type_id, $method);
-          $accessors[$entity_type_id][] = new Accessor($field, $method, $kind ?? '', $layer->idGetters[$field_name] ?? NULL);
+          $accessors[$entity_type_id][] = new Accessor($field, $method, $kind ?? '', $this->idGetter($layer, $field, $kind));
         }
       }
 
@@ -262,7 +262,8 @@ final class PlanResolver {
 
       $method = Naming::methodName($layer, $bundle->entityType, $field_name);
       $this->checkCoreMethod($registry, $bundle->entityType, $method);
-      $plain[] = new Accessor($field, $method, $this->kind($field) ?? '', $layer->idGetters[$field_name] ?? NULL);
+      $kind = $this->kind($field);
+      $plain[] = new Accessor($field, $method, $kind ?? '', $this->idGetter($layer, $field, $kind));
     }
 
     $traits = [];
@@ -337,6 +338,21 @@ final class PlanResolver {
 
       return NULL;
     }
+  }
+
+  /**
+   * Gets the target ID getter of a field, recording an error when invalid.
+   *
+   * Only the 'entities' accessor template renders a target ID getter.
+   */
+  protected function idGetter(Layer $layer, Field $field, ?string $kind): ?string {
+    $id_getter = $layer->idGetters[$field->name] ?? NULL;
+
+    if ($id_getter !== NULL && $kind !== NULL && $kind !== 'entities') {
+      $this->errors[] = sprintf('%s has the ID getter %s, but only multi-value reference fields have one. Remove it from the plan.', $field->key(), $id_getter);
+    }
+
+    return $id_getter;
   }
 
   /**

@@ -141,7 +141,7 @@ final class ConceptTraitScheme implements HierarchySchemeInterface {
       throw new \InvalidArgumentException(sprintf('Namespace %s is outside the %s module.', $namespace, $module));
     }
 
-    return ltrim('src/' . str_replace('\\', '/', substr($namespace, strlen($root) + 1)) . '/', '/') . $name . '.php';
+    return 'src/' . ltrim(str_replace('\\', '/', substr($namespace, strlen($root) + 1)) . '/', '/') . $name . '.php';
   }
 
   /**
