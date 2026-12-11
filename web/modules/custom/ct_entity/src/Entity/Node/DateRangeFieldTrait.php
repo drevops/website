@@ -24,6 +24,10 @@ trait DateRangeFieldTrait {
    * {@inheritdoc}
    */
   public function setDateRange(?string $start, ?string $end = NULL): static {
+    if ($start !== NULL && $end === NULL) {
+      throw new \InvalidArgumentException('A date range needs an end.');
+    }
+
     $this->set('field_c_n_date_range', $start === NULL ? NULL : ['value' => $start, 'end_value' => $end]);
 
     return $this;

@@ -126,12 +126,23 @@ final class CtEntityGenerator {
   public function __construct(
     protected string $module,
     protected string $source,
+    protected string $template = __DIR__ . '/CivicthemeFieldAccessorTest.php.tpl',
   ) {}
 
   /**
    * Generates every file.
+   *
+   * @throws \RuntimeException
+   *   When a field cannot be mapped, the test template cannot be read or a
+   *   file cannot be written.
    */
   public function generate(): string {
+    $template = is_readable($this->template) ? file_get_contents($this->template) : FALSE;
+
+    if (!is_string($template)) {
+      throw new \RuntimeException(sprintf('Cannot read the test template %s.', $this->template));
+    }
+
     $fields = $this->readFields();
     $bundles = $this->readBundles($fields);
     $test_rows = [];
@@ -163,7 +174,7 @@ final class CtEntityGenerator {
       }
     }
 
-    $this->write('/tests/src/Unit/CivicthemeFieldAccessorTest.php', $this->renderTest(array_values($test_rows)));
+    $this->write('/tests/src/Unit/CivicthemeFieldAccessorTest.php', $this->renderTest(array_values($test_rows), $template));
 
     return sprintf("Generated %d field interfaces and %d bundle classes.\n", $interfaces, count($bundles));
   }
@@ -385,10 +396,10 @@ final class CtEntityGenerator {
         $i[] = $this->doc("Gets the $label date range.", 'Gets the date range.', [], '\\Drupal\\datetime_range\\Plugin\\Field\\FieldType\\DateRangeItem|null', 'The item carrying the start and end dates, or NULL when the field is empty.') . "  public function get$m(): ?DateRangeItem;";
         $i[] = $this->doc("Sets the $label date range.", 'Sets the date range.', [
           'string|null $start' => 'The start in the storage format of the field, or NULL to empty the field.',
-          'string|null $end' => 'The end in the storage format of the field.',
-        ]) . "  public function set$m(?string \$start, ?string \$end = NULL): static;";
+          'string|null $end' => 'The end in the storage format of the field, required with a start.',
+        ], throws: 'When a start is given without an end.') . "  public function set$m(?string \$start, ?string \$end = NULL): static;";
         $t[] = $this->method("get$m(): ?DateRangeItem", "\$item = \$this->getFieldItems('$f')?->first();\n\n    return \$item instanceof DateRangeItem && !\$item->isEmpty() ? \$item : NULL;");
-        $t[] = $this->method("set$m(?string \$start, ?string \$end = NULL): static", "\$this->set('$f', \$start === NULL ? NULL : ['value' => \$start, 'end_value' => \$end]);\n\n    return \$this;");
+        $t[] = $this->method("set$m(?string \$start, ?string \$end = NULL): static", "if (\$start !== NULL && \$end === NULL) {\n      throw new \\InvalidArgumentException('A date range needs an end.');\n    }\n\n    \$this->set('$f', \$start === NULL ? NULL : ['value' => \$start, 'end_value' => \$end]);\n\n    return \$this;");
         break;
 
       case 'entity':
@@ -498,9 +509,12 @@ final class CtEntityGenerator {
    *
    * @param list<array<string, mixed>> $rows
    *   The field descriptions, 1 per field interface, each with its class.
+   * @param string $template
+   *   The test template.
    */
-  protected function renderTest(array $rows): string {
-    $providers = array_fill_keys(['value', 'link', 'date', 'daterange', 'entity', 'entities', 'setter'], []);
+  protected function renderTest(array $rows, string $template): string {
+    $names = ['value', 'link', 'date', 'daterange', 'daterange_setter', 'entity', 'entity_setter'];
+    $providers = array_fill_keys([...$names, 'entities', 'entities_setter', 'setter'], []);
     $imports = [];
 
     foreach ($rows as $row) {
@@ -516,6 +530,7 @@ final class CtEntityGenerator {
         $target = substr($row['target'], strrpos($row['target'], '\\') + 1);
         $imports[$row['target']] = $row['target'];
         $providers[$row['kind']][] = "$base, $f, $target::class];";
+        $providers[$row['kind'] . '_setter'][] = "    yield $key => [$alias::class, 'set{$row['method']}', $f, $target::class];";
       }
       elseif (in_array($row['kind'], ['link', 'date', 'daterange'], TRUE)) {
         $providers[$row['kind']][] = "$base, $f];";
@@ -532,6 +547,7 @@ final class CtEntityGenerator {
 
       if ($row['kind'] === 'daterange') {
         $providers['setter'][] = '    yield ' . var_export($row['entity_type'] . '.' . $row['field_name'] . ' cleared', TRUE) . " => [$alias::class, 'set{$row['method']}', [NULL], $f, NULL];";
+        $providers['daterange_setter'][] = "    yield $key => [$alias::class, 'set{$row['method']}'];";
       }
     }
 
@@ -548,7 +564,14 @@ final class CtEntityGenerator {
       $replacements['{{ ' . $name . ' }}'] = implode("\n", $lines);
     }
 
-    return strtr((string) file_get_contents(__DIR__ . '/CivicthemeFieldAccessorTest.php.tpl'), $replacements);
+    $sections = array_map(static fn(array $lines): bool => $lines !== [], $providers);
+    $sections['reference'] = $sections['entity'] || $sections['entities'];
+
+    // Each section holds a test and its provider, or an import only that test
+    // uses. A provider without rows fails, so its section is dropped.
+    $template = (string) preg_replace_callback('/^\{\{ begin (\w+) \}\}\n(.*?)^\{\{ end \1 \}\}\n/ms', static fn(array $matches): string => $sections[$matches[1]] ? $matches[2] : '', $template);
+
+    return strtr($template, $replacements);
   }
 
   /**
@@ -564,8 +587,10 @@ final class CtEntityGenerator {
    *   The return type, or an empty string for a setter returning $this.
    * @param string $return_description
    *   The return description.
+   * @param string $throws
+   *   When the method throws an invalid argument exception, or empty.
    */
-  protected function doc(string $summary, string $fallback, array $params, string $return = '', string $return_description = ''): string {
+  protected function doc(string $summary, string $fallback, array $params, string $return = '', string $return_description = '', string $throws = ''): string {
     $lines = ['  /**', '   * ' . (strlen($summary) <= 77 ? $summary : $fallback)];
 
     if ($params !== []) {
@@ -580,6 +605,12 @@ final class CtEntityGenerator {
       $lines[] = '   *';
       $lines[] = "   * @return $return";
       array_push($lines, ...$this->wrap($return_description, '   *   '));
+    }
+
+    if ($throws !== '') {
+      $lines[] = '   *';
+      $lines[] = '   * @throws \\InvalidArgumentException';
+      array_push($lines, ...$this->wrap($throws, '   *   '));
     }
 
     $lines[] = '   */';
@@ -641,15 +672,18 @@ final class CtEntityGenerator {
 
   /**
    * Writes a file relative to the module, creating its directory.
+   *
+   * @throws \RuntimeException
+   *   When the directory cannot be created or the file cannot be written.
    */
   protected function write(string $path, string $content): void {
     $path = $this->module . $path;
+    $directory = dirname($path);
+    $is_written = (is_dir($directory) || mkdir($directory, 0777, TRUE)) && file_put_contents($path, $content) === strlen($content);
 
-    if (!is_dir(dirname($path))) {
-      mkdir(dirname($path), 0777, TRUE);
+    if (!$is_written) {
+      throw new \RuntimeException(sprintf('Cannot write %s.', $path));
     }
-
-    file_put_contents($path, $content);
   }
 
 }

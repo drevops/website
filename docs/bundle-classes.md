@@ -86,12 +86,15 @@ ahoy drush php:script web/modules/custom/ct_entity/scripts/generate.php
 
 The script rewrites every generated interface, trait and bundle class, `AbstractPage` and `tests/src/Unit/CivicthemeFieldAccessorTest.php`. Edit `scripts/CtEntityGenerator.php` or `scripts/CivicthemeFieldAccessorTest.php.tpl` instead of the generated files. `CtEntityGeneratorTest` fails when a committed file differs from what the script writes, so a hand edit or a missed regeneration shows up in the unit tests.
 
-The script stops with an error in 2 cases:
+The script stops with an error when it can't map a field:
 
 - A getter or setter would replace a method of the core entity class. Add the field to `CtEntityGenerator::METHOD_NAMES` with another name.
 - A field has a type or a reference target the script can't map. Add it to `CtEntityGenerator::kind()` or `CtEntityGenerator::TARGETS`.
 
-Review the diff, then add a new bundle class to `EntityBundleInfoAlterHook::CLASSES`.
+Review the diff, then bring `EntityBundleInfoAlterHook::CLASSES` in line with the new bundles:
+
+- Add each new bundle class to `CLASSES`.
+- For a bundle or field CivicTheme dropped, the script leaves the old file in place. Remove the custom code that uses its class or interface, then delete the file and any `CLASSES` entry for it.
 
 ## Add a site field
 

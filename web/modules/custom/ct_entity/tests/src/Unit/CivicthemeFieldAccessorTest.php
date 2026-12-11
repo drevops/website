@@ -280,6 +280,32 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
   }
 
   /**
+   * Tests a date range setter refuses a start without an end.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   */
+  #[DataProvider('dataProviderDateRangeSetterRejectsMissingEnd')]
+  public function testDateRangeSetterRejectsMissingEnd(string $class, string $setter): void {
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->never())->method('set');
+
+    $this->expectException(\InvalidArgumentException::class);
+
+    $entity->{$setter}('2026-01-01T10:00:00');
+  }
+
+  /**
+   * Data provider for testDateRangeSetterRejectsMissingEnd.
+   */
+  public static function dataProviderDateRangeSetterRejectsMissingEnd(): \Iterator {
+    yield 'node.field_c_n_date_range' => [NodeAlert::class, 'setDateRange'];
+    yield 'paragraph.field_c_p_date_range' => [ParagraphEventCard::class, 'setDateRange'];
+  }
+
+  /**
    * Tests a single-reference getter keeps only an entity of its own type.
    *
    * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
@@ -322,6 +348,49 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
     yield 'paragraph.field_c_p_reference' => [ParagraphEventCardRef::class, 'getReference', 'field_c_p_reference', NodeInterface::class];
     yield 'paragraph.field_c_p_icon' => [ParagraphFastFactCard::class, 'getIcon', 'field_c_p_icon', MediaInterface::class];
     yield 'paragraph.field_c_p_webform' => [ParagraphWebform::class, 'getWebform', 'field_c_p_webform', WebformInterface::class];
+  }
+
+  /**
+   * Tests a single-reference setter writes the entity it receives.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param string $field_name
+   *   The field the setter writes.
+   * @param class-string<\Drupal\Core\Entity\EntityInterface> $type
+   *   The entity type the setter accepts.
+   */
+  #[DataProvider('dataProviderEntitySetter')]
+  public function testEntitySetter(string $class, string $setter, string $field_name, string $type): void {
+    $value = $this->createMock($type);
+
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->once())->method('set')->with($field_name, $value)->willReturnSelf();
+
+    $this->assertSame($entity, $entity->{$setter}($value));
+  }
+
+  /**
+   * Data provider for testEntitySetter.
+   */
+  public static function dataProviderEntitySetter(): \Iterator {
+    yield 'block_content.field_c_b_background_image' => [BlockContentBanner::class, 'setBackgroundImage', 'field_c_b_background_image', MediaInterface::class];
+    yield 'block_content.field_c_b_featured_image' => [BlockContentBanner::class, 'setFeaturedImage', 'field_c_b_featured_image', MediaInterface::class];
+    yield 'block_content.field_c_b_bottom' => [BlockContentMobileNavigation::class, 'setBottom', 'field_c_b_bottom', BlockInterface::class];
+    yield 'block_content.field_c_b_top' => [BlockContentMobileNavigation::class, 'setTop', 'field_c_b_top', BlockInterface::class];
+    yield 'media.field_c_m_audio_file' => [MediaAudio::class, 'setAudioFile', 'field_c_m_audio_file', FileInterface::class];
+    yield 'media.field_c_m_document' => [MediaDocument::class, 'setDocument', 'field_c_m_document', FileInterface::class];
+    yield 'media.field_c_m_icon' => [MediaIcon::class, 'setIcon', 'field_c_m_icon', FileInterface::class];
+    yield 'media.field_c_m_video_file' => [MediaVideo::class, 'setVideoFile', 'field_c_m_video_file', FileInterface::class];
+    yield 'node.field_c_n_site_section' => [NodeEvent::class, 'setSiteSection', 'field_c_n_site_section', TermInterface::class];
+    yield 'node.field_c_n_thumbnail' => [NodeEvent::class, 'setThumbnail', 'field_c_n_thumbnail', MediaInterface::class];
+    yield 'node.field_c_n_banner_background' => [NodePage::class, 'setBannerBackground', 'field_c_n_banner_background', MediaInterface::class];
+    yield 'node.field_c_n_banner_featured_image' => [NodePage::class, 'setBannerFeaturedImage', 'field_c_n_banner_featured_image', MediaInterface::class];
+    yield 'paragraph.field_c_p_reference' => [ParagraphEventCardRef::class, 'setReference', 'field_c_p_reference', NodeInterface::class];
+    yield 'paragraph.field_c_p_icon' => [ParagraphFastFactCard::class, 'setIcon', 'field_c_p_icon', MediaInterface::class];
+    yield 'paragraph.field_c_p_webform' => [ParagraphWebform::class, 'setWebform', 'field_c_p_webform', WebformInterface::class];
   }
 
   /**
@@ -368,6 +437,52 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
     yield 'paragraph.field_c_p_list_items' => [ParagraphManualList::class, 'getListItems', 'field_c_p_list_items', ParagraphInterface::class];
     yield 'paragraph.field_c_p_document' => [ParagraphPublicationCard::class, 'getDocument', 'field_c_p_document', MediaInterface::class];
     yield 'paragraph.field_c_p_slides' => [ParagraphSlider::class, 'getSlides', 'field_c_p_slides', ParagraphInterface::class];
+  }
+
+  /**
+   * Tests a multi-reference setter writes the entities it receives in order.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param string $field_name
+   *   The field the setter writes.
+   * @param class-string<\Drupal\Core\Entity\EntityInterface> $type
+   *   The entity type the setter accepts.
+   */
+  #[DataProvider('dataProviderEntitiesSetter')]
+  public function testEntitiesSetter(string $class, string $setter, string $field_name, string $type): void {
+    $first = $this->createMock($type);
+    $last = $this->createMock($type);
+
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->once())->method('set')->with($field_name, [$first, $last])->willReturnSelf();
+
+    $this->assertSame($entity, $entity->{$setter}([3 => $first, 7 => $last]));
+  }
+
+  /**
+   * Data provider for testEntitiesSetter.
+   */
+  public static function dataProviderEntitiesSetter(): \Iterator {
+    yield 'block_content.field_c_b_components' => [BlockContentComponentBlock::class, 'setComponents', 'field_c_b_components', ParagraphInterface::class];
+    yield 'block_content.field_c_b_social_icons' => [BlockContentSocialLinks::class, 'setSocialIcons', 'field_c_b_social_icons', ParagraphInterface::class];
+    yield 'media.field_c_m_media_tags' => [MediaAudio::class, 'setMediaTags', 'field_c_m_media_tags', TermInterface::class];
+    yield 'node.field_c_n_attachments' => [NodeEvent::class, 'setAttachments', 'field_c_n_attachments', ParagraphInterface::class];
+    yield 'node.field_c_n_location' => [NodeEvent::class, 'setLocation', 'field_c_n_location', ParagraphInterface::class];
+    yield 'node.field_c_n_topics' => [NodeEvent::class, 'setTopics', 'field_c_n_topics', TermInterface::class];
+    yield 'node.field_c_n_banner_components' => [NodePage::class, 'setBannerComponents', 'field_c_n_banner_components', ParagraphInterface::class];
+    yield 'node.field_c_n_banner_components_bott' => [NodePage::class, 'setBannerComponentsBott', 'field_c_n_banner_components_bott', ParagraphInterface::class];
+    yield 'node.field_c_n_components' => [NodePage::class, 'setComponents', 'field_c_n_components', ParagraphInterface::class];
+    yield 'paragraph.field_c_p_panels' => [ParagraphAccordion::class, 'setPanels', 'field_c_p_panels', ParagraphInterface::class];
+    yield 'paragraph.field_c_p_attachments' => [ParagraphAttachment::class, 'setAttachments', 'field_c_p_attachments', MediaInterface::class];
+    yield 'paragraph.field_c_p_list_site_sections' => [ParagraphAutomatedList::class, 'setListSiteSections', 'field_c_p_list_site_sections', TermInterface::class];
+    yield 'paragraph.field_c_p_list_topics' => [ParagraphAutomatedList::class, 'setListTopics', 'field_c_p_list_topics', TermInterface::class];
+    yield 'paragraph.field_c_p_topics' => [ParagraphCampaign::class, 'setTopics', 'field_c_p_topics', TermInterface::class];
+    yield 'paragraph.field_c_p_list_items' => [ParagraphManualList::class, 'setListItems', 'field_c_p_list_items', ParagraphInterface::class];
+    yield 'paragraph.field_c_p_document' => [ParagraphPublicationCard::class, 'setDocument', 'field_c_p_document', MediaInterface::class];
+    yield 'paragraph.field_c_p_slides' => [ParagraphSlider::class, 'setSlides', 'field_c_p_slides', ParagraphInterface::class];
   }
 
   /**

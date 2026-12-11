@@ -26,7 +26,10 @@ interface DateRangeFieldInterface {
    * @param string|null $start
    *   The start in the storage format of the field, or NULL to empty the field.
    * @param string|null $end
-   *   The end in the storage format of the field.
+   *   The end in the storage format of the field, required with a start.
+   *
+   * @throws \InvalidArgumentException
+   *   When a start is given without an end.
    */
   public function setDateRange(?string $start, ?string $end = NULL): static;
 

@@ -89,6 +89,12 @@ class CtEntityGeneratorTest extends UnitTestCase {
     $this->assertStringContainsString('class Note extends AbstractParagraph implements NoteFlagFieldInterface, NoteTextFieldInterface {', $generated['src/Entity/Paragraph/Note.php']);
     $this->assertStringContainsString("   * Gets the value.\n", $generated['src/Entity/Paragraph/NoteTextFieldInterface.php']);
     $this->assertStringContainsString("   * Checks the 'NoteFlag' setting.\n", $generated['src/Entity/Paragraph/NoteFlagFieldInterface.php']);
+    $test = $generated['tests/src/Unit/CivicthemeFieldAccessorTest.php'];
+    $this->assertStringContainsString('public function testValueGetter(', $test);
+    $this->assertStringContainsString('public function testSetter(', $test);
+    $this->assertStringNotContainsString('testDateGetter', $test, 'A test without provider rows is left out.');
+    $this->assertStringNotContainsString('use Drupal\Core\Datetime\DrupalDateTime;', $test, 'An import only a left-out test uses is left out.');
+    $this->assertStringNotContainsString('{{', $test);
   }
 
   /**
@@ -130,16 +136,55 @@ class CtEntityGeneratorTest extends UnitTestCase {
   }
 
   /**
+   * Tests a missing test template stops generation before any file is written.
+   */
+  public function testGenerateWithoutTemplate(): void {
+    // Prepare.
+    [$source, $output] = $this->fixture(['node.type.civictheme_page.yml' => ['name' => '[TEST] Page']]);
+    $generator = new \CtEntityGenerator($output, $source, $output . '/missing.tpl');
+
+    // Act.
+    try {
+      $generator->generate();
+      $this->fail('Generation continued without a template.');
+    }
+    catch (\RuntimeException $exception) {
+      // Assert.
+      $this->assertSame(sprintf('Cannot read the test template %s/missing.tpl.', $output), $exception->getMessage());
+      $this->assertSame([], $this->readTree($output));
+    }
+  }
+
+  /**
+   * Tests a file that cannot be written stops generation.
+   */
+  public function testGenerateIntoReadOnlyDirectory(): void {
+    // Prepare.
+    [$source, $output] = $this->fixture(['node.type.civictheme_page.yml' => ['name' => '[TEST] Page']], 0555);
+    $generator = new \CtEntityGenerator($output, $source);
+
+    // Assert.
+    $this->expectException(\RuntimeException::class);
+    $this->expectExceptionMessage(sprintf('Cannot write %s/src/Entity/Node/Page.php.', $output));
+
+    // Act.
+    $generator->generate();
+  }
+
+  /**
    * Creates a virtual source directory of configuration and an output one.
    *
    * @param array<string, mixed> $files
    *   Decoded file contents, keyed by file name.
+   * @param int $output_permissions
+   *   The permissions of the output directory.
    *
    * @return array{string, string}
    *   The URLs of the source and the output directories.
    */
-  protected function fixture(array $files): array {
+  protected function fixture(array $files, int $output_permissions = 0777): array {
     $root = vfsStream::setup('root', NULL, ['source' => array_map(Yaml::encode(...), $files), 'output' => []]);
+    $root->getChild('output')?->chmod($output_permissions);
 
     return [$root->url() . '/source', $root->url() . '/output'];
   }

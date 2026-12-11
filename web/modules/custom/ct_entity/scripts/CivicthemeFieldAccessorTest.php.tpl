@@ -4,12 +4,22 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\ct_entity\Unit;
 
+{{ begin date }}
 use Drupal\Core\Datetime\DrupalDateTime;
+{{ end date }}
+{{ begin reference }}
 use Drupal\Core\Entity\EntityInterface;
+{{ end reference }}
+{{ begin daterange }}
 use Drupal\Core\Field\FieldItemListInterface;
+{{ end daterange }}
 {{ uses }}
+{{ begin daterange }}
 use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
+{{ end daterange }}
+{{ begin link }}
 use Drupal\link\LinkItemInterface;
+{{ end link }}
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -27,6 +37,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 #[Group('ct_entity')]
 class CivicthemeFieldAccessorTest extends UnitTestCase {
 
+{{ begin value }}
   /**
    * Tests a getter that returns the value its typed reader resolves.
    *
@@ -56,6 +67,8 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
 {{ value }}
   }
 
+{{ end value }}
+{{ begin link }}
   /**
    * Tests a single-link getter returns the first link item.
    *
@@ -84,6 +97,8 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
 {{ link }}
   }
 
+{{ end link }}
+{{ begin date }}
   /**
    * Tests a date getter returns the date its reader resolves.
    *
@@ -112,6 +127,8 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
 {{ date }}
   }
 
+{{ end date }}
+{{ begin daterange }}
   /**
    * Tests a date range getter returns only a filled item.
    *
@@ -149,6 +166,33 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
   }
 
   /**
+   * Tests a date range setter refuses a start without an end.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   */
+  #[DataProvider('dataProviderDateRangeSetterRejectsMissingEnd')]
+  public function testDateRangeSetterRejectsMissingEnd(string $class, string $setter): void {
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->never())->method('set');
+
+    $this->expectException(\InvalidArgumentException::class);
+
+    $entity->{$setter}('2026-01-01T10:00:00');
+  }
+
+  /**
+   * Data provider for testDateRangeSetterRejectsMissingEnd.
+   */
+  public static function dataProviderDateRangeSetterRejectsMissingEnd(): \Iterator {
+{{ daterange_setter }}
+  }
+
+{{ end daterange }}
+{{ begin entity }}
+  /**
    * Tests a single-reference getter keeps only an entity of its own type.
    *
    * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
@@ -180,6 +224,37 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
   }
 
   /**
+   * Tests a single-reference setter writes the entity it receives.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param string $field_name
+   *   The field the setter writes.
+   * @param class-string<\Drupal\Core\Entity\EntityInterface> $type
+   *   The entity type the setter accepts.
+   */
+  #[DataProvider('dataProviderEntitySetter')]
+  public function testEntitySetter(string $class, string $setter, string $field_name, string $type): void {
+    $value = $this->createMock($type);
+
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->once())->method('set')->with($field_name, $value)->willReturnSelf();
+
+    $this->assertSame($entity, $entity->{$setter}($value));
+  }
+
+  /**
+   * Data provider for testEntitySetter.
+   */
+  public static function dataProviderEntitySetter(): \Iterator {
+{{ entity_setter }}
+  }
+
+{{ end entity }}
+{{ begin entities }}
+  /**
    * Tests a multi-reference getter keeps only entities of its own type.
    *
    * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
@@ -210,6 +285,38 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
   }
 
   /**
+   * Tests a multi-reference setter writes the entities it receives in order.
+   *
+   * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
+   *   The bundle class.
+   * @param string $setter
+   *   The setter under test.
+   * @param string $field_name
+   *   The field the setter writes.
+   * @param class-string<\Drupal\Core\Entity\EntityInterface> $type
+   *   The entity type the setter accepts.
+   */
+  #[DataProvider('dataProviderEntitiesSetter')]
+  public function testEntitiesSetter(string $class, string $setter, string $field_name, string $type): void {
+    $first = $this->createMock($type);
+    $last = $this->createMock($type);
+
+    $entity = $this->mockEntity($class, ['set']);
+    $entity->expects($this->once())->method('set')->with($field_name, [$first, $last])->willReturnSelf();
+
+    $this->assertSame($entity, $entity->{$setter}([3 => $first, 7 => $last]));
+  }
+
+  /**
+   * Data provider for testEntitiesSetter.
+   */
+  public static function dataProviderEntitiesSetter(): \Iterator {
+{{ entities_setter }}
+  }
+
+{{ end entities }}
+{{ begin setter }}
+  /**
    * Tests a setter writes the value it receives to its field.
    *
    * @param class-string<\Drupal\Core\Entity\ContentEntityBase> $class
@@ -238,6 +345,7 @@ class CivicthemeFieldAccessorTest extends UnitTestCase {
 {{ setter }}
   }
 
+{{ end setter }}
   /**
    * Creates a bundle class mock that stubs only the given methods.
    *
