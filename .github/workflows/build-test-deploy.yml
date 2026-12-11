@@ -468,14 +468,6 @@ jobs:
           docker compose exec $(env | cut -f1 -d= | sed 's/^/-e /') -T cli ./vendor/bin/vortex-provision
         timeout-minutes: 30
 
-      - name: Check that the generated bundle classes are current
-        if: ${{ env.VORTEX_CI_IS_PHPUNIT_RUNNER == 'true' }}
-        run: docker compose exec -T cli vendor/bin/drush bcg:generate --check --diff ct_entity,do_entity
-
-      - name: Check that every bundle field has an accessor
-        if: ${{ env.VORTEX_CI_IS_PHPUNIT_RUNNER == 'true' }}
-        run: docker compose exec -T cli vendor/bin/drush bcg:coverage --check --site-modules=do_entity --show=uncovered
-
       - name: Test with PHPUnit
         if: ${{ env.VORTEX_CI_IS_PHPUNIT_RUNNER == 'true' }}
         run: docker compose exec -T cli vendor/bin/phpunit

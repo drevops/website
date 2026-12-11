@@ -209,7 +209,7 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Usage(name: 'drush bcg:generate .artifacts/tmp/site.plan.yml', description: 'Generate every layer the plan names, upstream first.')]
   #[CLI\Usage(name: 'drush bcg:generate .artifacts/tmp/site.plan.yml --layer=do_entity', description: 'Generate 1 layer only.')]
   #[CLI\Usage(name: 'drush bcg:generate .artifacts/tmp/ct_entity.plan.yml --dry-run --diff', description: 'Show what would change without writing.')]
-  #[CLI\Usage(name: 'drush bcg:generate --check ct_entity,do_entity', description: "CI: rebuild the plan from the modules' code and fail if any generated file differs.")]
+  #[CLI\Usage(name: 'drush bcg:generate --check ct_entity,do_entity', description: "Rebuild the plan from the modules' code and fail if any generated file differs.")]
   public function generate(
     string $plan,
     array $options = [
@@ -281,11 +281,11 @@ final class BundleClassGeneratorCommands extends DrushCommands {
   #[CLI\Option(name: 'exclude', description: 'Fields that need no accessor, comma separated. Accepts wildcards. Adds to the exclusions in layer settings.')]
   #[CLI\Option(name: 'detect', description: 'How to find field reads: markers, parse or auto (markers where present, parsing elsewhere).')]
   #[CLI\Option(name: 'show', description: 'Rows to show: all, covered, uncovered or stale.')]
-  #[CLI\Option(name: 'check', description: 'CI: exit non-zero on any uncovered field, or on a stale accessor in a module listed in --site-modules.')]
+  #[CLI\Option(name: 'check', description: 'Exit non-zero on any uncovered field, or on a stale accessor in a module listed in --site-modules.')]
   #[CLI\Option(name: 'site-modules', description: 'Modules whose stale accessors are errors rather than warnings, comma separated.')]
   #[CLI\Option(name: 'format', description: 'Output format: table, json or markdown.')]
   #[CLI\Usage(name: 'drush bcg:coverage', description: 'Per-module coverage, then combined coverage per bundle.')]
-  #[CLI\Usage(name: 'drush bcg:coverage --check --site-modules=do_entity', description: 'CI: fail on uncovered fields or stale accessors in the site layer.')]
+  #[CLI\Usage(name: 'drush bcg:coverage --check --site-modules=do_entity', description: 'Fail on uncovered fields or stale accessors in the site layer.')]
   #[CLI\Usage(name: 'drush bcg:coverage --module=do_entity --show=uncovered', description: 'Only gaps in fields the site layer should cover.')]
   public function coverage(
     array $options = [

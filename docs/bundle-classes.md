@@ -129,7 +129,7 @@ To regenerate both layers:
 
 `--prune` deletes generated files the plan no longer produces, such as the class of a bundle CivicTheme dropped. It deletes only files that carry the generated marker. Remove the custom code that uses a deleted class or interface before you commit.
 
-The `convert-consumer-drupal-bundle-classes` skill in `.claude/skills/` runs these steps with an AI agent. The agent makes the grouping decisions and asks you about the uncertain ones.
+The `convert-consumer-drupal-bundle-classes` skill in the module's `skills/` directory runs these steps with an AI agent. The agent makes the grouping decisions and asks you about the uncertain ones.
 
 ### The plan file
 
@@ -210,11 +210,7 @@ The report flags 2 kinds of problem:
 - **An uncovered field** has no accessor in any module, and isn't in an `exclude` list.
 - **A stale accessor** reads a field the bundle doesn't carry. In `do_entity` it's an error. In `ct_entity` it's a warning, because the site removed 2 fields CivicTheme ships: `field_c_n_hide_sidebar` from `civictheme_event` and `field_c_b_link_in_mobile_menu` from `civictheme_search`. Getters read a missing field as empty, so pages still render.
 
-CI runs 2 checks before the PHPUnit tests, and both fail the build:
-
-```bash
-ahoy drush bcg:generate --check --diff ct_entity,do_entity
-```
+Before you commit a field or bundle change, run the coverage report with `--check`. It exits with code 1 on an uncovered field or on a stale accessor in `do_entity`:
 
 ```bash
 ahoy drush bcg:coverage --check --site-modules=do_entity --show=uncovered
