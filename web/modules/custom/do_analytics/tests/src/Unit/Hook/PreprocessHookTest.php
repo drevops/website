@@ -7,7 +7,12 @@ namespace Drupal\Tests\do_analytics\Unit\Hook;
 use Drupal\block\BlockInterface;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\ct_entity\Entity\Paragraph\Content;
+use Drupal\ct_entity\Entity\Paragraph\ManualList;
+use Drupal\ct_entity\Entity\Paragraph\PromoCard;
+use Drupal\ct_entity\Entity\Paragraph\PromoCardRef;
+use Drupal\ct_entity\Entity\Paragraph\ReferenceFieldInterface;
+use Drupal\ct_entity\Entity\Paragraph\TitleFieldInterface;
 use Drupal\do_analytics\Hook\PreprocessHook;
 use Drupal\node\NodeInterface;
 use Drupal\paragraphs\ParagraphInterface;
@@ -41,15 +46,14 @@ class PreprocessHookTest extends UnitTestCase {
    */
   #[DataProvider('dataProviderParagraph')]
   public function testParagraph(?int $id, bool $has_title, ?string $title, array $expected): void {
-    $field = $this->createMock(FieldItemListInterface::class);
-    $field->method('__get')->with('value')->willReturn($title);
-
-    $paragraph = $this->createMock(ParagraphInterface::class);
+    $paragraph = $has_title ? $this->createMock(PromoCard::class) : $this->createMock(ParagraphInterface::class);
     $paragraph->method('bundle')->willReturn('civictheme_promo_card');
     $paragraph->method('id')->willReturn($id);
     $paragraph->method('getEntityTypeId')->willReturn('paragraph');
-    $paragraph->method('hasField')->willReturnCallback(static fn(string $name): bool => $name === 'field_c_p_title' && $has_title);
-    $paragraph->method('get')->with('field_c_p_title')->willReturn($field);
+
+    if ($paragraph instanceof PromoCard) {
+      $paragraph->method('getTitle')->willReturn($title);
+    }
 
     $variables = ['paragraph' => $paragraph, 'attributes' => ['class' => ['card']]];
 
@@ -71,15 +75,11 @@ class PreprocessHookTest extends UnitTestCase {
     $node = $this->createMock(NodeInterface::class);
     $node->method('label')->willReturn('Website Development');
 
-    $reference = $this->createMock(FieldItemListInterface::class);
-    $reference->method('__get')->with('entity')->willReturn($has_referenced ? $node : NULL);
-
-    $paragraph = $this->createMock(ParagraphInterface::class);
+    $paragraph = $this->createMock(PromoCardRef::class);
     $paragraph->method('bundle')->willReturn('civictheme_promo_card_ref');
     $paragraph->method('id')->willReturn(1303);
     $paragraph->method('getEntityTypeId')->willReturn('paragraph');
-    $paragraph->method('hasField')->willReturnCallback(static fn(string $name): bool => $name === 'field_c_p_reference');
-    $paragraph->method('get')->with('field_c_p_reference')->willReturn($reference);
+    $paragraph->method('getReference')->willReturn($has_referenced ? $node : NULL);
 
     $variables = ['paragraph' => $paragraph, 'attributes' => []];
 
@@ -115,15 +115,12 @@ class PreprocessHookTest extends UnitTestCase {
    * Tests that a paragraph's own title wins over the referenced content.
    */
   public function testOwnTitleWinsOverReference(): void {
-    $title = $this->createMock(FieldItemListInterface::class);
-    $title->method('__get')->with('value')->willReturn('Our services');
-
-    $paragraph = $this->createMock(ParagraphInterface::class);
+    $paragraph = $this->createMockForIntersectionOfInterfaces([ParagraphInterface::class, TitleFieldInterface::class, ReferenceFieldInterface::class]);
     $paragraph->method('bundle')->willReturn('civictheme_promo_card_ref');
     $paragraph->method('id')->willReturn(1303);
     $paragraph->method('getEntityTypeId')->willReturn('paragraph');
-    $paragraph->method('hasField')->willReturn(TRUE);
-    $paragraph->method('get')->willReturnCallback(fn(string $name): FieldItemListInterface => $name === 'field_c_p_title' ? $title : $this->fail('The reference field must not be read.'));
+    $paragraph->method('getTitle')->willReturn('Our services');
+    $paragraph->expects($this->never())->method('getReference');
 
     $variables = ['paragraph' => $paragraph, 'attributes' => []];
 
@@ -193,22 +190,15 @@ class PreprocessHookTest extends UnitTestCase {
    */
   #[DataProvider('dataProviderContentHeading')]
   public function testContentHeading(bool $has_title, ?string $title, ?string $content, ?string $expected): void {
-    $fields = [
-      'field_c_p_title' => $title,
-      'field_c_p_content' => $content,
-    ];
-
-    $paragraph = $this->createMock(ParagraphInterface::class);
+    $paragraph = $has_title ? $this->createMock(ManualList::class) : $this->createMock(Content::class);
     $paragraph->method('bundle')->willReturn('civictheme_manual_list');
     $paragraph->method('id')->willReturn(1281);
     $paragraph->method('getEntityTypeId')->willReturn('paragraph');
-    $paragraph->method('hasField')->willReturnCallback(static fn(string $name): bool => $name === 'field_c_p_content' || ($name === 'field_c_p_title' && $has_title));
-    $paragraph->method('get')->willReturnCallback(function (string $name) use ($fields): FieldItemListInterface {
-      $field = $this->createMock(FieldItemListInterface::class);
-      $field->method('__get')->with('value')->willReturn($fields[$name]);
+    $paragraph->method('getContent')->willReturn($content);
 
-      return $field;
-    });
+    if ($paragraph instanceof ManualList) {
+      $paragraph->method('getTitle')->willReturn($title);
+    }
 
     $variables = ['paragraph' => $paragraph, 'attributes' => []];
 

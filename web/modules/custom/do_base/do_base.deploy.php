@@ -9,9 +9,10 @@
 
 declare(strict_types=1);
 
-use Drupal\block_content\BlockContentInterface;
 use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
+use Drupal\ct_entity\Entity\BlockContent\Banner;
+use Drupal\ct_entity\Entity\Media\Icon;
 use Drupal\drupal_helpers\Helper;
 use Drupal\drupal_helpers\Report\Reporter;
 use Drupal\file\FileInterface;
@@ -22,7 +23,7 @@ use Drupal\media\MediaTypeInterface;
  * Replaces the placeholder thumbnail of every SVG icon with the icon itself.
  */
 function do_base_deploy_refresh_svg_thumbnails(?array &$sandbox = NULL): ?string {
-  $query = \Drupal::entityQuery('media')->accessCheck(FALSE)->condition('bundle', 'civictheme_icon');
+  $query = \Drupal::entityQuery('media')->accessCheck(FALSE)->condition('bundle', Icon::BUNDLE);
 
   // Saving runs the presave hook that points the thumbnail at the SVG.
   return Helper::entity($sandbox)->batchQuery($query, static function (MediaInterface $media): void {
@@ -36,13 +37,13 @@ function do_base_deploy_refresh_svg_thumbnails(?array &$sandbox = NULL): ?string
 function do_base_deploy_set_banner_background(): string {
   $block = \Drupal::service('entity.repository')->loadEntityByUuid('block_content', '50c52459-c100-4e4d-92a4-9c4c77d8f8d0');
 
-  if (!$block instanceof BlockContentInterface || !$block->hasField('field_c_b_background_image')) {
+  if (!$block instanceof Banner) {
     Helper::reporter()->skipped('The sitewide banner block does not exist.');
 
     return Helper::report();
   }
 
-  $media = _do_base_asset_media('5f0b6c4e-2d7a-4e8b-9c31-a6f2d8e4b7c0', 'banner-aurora.svg', 'civictheme_icon', 'public://icons', 'Aurora banner background');
+  $media = _do_base_asset_media('5f0b6c4e-2d7a-4e8b-9c31-a6f2d8e4b7c0', 'banner-aurora.svg', Icon::BUNDLE, 'public://icons', 'Aurora banner background');
 
   if (!$media instanceof MediaInterface) {
     Helper::reporter()->skipped('The aurora banner background could not be created from the module assets.');
@@ -50,14 +51,13 @@ function do_base_deploy_set_banner_background(): string {
     return Helper::report();
   }
 
-  if ((string) $block->get('field_c_b_background_image')->target_id === (string) $media->id()) {
+  if ((string) $block->getBannerBackground()?->id() === (string) $media->id()) {
     Helper::reporter()->skipped('The sitewide banner already uses the aurora background.');
 
     return Helper::report();
   }
 
-  $block->set('field_c_b_background_image', ['target_id' => $media->id()]);
-  $block->save();
+  $block->setBannerBackground($media)->save();
 
   Helper::reporter()->updated('Set the aurora background on the sitewide banner.');
 

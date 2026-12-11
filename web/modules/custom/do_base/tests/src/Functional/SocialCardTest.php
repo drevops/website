@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\do_base\Functional;
 
+use Drupal\ct_entity\Entity\Node\Page;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;
@@ -71,7 +72,7 @@ class SocialCardTest extends DoBaseFunctionalTestBase {
     ]);
     $style->save();
 
-    $this->drupalCreateContentType(['type' => 'page', 'name' => 'Page']);
+    $this->drupalCreateContentType(['type' => Page::BUNDLE, 'name' => 'Page']);
     $this->createImageMediaType();
     $this->createThumbnailField();
     $this->createMetatagField();
@@ -270,7 +271,7 @@ class SocialCardTest extends DoBaseFunctionalTestBase {
    */
   protected function createPage(string $title, ?MediaInterface $thumbnail = NULL): NodeInterface {
     return $this->drupalCreateNode([
-      'type' => 'page',
+      'type' => Page::BUNDLE,
       'title' => $title,
       'field_c_n_thumbnail' => $thumbnail instanceof MediaInterface ? ['target_id' => $thumbnail->id()] : NULL,
     ]);
@@ -352,7 +353,7 @@ class SocialCardTest extends DoBaseFunctionalTestBase {
 
     FieldConfig::create([
       'entity_type' => 'node',
-      'bundle' => 'page',
+      'bundle' => Page::BUNDLE,
       'field_name' => 'field_c_n_thumbnail',
       'label' => 'Thumbnail',
       'settings' => [
@@ -374,7 +375,7 @@ class SocialCardTest extends DoBaseFunctionalTestBase {
 
     FieldConfig::create([
       'entity_type' => 'node',
-      'bundle' => 'page',
+      'bundle' => Page::BUNDLE,
       'field_name' => 'field_n_metatags',
       'label' => 'Meta tags',
     ])->save();

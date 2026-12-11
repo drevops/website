@@ -4,5 +4,6 @@ description: 'Private package media: restricts package media and its files to ro
 core_version_requirement: ^11
 package: website
 dependencies:
+  - do_entity:do_entity
   - drupal:file
   - drupal:media

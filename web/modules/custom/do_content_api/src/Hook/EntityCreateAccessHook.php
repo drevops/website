@@ -8,6 +8,22 @@ use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\ct_entity\Entity\Paragraph\Accordion;
+use Drupal\ct_entity\Entity\Paragraph\AccordionPanel;
+use Drupal\ct_entity\Entity\Paragraph\Callout;
+use Drupal\ct_entity\Entity\Paragraph\Campaign;
+use Drupal\ct_entity\Entity\Paragraph\Content;
+use Drupal\ct_entity\Entity\Paragraph\EventCard;
+use Drupal\ct_entity\Entity\Paragraph\FastFactCard;
+use Drupal\ct_entity\Entity\Paragraph\ManualList;
+use Drupal\ct_entity\Entity\Paragraph\NavigationCard;
+use Drupal\ct_entity\Entity\Paragraph\NextStep;
+use Drupal\ct_entity\Entity\Paragraph\Promo;
+use Drupal\ct_entity\Entity\Paragraph\PromoCard;
+use Drupal\ct_entity\Entity\Paragraph\PublicationCard;
+use Drupal\ct_entity\Entity\Paragraph\ServiceCard;
+use Drupal\ct_entity\Entity\Paragraph\Snippet;
+use Drupal\ct_entity\Entity\Paragraph\SubjectCard;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
@@ -23,22 +39,22 @@ final class EntityCreateAccessHook {
    * Paragraph bundles that may be created through the authoring API.
    */
   public const array ALLOWED_PARAGRAPH_BUNDLES = [
-    'civictheme_content',
-    'civictheme_callout',
-    'civictheme_promo',
-    'civictheme_campaign',
-    'civictheme_next_step',
-    'civictheme_accordion',
-    'civictheme_accordion_panel',
-    'civictheme_manual_list',
-    'civictheme_promo_card',
-    'civictheme_event_card',
-    'civictheme_subject_card',
-    'civictheme_navigation_card',
-    'civictheme_publication_card',
-    'civictheme_service_card',
-    'civictheme_fast_fact_card',
-    'civictheme_snippet',
+    Content::BUNDLE,
+    Callout::BUNDLE,
+    Promo::BUNDLE,
+    Campaign::BUNDLE,
+    NextStep::BUNDLE,
+    Accordion::BUNDLE,
+    AccordionPanel::BUNDLE,
+    ManualList::BUNDLE,
+    PromoCard::BUNDLE,
+    EventCard::BUNDLE,
+    SubjectCard::BUNDLE,
+    NavigationCard::BUNDLE,
+    PublicationCard::BUNDLE,
+    ServiceCard::BUNDLE,
+    FastFactCard::BUNDLE,
+    Snippet::BUNDLE,
   ];
 
   /**

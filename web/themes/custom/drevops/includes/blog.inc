@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-use Drupal\node\NodeInterface;
+use Drupal\do_entity\Entity\Node\Blog;
 
 /**
  * Pre-process Blog post nodes.
@@ -19,7 +19,7 @@ use Drupal\node\NodeInterface;
 function _civictheme_preprocess_node__blog__full(array &$variables): void {
   $node = $variables['node'] ?? NULL;
 
-  if (!$node instanceof NodeInterface) {
+  if (!$node instanceof Blog) {
     return;
   }
 

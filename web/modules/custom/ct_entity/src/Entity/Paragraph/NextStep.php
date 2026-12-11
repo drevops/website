@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\ct_entity\Entity\Paragraph;
+
+use Drupal\ct_entity\Entity\LinkFieldInterface;
+use Drupal\ct_entity\Entity\ThemeFieldInterface;
+use Drupal\ct_entity\Entity\VerticalSpacingFieldInterface;
+
+/**
+ * Bundle class for the 'Next step' paragraph type.
+ */
+class NextStep extends AbstractParagraph implements
+  ContentFieldInterface,
+  LinkFieldInterface,
+  ThemeFieldInterface,
+  TitleFieldInterface,
+  VerticalSpacingFieldInterface {
+
+  use ContentFieldTrait;
+  use LinkFieldTrait;
+  use ThemeFieldTrait;
+  use TitleFieldTrait;
+  use VerticalSpacingFieldTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+  public const string BUNDLE = 'civictheme_next_step';
+
+}

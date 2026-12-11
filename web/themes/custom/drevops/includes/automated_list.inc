@@ -7,7 +7,8 @@
 
 declare(strict_types=1);
 
-use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\ct_entity\Entity\TopicsFieldInterface;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 use Drupal\views\ViewExecutable;
 
 /**
@@ -16,10 +17,6 @@ use Drupal\views\ViewExecutable;
 function drevops_civictheme_automated_list_view_alter(ViewExecutable $view): void {
   $settings = $view->component_settings ?? NULL;
   $paragraph = is_array($settings) ? ($settings['paragraph'] ?? NULL) : NULL;
-
-  if (!$paragraph instanceof FieldableEntityInterface) {
-    return;
-  }
 
   if (!_drevops_automated_list_follows_page($paragraph)) {
     return;
@@ -41,21 +38,15 @@ function drevops_civictheme_automated_list_view_alter(ViewExecutable $view): voi
 /**
  * Tells whether a list takes its topics from the page it is placed on.
  */
-function _drevops_automated_list_follows_page(FieldableEntityInterface $paragraph): bool {
-  return (bool) civictheme_get_field_value($paragraph, 'field_c_p_list_topics_from_page');
+function _drevops_automated_list_follows_page(mixed $paragraph): bool {
+  return $paragraph instanceof AutomatedList && $paragraph->getListTopicsFromPage();
 }
 
 /**
  * Implements template_preprocess_paragraph().
  */
 function drevops_preprocess_paragraph__civictheme_automated_list(array &$variables): void {
-  $paragraph = $variables['paragraph'] ?? NULL;
-
-  if (!$paragraph instanceof FieldableEntityInterface) {
-    return;
-  }
-
-  if (!_drevops_automated_list_follows_page($paragraph)) {
+  if (!_drevops_automated_list_follows_page($variables['paragraph'] ?? NULL)) {
     return;
   }
 
@@ -90,13 +81,13 @@ function _drevops_automated_list_page_topics(): array {
   $route_match = \Drupal::routeMatch();
   $node = $route_match->getParameter('node_revision') ?: $route_match->getParameter('node');
 
-  if (!$node instanceof FieldableEntityInterface || !$node->hasField('field_c_n_topics')) {
+  if (!$node instanceof TopicsFieldInterface) {
     return [];
   }
 
   $ids = [];
 
-  foreach ($node->get('field_c_n_topics')->referencedEntities() as $term) {
+  foreach ($node->getTopics() as $term) {
     if ($term->access('view')) {
       $ids[] = (int) $term->id();
     }

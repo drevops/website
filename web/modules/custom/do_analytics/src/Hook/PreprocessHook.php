@@ -9,6 +9,9 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\ct_entity\Entity\Paragraph\ContentFieldInterface;
+use Drupal\ct_entity\Entity\Paragraph\ReferenceFieldInterface;
+use Drupal\ct_entity\Entity\Paragraph\TitleFieldInterface;
 use Drupal\do_analytics\AnalyticsAttributes;
 use Drupal\node\NodeInterface;
 use Drupal\paragraphs\ParagraphInterface;
@@ -18,21 +21,6 @@ use Drupal\webform\WebformInterface;
  * Renders the Axel attributes that report clicks inside components.
  */
 final class PreprocessHook {
-
-  /**
-   * Field holding the title of a CivicTheme paragraph.
-   */
-  private const string TITLE_FIELD = 'field_c_p_title';
-
-  /**
-   * Field holding the content a CivicTheme reference paragraph renders.
-   */
-  private const string REFERENCE_FIELD = 'field_c_p_reference';
-
-  /**
-   * Field holding the rich text of a CivicTheme paragraph.
-   */
-  private const string CONTENT_FIELD = 'field_c_p_content';
 
   /**
    * View mode of a node rendered as its own page.
@@ -68,20 +56,17 @@ final class PreprocessHook {
    *   The title, or an empty string when the paragraph has none.
    */
   protected function paragraphTitle(ParagraphInterface $paragraph): string {
-    $has_title = $paragraph->hasField(self::TITLE_FIELD);
-    $title = $has_title ? (string) $paragraph->get(self::TITLE_FIELD)->value : '';
+    $title = $paragraph instanceof TitleFieldInterface ? (string) $paragraph->getTitle() : '';
 
     if ($title !== '') {
       return $title;
     }
 
-    if ($paragraph->hasField(self::REFERENCE_FIELD)) {
-      $referenced = $paragraph->get(self::REFERENCE_FIELD)->entity;
-
-      return $referenced instanceof EntityInterface ? (string) $referenced->label() : '';
+    if ($paragraph instanceof ReferenceFieldInterface) {
+      return (string) $paragraph->getReference()?->label();
     }
 
-    return $has_title ? $this->contentHeading($paragraph) : '';
+    return $paragraph instanceof TitleFieldInterface ? $this->contentHeading($paragraph) : '';
   }
 
   /**
@@ -91,7 +76,7 @@ final class PreprocessHook {
    *   The heading text, or an empty string when the rich text has none.
    */
   protected function contentHeading(ParagraphInterface $paragraph): string {
-    $content = $paragraph->hasField(self::CONTENT_FIELD) ? (string) $paragraph->get(self::CONTENT_FIELD)->value : '';
+    $content = $paragraph instanceof ContentFieldInterface ? (string) $paragraph->getContent() : '';
 
     if ($content === '') {
       return '';

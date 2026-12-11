@@ -9,8 +9,9 @@ declare(strict_types=1);
 
 use Drupal\civictheme\CivicthemeConstants;
 use Drupal\Component\Render\MarkupInterface;
-use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Render\Markup;
+use Drupal\ct_entity\Entity\BannerFieldInterface;
+use Drupal\ct_entity\Entity\BlockContent\Banner;
 use Drupal\media\MediaInterface;
 
 /**
@@ -24,17 +25,17 @@ function _drevops_preprocess_block__civictheme_banner(array &$variables): void {
     return;
   }
 
-  $block = $variables['elements']['content']['#block_content'];
-  if ($block->bundle() !== 'civictheme_banner' || ($block->hasField('field_c_b_type') && $block->field_c_b_type->isEmpty())) {
+  $block = $variables['elements']['content']['#block_content'] ?? NULL;
+  if (!$block instanceof Banner) {
     return;
   }
 
   // Finds a banner type.
-  $type = civictheme_get_field_value($block, 'field_c_b_banner_type', TRUE, CivicthemeConstants::BANNER_TYPE_DEFAULT);
+  $type = $block->getBannerType() ?? CivicthemeConstants::BANNER_TYPE_DEFAULT;
   $route_match = \Drupal::routeMatch();
   $node = $route_match->getParameter('node_revision') ?: $route_match->getParameter('node');
-  if (!empty($node)) {
-    $node_type = civictheme_get_field_value($node, 'field_c_n_banner_type', TRUE, CivicthemeConstants::INHERIT);
+  if ($node instanceof BannerFieldInterface) {
+    $node_type = $node->getBannerType() ?? CivicthemeConstants::INHERIT;
     $type = $node_type === CivicthemeConstants::INHERIT ? $type : $node_type;
   }
 
@@ -67,16 +68,18 @@ function _drevops_preprocess_block__civictheme_banner(array &$variables): void {
  *
  * @see civictheme_media_image_get_variables()
  */
-function _drevops_banner_apply_image_styles(array &$variables, FieldableEntityInterface $block, mixed $node, string $type): void {
-  $background = $node instanceof FieldableEntityInterface ? civictheme_get_field_value($node, 'field_c_n_banner_background', TRUE) : NULL;
-  $background = $background ?: civictheme_get_field_value($block, 'field_c_b_background_image', TRUE, build: $variables);
+function _drevops_banner_apply_image_styles(array &$variables, BannerFieldInterface $block, mixed $node, string $type): void {
+  $page = $node instanceof BannerFieldInterface ? $node : NULL;
+
+  $background = _drevops_viewable_entity($page?->getBannerBackground(), $variables);
+  $background ??= _drevops_viewable_entity($block->getBannerBackground(), $variables);
 
   if ($background instanceof MediaInterface) {
     $variables['background_image'] = civictheme_media_image_get_variables($background, 'banner_background');
   }
 
-  $featured = $node instanceof FieldableEntityInterface ? civictheme_get_field_value($node, 'field_c_n_banner_featured_image', TRUE, build: $variables) : NULL;
-  $featured = $featured ?: civictheme_get_field_value($block, 'field_c_b_featured_image', TRUE, build: $variables);
+  $featured = _drevops_viewable_entity($page?->getBannerFeaturedImage(), $variables);
+  $featured ??= _drevops_viewable_entity($block->getBannerFeaturedImage(), $variables);
 
   if (!$featured instanceof MediaInterface) {
     return;

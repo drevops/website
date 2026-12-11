@@ -1,0 +1,7 @@
+name: DrevOps Website Entity
+type: module
+description: 'Typed bundle classes for the site: overrides of CivicTheme bundles and the site''s own bundles. Holds no business logic.'
+core_version_requirement: ^11
+package: website
+dependencies:
+  - ct_entity:ct_entity

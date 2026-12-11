@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\ct_entity\Entity\Paragraph;
+
+use Drupal\ct_entity\Entity\ThemeFieldInterface;
+
+/**
+ * Bundle class for the 'Event reference card' paragraph type.
+ */
+class EventCardRef extends AbstractParagraph implements ReferenceFieldInterface, ThemeFieldInterface {
+
+  use ReferenceFieldTrait;
+  use ThemeFieldTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+  public const string BUNDLE = 'civictheme_event_card_ref';
+
+}

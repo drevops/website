@@ -6,6 +6,7 @@ namespace Drupal\Tests\do_feed\Unit\Hook;
 
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilderInterface;
 use Drupal\do_feed\Hook\ViewsPreViewHook;
 use Drupal\paragraphs\ParagraphInterface;
@@ -121,6 +122,36 @@ class ViewsPreViewHookTest extends UnitTestCase {
   }
 
   /**
+   * Tests early return when the loaded paragraph is not a feed list.
+   */
+  public function testEarlyReturnWhenParagraphIsNotFeedList(): void {
+    $request = Request::create('/feed/civictheme_page/1/all');
+    $request_stack = $this->createMock(RequestStack::class);
+    $request_stack->method('getCurrentRequest')->willReturn($request);
+
+    $alias_manager = $this->createMock(AliasManagerInterface::class);
+    $alias_manager->method('getAliasByPath')->willReturn('/feed/blog');
+
+    $url_builder = $this->createMock(FeedUrlBuilderInterface::class);
+    $url_builder->method('getPrefix')->willReturn('feed');
+
+    $storage = $this->createMock(EntityStorageInterface::class);
+    $storage->method('loadByProperties')->willReturn([$this->createMock(ParagraphInterface::class)]);
+
+    $entity_type_manager = $this->createMock(EntityTypeManagerInterface::class);
+    $entity_type_manager->method('getStorage')->with('paragraph')->willReturn($storage);
+
+    $hook = new ViewsPreViewHook($url_builder, $entity_type_manager, $request_stack, $alias_manager);
+
+    $view = $this->createMock(ViewExecutable::class);
+    $view->method('id')->willReturn('feed');
+    $view->current_display = 'feed_1';
+    $view->expects($this->never())->method('setTitle');
+
+    $hook->preRender($view);
+  }
+
+  /**
    * Tests title and description override from paragraph fields.
    */
   #[DataProvider('dataProviderTitleAndDescriptionOverride')]
@@ -135,17 +166,9 @@ class ViewsPreViewHookTest extends UnitTestCase {
     $url_builder = $this->createMock(FeedUrlBuilderInterface::class);
     $url_builder->method('getPrefix')->willReturn('feed');
 
-    $title_field = (object) ['value' => $title ?: NULL];
-    $description_field = (object) ['value' => $description ?: NULL];
-
-    $paragraph = $this->createMock(ParagraphInterface::class);
-    $paragraph->method('get')->willReturnCallback(
-      fn(string $name) => match ($name) {
-        'field_c_p_list_feed_title' => $title_field,
-        'field_c_p_list_feed_description' => $description_field,
-        default => throw new \InvalidArgumentException('Unexpected field: ' . $name),
-      }
-    );
+    $paragraph = $this->createMock(AutomatedList::class);
+    $paragraph->method('getFeedTitle')->willReturn($title ?: NULL);
+    $paragraph->method('getFeedDescription')->willReturn($description ?: NULL);
 
     $storage = $this->createMock(EntityStorageInterface::class);
     $storage->method('loadByProperties')->willReturn([$paragraph]);

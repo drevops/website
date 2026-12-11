@@ -60,13 +60,15 @@ Verify the result by diffing the two displays with the bundle token normalised. 
 | `core.base_field_override.node.<bundle>.promote` | No | The CivicTheme types each carry one setting `promote` to `0`, but core already defaults the base field to `FALSE`, so omitting it changes nothing. |
 | `captcha.captcha_point.node_<bundle>_form` | No | `captcha.settings` has `enable_globally: 0`, so a form with no point gets no challenge. The Page form's point exists but is disabled, so omitting it matches Page behaviour. |
 
+The bundle also needs a bundle class, which the exported configuration can't provide. Follow [Add a bundle](bundle-classes.md#add-a-bundle-or-an-override) to create it.
+
 ## Fields the bundle does not share with Page
 
 A bundle that carries its own fields, as `project` does, renders them from its preprocessor into a component rather than through the view display. The view display is Layout Builder-driven and its default section is copied from Page, so a field that is not a block in that section never renders, whatever its formatter says. Building the markup in the preprocessor is also what makes it possible to leave a row out when its field is empty and to link a referenced value to its own page, neither of which a formatter does.
 
 Add those fields to the view display's `hidden` list anyway, through the configuration factory rather than the entity API. It changes no output, but it records the intent, so the next person does not place them in the layout expecting the panel to move.
 
-Read entity reference values with `civictheme_get_field_referenced_entities($node, $field_name, $variables)` rather than by hand. It drops entities the reader cannot view and registers each one as a cacheable dependency of the page; without that, renaming a referenced entity leaves every node still rendering the old label until it is re-saved. It is entity-type agnostic, so one resolver serves a field targeting terms and a field targeting nodes.
+Read the fields through the bundle class getters, and pass referenced entities through `_drevops_viewable_entities($entities, $variables)`. The helper drops entities the reader can't view and adds each one to the page's cacheability, so renaming a referenced term updates every node that shows it. See [Bundle classes](bundle-classes.md).
 
 ## Reference a page, not a term that stands for one
 
