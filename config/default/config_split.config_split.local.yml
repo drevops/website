@@ -11,6 +11,7 @@ no_patching: false
 storage: folder
 folder: ../config/local
 module:
+  bundle_class_generator: 0
   purge_control: 0
 theme: {  }
 complete_list:

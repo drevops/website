@@ -20,7 +20,7 @@ How a field is read depends on how many bundles carry it:
 
 An interface that more than 1 entity type implements sits in `Drupal\ct_entity\Entity`. `BannerFieldInterface` covers pages and the banner block, and `SummaryFieldInterface` covers nodes and card paragraphs. An interface for 1 entity type sits in that type's namespace, such as `Node\PageLayoutFieldInterface`.
 
-The `bundle_class_generator` module generates the interfaces, traits, bundle classes and accessor tests of both layers, as described in [Regenerate the bundle classes](#regenerate-the-bundle-classes). The generated code never references the generator. Each layer module holds a `bundle_class_generator.manifest.yml` that records its plan and the files the generator wrote. 2 parts are written by hand:
+The `bundle_class_generator` module generates the interfaces, traits, bundle classes and accessor tests of both layers, as described in [Regenerate the bundle classes](#regenerate-the-bundle-classes). The generated code never references the generator, so the `local` config split enables the module in local environments only. Each layer module holds a `bundle_class_generator.manifest.yml` that records its plan and the files the generator wrote. 2 parts are written by hand:
 
 - `ct_entity`: `Paragraph\ImageFieldInterface` and its trait, and the base classes and readers in the following table.
 - `do_entity`: `Node\ProjectStatusLabelTrait`, which holds `getProjectStatusLabel()`. A generated class lists it as a hand-written trait.
