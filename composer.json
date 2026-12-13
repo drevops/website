@@ -239,6 +239,9 @@
             "drupal/linkchecker": {
                 "Make linkchecker service compatible with Guzzle7 - https://www.drupal.org/project/linkchecker/issues/3396666": "patches/linkchecker-guzzle7-connect-exception.patch"
             },
+            "drupal/preview_link": {
+                "Run the canonical rerouter access check first so Drupal 11.5 access short-circuiting does not skip it": "patches/preview-link-rerouter-first.patch"
+            },
             "drupal/seckit": {
                 "Breaks sitemap.xml when JS +CSS + Noscript protection is enabled - https://www.drupal.org/project/seckit/issues/3219252": "https://www.drupal.org/files/issues/2025-05-28/3219252-10.patch"
             },
