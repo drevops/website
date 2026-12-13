@@ -1336,12 +1336,12 @@ class SwitchableSettingsTest extends SettingsTestCase {
 
     yield 'variable set' => [
       ['DRUPAL_USER_PATH' => 'staff'],
-      ['rename_admin_paths.settings' => ['user_path' => 1, 'user_path_value' => 'staff']],
+      ['rename_admin_paths.settings' => ['user_path' => TRUE, 'user_path_value' => 'staff']],
     ];
 
     yield 'variable set with surrounding slashes' => [
       ['DRUPAL_USER_PATH' => '/staff/'],
-      ['rename_admin_paths.settings' => ['user_path' => 1, 'user_path_value' => 'staff']],
+      ['rename_admin_paths.settings' => ['user_path' => TRUE, 'user_path_value' => 'staff']],
     ];
   }
 
