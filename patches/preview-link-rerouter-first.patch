@@ -1,0 +1,39 @@
+Run the canonical rerouter access check before the route's own access checks.
+
+'PreviewLinkRoutes::alterRoutes()' appends the
+'_access_preview_link_canonical_rerouter' requirement to each supported
+entity type's canonical route. 'PreviewLinkCanonicalRerouteAccessCheck'
+then throws 'PreviewLinkRerouteException' when the session holds a claimed
+token, and 'PreviewLinkRouteEventSubscriber' turns that into a 307 redirect
+to the preview link route.
+
+From Drupal 11.5.0, 'AccessManager::check()' stops at the first access
+check that is not allowed. Checks run in requirement order, so on a node
+canonical route '_entity_access' runs first and denies an unpublished node.
+The rerouter never runs, and a visitor holding a valid preview token gets
+"Access denied" on the canonical URL instead of the redirect.
+
+Prepending the requirement makes the rerouter run first. It returns
+'allowed' in every case except a claimed token, so the route's other access
+checks still decide access for everyone else. Drop this patch once a
+Preview Link release orders the requirement itself.
+
+--- a/src/Routing/PreviewLinkRoutes.php
++++ b/src/Routing/PreviewLinkRoutes.php
+@@ -58,10 +58,13 @@
+         throw new \LogicException(sprintf('Unable to determine parameter name representing an upcast of entity type `%s` in path `%s`', $entityType->id(), $route->getPath()));
+       }
+
+-      // Adds the parameter name as the value.
+-      $route->addRequirements([
++      // Adds the parameter name as the value. The requirement goes first
++      // because access checks run in requirement order and stop at the first
++      // non-allowed result, so a later rerouter would never run on a route
++      // the entity access check denies.
++      $route->setRequirements([
+         '_access_preview_link_canonical_rerouter' => $entityParameterName,
+-      ]);
++      ] + $route->getRequirements());
+     }
+   }
+

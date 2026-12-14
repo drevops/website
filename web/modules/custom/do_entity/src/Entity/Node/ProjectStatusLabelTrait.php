@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\do_entity\Entity\Node;
 
+use Drupal\options\OptionsAllowedValuesInterface;
+
 /**
  * Resolves the label of a project's stored status key.
  */
@@ -37,7 +39,7 @@ trait ProjectStatusLabelTrait {
    * @codeCoverageIgnore
    */
   protected function getProjectStatusAllowedValues(): array {
-    return options_allowed_values($this->get('field_do_n_status')->getFieldDefinition()->getFieldStorageDefinition(), $this);
+    return \Drupal::service(OptionsAllowedValuesInterface::class)->getAllowedValues($this->get('field_do_n_status')->getFieldDefinition()->getFieldStorageDefinition(), $this);
   }
 
 }

@@ -1310,6 +1310,11 @@ class SwitchableSettingsTest extends SettingsTestCase {
 
     $this->assertConfigContains($expected_present);
     $this->assertConfigNotContains($expected_absent);
+
+    // assertConfigContains() compares loosely, so 1 would pass for TRUE.
+    foreach ($expected_present['rename_admin_paths.settings'] ?? [] as $key => $value) {
+      $this->assertSame($value, $this->config['rename_admin_paths.settings'][$key] ?? NULL);
+    }
   }
 
   /**
@@ -1336,12 +1341,12 @@ class SwitchableSettingsTest extends SettingsTestCase {
 
     yield 'variable set' => [
       ['DRUPAL_USER_PATH' => 'staff'],
-      ['rename_admin_paths.settings' => ['user_path' => 1, 'user_path_value' => 'staff']],
+      ['rename_admin_paths.settings' => ['user_path' => TRUE, 'user_path_value' => 'staff']],
     ];
 
     yield 'variable set with surrounding slashes' => [
       ['DRUPAL_USER_PATH' => '/staff/'],
-      ['rename_admin_paths.settings' => ['user_path' => 1, 'user_path_value' => 'staff']],
+      ['rename_admin_paths.settings' => ['user_path' => TRUE, 'user_path_value' => 'staff']],
     ];
   }
 

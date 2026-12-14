@@ -67,3 +67,4 @@ cloneable_entities:
   - preview_link
   - linkcheckerlink
   - response_header
+  - design_token
