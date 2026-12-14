@@ -1,0 +1,41 @@
+{# A multi-value reference field, optionally with a target ID getter. #}
+{% block get %}
+{% embed 'partials/method.twig' with {summary: 'Gets the entities ' ~ a.label ~ ' references.', fallback: 'Gets the referenced entities.', return: a.target_fqcn ~ '[]', return_description: 'The entities, keyed by field delta.'} %}
+{% block signature %}get{{ a.method }}(): array{% endblock %}
+{% block body %}return array_filter($this->getFieldReferencedEntities('{{ a.field }}'), static fn(mixed $entity): bool => $entity instanceof {{ a.target }});{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block ids %}
+{% embed 'partials/method.twig' with {summary: 'Gets the IDs of the entities ' ~ a.label ~ ' references.', fallback: 'Gets the IDs of the referenced entities.', return: 'int[]', return_description: 'The target IDs, in field order, without loading the entities.'} %}
+{% block signature %}get{{ a.id_getter }}(): array{% endblock %}
+{% block body %}return $this->getFieldTargetIds('{{ a.field }}');{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block set %}
+{% embed 'partials/method.twig' with {summary: 'Sets the entities ' ~ a.label ~ ' references.', fallback: 'Sets the referenced entities.', params: {(a.target_fqcn ~ '[] $values'): 'The entities.'}} %}
+{% block signature %}set{{ a.method }}(array $values): static{% endblock %}
+{% block body %}$this->set('{{ a.field }}', array_values($values));
+
+    return $this;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block test_value %}
+{% if a.id_getter %}
+    yield '{{ r.alias }}::get{{ a.id_getter }}' => [{{ r.alias }}::class, 'get{{ a.id_getter }}', 'getFieldTargetIds', '{{ a.field }}', [1, 2]];
+{% endif %}
+{% endblock %}
+
+{% block test_entities %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'get{{ a.method }}', '{{ a.field }}', {{ r.target }}::class];
+{% endblock %}
+
+{% block test_entities_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', '{{ a.field }}', {{ r.target }}::class];
+{% endblock %}
+
+{% block test_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', [[]], '{{ a.field }}', []];
+{% endblock %}

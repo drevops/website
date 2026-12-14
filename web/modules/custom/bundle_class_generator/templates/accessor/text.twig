@@ -1,0 +1,24 @@
+{# A formatted text field. #}
+{% block get %}
+{% embed 'partials/method.twig' with {summary: 'Gets the ' ~ a.label ~ ' markup.', fallback: 'Gets the markup.', return: 'string|null', return_description: 'The unfiltered markup, or NULL when the field is empty.'} %}
+{% block signature %}get{{ a.method }}(): ?string{% endblock %}
+{% block body %}return $this->getFieldString('{{ a.field }}');{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block set %}
+{% embed 'partials/method.twig' with {summary: 'Sets the ' ~ a.label ~ ' markup.', fallback: 'Sets the markup.', params: {'string|null $value': 'The markup, or NULL to empty the field.', 'string|null $format': 'The text format ID, or NULL for the fallback format.'}} %}
+{% block signature %}set{{ a.method }}(?string $value, ?string $format = NULL): static{% endblock %}
+{% block body %}$this->set('{{ a.field }}', $value === NULL ? NULL : ['value' => $value, 'format' => $format]);
+
+    return $this;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block test_value %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'get{{ a.method }}', 'getFieldString', '{{ a.field }}', '<p>[TEST] Text</p>'];
+{% endblock %}
+
+{% block test_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', ['<p>[TEST] Text</p>', 'plain_text'], '{{ a.field }}', ['value' => '<p>[TEST] Text</p>', 'format' => 'plain_text']];
+{% endblock %}

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\do_package\Unit;
 
+use Drupal\do_entity\Entity\Media\Package;
 use Drupal\do_package\Hook\PackageAccessHook;
-use Drupal\Tests\UnitTestCase;
 use Drupal\Tests\do_base\Traits\ExportedConfigTrait;
+use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -48,7 +49,7 @@ class PackageConfigTest extends UnitTestCase {
    */
   public function testMediaType(): void {
     // Act.
-    $type = $this->loadConfig('media.type.' . PackageAccessHook::BUNDLE . '.yml');
+    $type = $this->loadConfig('media.type.' . Package::BUNDLE . '.yml');
 
     // Assert.
     $this->assertSame('file', $type['source']);
@@ -76,7 +77,7 @@ class PackageConfigTest extends UnitTestCase {
   public function testFileDirectory(): void {
     // Act.
     $storage = $this->loadConfig('field.storage.media.' . self::SOURCE_FIELD . '.yml');
-    $field = $this->loadConfig('field.field.media.' . PackageAccessHook::BUNDLE . '.' . self::SOURCE_FIELD . '.yml');
+    $field = $this->loadConfig('field.field.media.' . Package::BUNDLE . '.' . self::SOURCE_FIELD . '.yml');
 
     // Assert.
     $this->assertStringStartsWith(PackageAccessHook::DIRECTORY, $storage['settings']['uri_scheme'] . '://' . $field['settings']['file_directory'] . '/');
@@ -87,7 +88,7 @@ class PackageConfigTest extends UnitTestCase {
    */
   public function testFileField(): void {
     // Act.
-    $field = $this->loadConfig('field.field.media.' . PackageAccessHook::BUNDLE . '.' . self::SOURCE_FIELD . '.yml');
+    $field = $this->loadConfig('field.field.media.' . Package::BUNDLE . '.' . self::SOURCE_FIELD . '.yml');
 
     // Assert.
     $this->assertTrue($field['required']);
@@ -105,7 +106,7 @@ class PackageConfigTest extends UnitTestCase {
     $workflow = $this->loadConfig('workflows.workflow.civictheme_editorial.yml');
 
     // Assert.
-    $this->assertNotContains(PackageAccessHook::BUNDLE, $workflow['type_settings']['entity_types']['media'] ?? []);
+    $this->assertNotContains(Package::BUNDLE, $workflow['type_settings']['entity_types']['media'] ?? []);
   }
 
   /**

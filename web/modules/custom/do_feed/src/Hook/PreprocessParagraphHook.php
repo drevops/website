@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\do_feed\Hook;
 
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilderInterface;
-use Drupal\paragraphs\Entity\Paragraph;
 
 /**
  * Injects RSS feed button into automated list paragraph footer.
@@ -22,11 +22,7 @@ final readonly class PreprocessParagraphHook {
   public function preprocessParagraph(array &$variables): void {
     $paragraph = $variables['paragraph'] ?? NULL;
 
-    if (!$paragraph instanceof Paragraph || $paragraph->bundle() !== 'civictheme_automated_list') {
-      return;
-    }
-
-    if (!$paragraph->hasField('field_c_p_list_feed_slug') || $paragraph->get('field_c_p_list_feed_slug')->isEmpty()) {
+    if (!$paragraph instanceof AutomatedList || $paragraph->getFeedSlug() === NULL) {
       return;
     }
 

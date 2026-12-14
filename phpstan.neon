@@ -52,6 +52,11 @@ parameters:
         - web/themes/custom/*/tests/*
         - tests/phpunit/*
       reportUnmatched: false
+    - # The generator tests read these fixture traits through reflection, so
+      # no class uses them.
+      identifier: trait.unused
+      paths:
+        - web/modules/custom/bundle_class_generator/tests/src/Unit/Fixtures/*
     - # The AI module wraps every provider plugin in a proxy that forwards
       # operations such as chat() through __call() instead of declaring them,
       # so the operation interfaces are invisible to static analysis.

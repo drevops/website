@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Drupal\do_base\Hook;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\csp\Csp;
+use Drupal\ct_entity\Entity\Media\MediaInterface;
+use Drupal\ct_entity\Entity\BannerFieldInterface;
 use Drupal\do_base\NavigationScriptHash;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;
-use Drupal\media\MediaInterface;
 
 /**
  * Page attachment hooks for do_base module.
@@ -117,21 +117,9 @@ final class PageAttachmentsHook {
   protected function bannerBackgroundUrl(): ?string {
     $node = $this->routeMatch->getParameter('node_revision') ?: $this->routeMatch->getParameter('node');
 
-    if (!$node instanceof FieldableEntityInterface || !$node->hasField('field_c_n_banner_background')) {
-      return NULL;
-    }
+    $media = $node instanceof BannerFieldInterface ? $node->getBannerBackground() : NULL;
+    $file = $media instanceof MediaInterface ? $media->getSourceFile() : NULL;
 
-    $media = $node->get('field_c_n_banner_background')->entity;
-    if (!$media instanceof MediaInterface) {
-      return NULL;
-    }
-
-    $source_field = $media->getSource()->getConfiguration()['source_field'] ?? NULL;
-    if (empty($source_field) || !$media->hasField($source_field)) {
-      return NULL;
-    }
-
-    $file = $media->get($source_field)->entity;
     if (!$file instanceof FileInterface) {
       return NULL;
     }

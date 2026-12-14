@@ -44,6 +44,7 @@ class SvgMediaHookTest extends DoBaseKernelTestBase {
     'media',
     'node',
     'csp',
+    'ct_entity',
     'do_base',
   ];
 

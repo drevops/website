@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
  * Tests for JsonApiWriteGateSubscriber.
@@ -59,6 +60,17 @@ class JsonApiWriteGateSubscriberTest extends UnitTestCase {
     yield 'write on jsonapi without permission is denied' => ['POST', 'jsonapi.node--civictheme_page.collection', FALSE, TRUE];
     yield 'write on jsonapi with permission is allowed' => ['POST', 'jsonapi.node--civictheme_page.collection', TRUE, FALSE];
     yield 'delete on jsonapi without permission is denied' => ['DELETE', 'jsonapi.node--civictheme_page.individual', FALSE, TRUE];
+  }
+
+  /**
+   * Tests that the gate runs on the request event after routing.
+   */
+  public function testGetSubscribedEvents(): void {
+    // Act.
+    $events = JsonApiWriteGateSubscriber::getSubscribedEvents();
+
+    // Assert.
+    $this->assertSame([KernelEvents::REQUEST => ['onRequest', 30]], $events);
   }
 
 }

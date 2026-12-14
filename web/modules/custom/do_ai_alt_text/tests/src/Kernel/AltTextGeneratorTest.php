@@ -217,6 +217,28 @@ class AltTextGeneratorTest extends KernelTestBase {
   }
 
   /**
+   * Tests that an image field holding a file that is not an image is skipped.
+   */
+  public function testRegenerateForMediaSkipsNonImageFile(): void {
+    // Prepare.
+    $media_type = $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
+    $field_name = $this->getSourceFieldName((string) $media_type->id());
+    $media = $this->createImageMedia('test_image', $field_name, 'Hand written alt text.');
+    $file = File::load($media->get($field_name)->target_id);
+    $this->assertInstanceOf(File::class, $file);
+    $file->setMimeType('application/pdf');
+    $file->save();
+    $media = Media::load($media->id());
+
+    // Act.
+    $updated = $this->generator()->regenerateForMedia($media);
+
+    // Assert.
+    $this->assertSame(0, $updated);
+    $this->assertSame(0, $this->chatCalls);
+  }
+
+  /**
    * Tests that a failure part way through persists nothing.
    */
   public function testRegenerateForMediaLeavesEntityUntouchedOnFailure(): void {

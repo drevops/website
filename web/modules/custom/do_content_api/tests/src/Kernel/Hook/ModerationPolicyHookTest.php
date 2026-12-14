@@ -229,6 +229,20 @@ class ModerationPolicyHookTest extends KernelTestBase {
   }
 
   /**
+   * Tests that an API actor saving a config entity is left alone.
+   */
+  public function testApiConfigEntityUnaffected(): void {
+    $api_user = $this->createUser(['use content authoring api']);
+    $this->assertNotFalse($api_user);
+    $this->setCurrentUser($api_user);
+
+    $node_type = NodeType::create(['type' => 'test_config', 'name' => '[TEST] Config']);
+    $node_type->save();
+
+    $this->assertSame('[TEST] Config', NodeType::load('test_config')?->label());
+  }
+
+  /**
    * Tests that the superuser is treated as an ordinary administrator.
    */
   public function testSuperuserPageUnaffected(): void {

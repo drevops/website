@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_generated_content\Plugin\GeneratedContent;
 
+use Drupal\ct_entity\Entity\Media\Icon;
 use Drupal\do_generated_content\Generator\MediaGeneratorBase;
 use Drupal\generated_content\Attribute\GeneratedContent;
 
@@ -15,7 +16,7 @@ use Drupal\generated_content\Attribute\GeneratedContent;
 #[GeneratedContent(
   id: 'do_generated_content_media_civictheme_icon',
   entity_type: 'media',
-  bundle: 'civictheme_icon',
+  bundle: Icon::BUNDLE,
   weight: 3,
   tracking: TRUE,
 )]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_generated_content\Plugin\GeneratedContent;
 
+use Drupal\ct_entity\Entity\Node\Alert;
 use Drupal\do_generated_content\Generator\CaseMatrix;
 use Drupal\do_generated_content\Generator\Formats;
 use Drupal\do_generated_content\Generator\NodeGeneratorBase;
@@ -18,7 +19,7 @@ use Drupal\generated_content\Attribute\GeneratedContent;
 #[GeneratedContent(
   id: 'do_generated_content_node_civictheme_alert',
   entity_type: 'node',
-  bundle: 'civictheme_alert',
+  bundle: Alert::BUNDLE,
   weight: 34,
   tracking: TRUE,
 )]

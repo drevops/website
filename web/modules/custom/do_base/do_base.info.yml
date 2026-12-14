@@ -4,4 +4,5 @@ description: Base feature for DrevOps Website site.
 core_version_requirement: ^11
 package: website
 dependencies:
+  - ct_entity:ct_entity
   - drupal:views

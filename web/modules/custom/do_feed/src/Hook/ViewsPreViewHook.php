@@ -6,8 +6,8 @@ namespace Drupal\do_feed\Hook;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\do_entity\Entity\Paragraph\AutomatedList;
 use Drupal\do_feed\FeedUrlBuilderInterface;
-use Drupal\paragraphs\ParagraphInterface;
 use Drupal\path_alias\AliasManagerInterface;
 use Drupal\views\ViewExecutable;
 use Symfony\Component\HttpFoundation\Request;
@@ -56,7 +56,7 @@ final readonly class ViewsPreViewHook {
     $slug = $matches[1];
 
     $paragraphs = $this->entityTypeManager->getStorage('paragraph')->loadByProperties([
-      'type' => 'civictheme_automated_list',
+      'type' => AutomatedList::BUNDLE,
       'field_c_p_list_feed_slug' => $slug,
     ]);
 
@@ -66,16 +66,16 @@ final readonly class ViewsPreViewHook {
 
     $paragraph = reset($paragraphs);
 
-    if (!$paragraph instanceof ParagraphInterface) {
+    if (!$paragraph instanceof AutomatedList) {
       return;
     }
 
-    $title = $paragraph->get('field_c_p_list_feed_title')->value ?? '';
+    $title = $paragraph->getFeedTitle();
     if (!empty($title)) {
       $view->setTitle($title);
     }
 
-    $description = $paragraph->get('field_c_p_list_feed_description')->value ?? '';
+    $description = $paragraph->getFeedDescription();
     if (!empty($description)) {
       $view->style_plugin->options['description'] = $description;
     }

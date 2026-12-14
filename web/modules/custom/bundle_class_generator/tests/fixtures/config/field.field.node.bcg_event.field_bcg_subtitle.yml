@@ -1,0 +1,8 @@
+langcode: en
+status: true
+id: node.bcg_event.field_bcg_subtitle
+field_name: field_bcg_subtitle
+entity_type: node
+bundle: bcg_event
+label: '[TEST] Subtitle'
+field_type: string

@@ -1,0 +1,20 @@
+name: CivicTheme Entity
+type: module
+description: 'Typed bundle classes, field interfaces and field traits for the bundles CivicTheme ships. Holds no site-specific code.'
+core_version_requirement: ^11
+package: website
+# Webform stays optional: only the webform paragraph trait names its
+# interface, and a type declaration does not load the class.
+dependencies:
+  - drupal:block
+  - drupal:block_content
+  - drupal:datetime
+  - drupal:datetime_range
+  - drupal:file
+  - drupal:image
+  - drupal:link
+  - drupal:media
+  - drupal:node
+  - drupal:options
+  - drupal:taxonomy
+  - paragraphs:paragraphs

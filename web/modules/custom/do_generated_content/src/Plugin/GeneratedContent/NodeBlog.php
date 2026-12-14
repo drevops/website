@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_generated_content\Plugin\GeneratedContent;
 
+use Drupal\do_entity\Entity\Node\Blog;
 use Drupal\do_generated_content\Generator\NodeGeneratorBase;
 use Drupal\generated_content\Attribute\GeneratedContent;
 
@@ -15,7 +16,7 @@ use Drupal\generated_content\Attribute\GeneratedContent;
 #[GeneratedContent(
   id: 'do_generated_content_node_blog',
   entity_type: 'node',
-  bundle: 'blog',
+  bundle: Blog::BUNDLE,
   weight: 32,
   tracking: TRUE,
 )]

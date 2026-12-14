@@ -1,0 +1,30 @@
+{# A single-value reference field. #}
+{% block get %}
+{% embed 'partials/method.twig' with {summary: 'Gets the entity ' ~ a.label ~ ' references.', fallback: 'Gets the referenced entity.', return: a.target_fqcn ~ '|null', return_description: 'The entity, or NULL when the field is empty or the entity is gone.'} %}
+{% block signature %}get{{ a.method }}(): ?{{ a.target }}{% endblock %}
+{% block body %}$entity = $this->getFieldReferencedEntity('{{ a.field }}');
+
+    return $entity instanceof {{ a.target }} ? $entity : NULL;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block set %}
+{% embed 'partials/method.twig' with {summary: 'Sets the entity ' ~ a.label ~ ' references.', fallback: 'Sets the referenced entity.', params: {(a.target_fqcn ~ '|null $value'): 'The entity, or NULL to empty the field.'}} %}
+{% block signature %}set{{ a.method }}(?{{ a.target }} $value): static{% endblock %}
+{% block body %}$this->set('{{ a.field }}', $value);
+
+    return $this;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block test_entity %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'get{{ a.method }}', '{{ a.field }}', {{ r.target }}::class];
+{% endblock %}
+
+{% block test_entity_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', '{{ a.field }}', {{ r.target }}::class];
+{% endblock %}
+
+{% block test_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', [NULL], '{{ a.field }}', NULL];
+{% endblock %}

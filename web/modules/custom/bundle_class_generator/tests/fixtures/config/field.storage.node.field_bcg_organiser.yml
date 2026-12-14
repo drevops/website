@@ -1,0 +1,9 @@
+langcode: en
+status: true
+id: node.field_bcg_organiser
+field_name: field_bcg_organiser
+entity_type: node
+type: entity_reference
+settings:
+  target_type: user
+cardinality: 1

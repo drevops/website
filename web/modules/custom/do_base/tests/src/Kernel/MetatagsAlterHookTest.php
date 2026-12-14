@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\do_base\Kernel;
 
+use Drupal\ct_entity\Entity\Node\Page;
 use Drupal\do_base\Hook\MetatagsAlterHook;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
@@ -52,6 +53,7 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
     'image',
     'media',
     'node',
+    'ct_entity',
     'do_base',
   ];
 
@@ -85,7 +87,7 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
     ]);
     $style->save();
 
-    NodeType::create(['type' => 'page', 'name' => 'Page'])->save();
+    NodeType::create(['type' => Page::BUNDLE, 'name' => 'Page'])->save();
     $this->createImageMediaType();
     $this->createThumbnailField();
 
@@ -372,7 +374,7 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
    */
   protected function createPage(?MediaInterface $thumbnail = NULL): NodeInterface {
     $node = Node::create([
-      'type' => 'page',
+      'type' => Page::BUNDLE,
       'title' => '[TEST] Page',
       'field_c_n_thumbnail' => $thumbnail instanceof MediaInterface ? ['target_id' => $thumbnail->id()] : NULL,
     ]);
@@ -469,7 +471,7 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
 
     FieldConfig::create([
       'entity_type' => 'node',
-      'bundle' => 'page',
+      'bundle' => Page::BUNDLE,
       'field_name' => 'field_c_n_thumbnail',
       'label' => 'Thumbnail',
       'settings' => [

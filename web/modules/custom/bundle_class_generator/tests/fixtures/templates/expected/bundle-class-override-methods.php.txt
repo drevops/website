@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\do_entity\Entity\Node;
+
+use Drupal\ct_entity\Entity\Node\Page as CtEntityPage;
+
+/**
+ * Bundle class for the 'Page' content type.
+ */
+class Page extends CtEntityPage {
+
+  /**
+   * Gets the 'Rating' value.
+   *
+   * @return int|null
+   *   The value, or NULL when the field is empty.
+   */
+  public function getRating(): ?int {
+    return $this->getFieldInteger('field_do_rating');
+  }
+
+  /**
+   * Sets the 'Rating' value.
+   *
+   * @param int|null $value
+   *   The value, or NULL to empty the field.
+   */
+  public function setRating(?int $value): static {
+    $this->set('field_do_rating', $value);
+
+    return $this;
+  }
+
+}

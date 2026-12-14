@@ -1,0 +1,21 @@
+format: 1
+generated_at: '2026-01-01T00:00:00Z'
+plan:
+  scheme: concept_trait
+files:
+  src/Entity/Node/LandingPage.php:
+    hash: 0000000000000001
+    members: {  }
+  src/Entity/Node/Story.php:
+    hash: 0000000000000002
+    members: {  }
+  src/Entity/Node/SubtitleFieldTrait.php:
+    hash: 0000000000000003
+    members: {  }
+  src/Entity/SubtitleFieldInterface.php:
+    hash: 0000000000000004
+    members: {  }
+  src/Entity/Node/Removed.php:
+    hash: 0000000000000005
+    members: {  }
+checksum: '0'

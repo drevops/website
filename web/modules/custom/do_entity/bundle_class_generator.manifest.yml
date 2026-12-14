@@ -1,0 +1,373 @@
+format: 1
+generated_at: '2026-12-11T21:15:35Z'
+plan:
+  scheme: concept_trait
+  source: site
+  registration: attribute
+  entity_types:
+    node:
+      prefixes:
+        - field_do_n_
+    block_content: {  }
+    media:
+      prefixes:
+        - field_do_m_
+    paragraph:
+      prefixes:
+        - field_c_p_list_
+        - field_p_
+  bundle_prefixes:
+    - civictheme_
+  method_names:
+    field_c_p_list_topics_from_page: ListTopicsFromPage
+    field_do_n_role: Roles
+    field_do_n_status: ProjectStatus
+  bundles:
+    node.project:
+      traits:
+        - ProjectStatusLabelTrait
+  exclude:
+    - field_n_metatags
+files:
+  src/Entity/BlockContent/Basic.php:
+    hash: f87d0ae028d19348
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\BlockContent\AbstractBlockContent': c328952ceb90f318
+      doc: 81377531f46d334e
+      attributes: 614f8043716e6536
+      declaration: cc3e9eb5917c0331
+      'const BUNDLE': a29b5ec5637bf1dd
+      'method getBody': be4e2336e70cf1a3
+      'method setBody': 499b6eac823d40fd
+  src/Entity/Media/Package.php:
+    hash: e93d59eab9b61581
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\Media\AbstractMedia': e39e6a549f1b0e87
+      'import Drupal\file\FileInterface': b1370be7a8391530
+      doc: e762ed08bbfb2c5c
+      attributes: 55aa926cca2df57f
+      declaration: cdf42c378b09a6f1
+      'const BUNDLE': 6a12c90d43ffa11c
+      'method getPackage': 9e249fedd19d3352
+      'method setPackage': 27dc4146a0f98657
+  src/Entity/Node/Blog.php:
+    hash: d146b097bdce5541
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\BannerFieldInterface': 1da21950c908d2e5
+      'import Drupal\ct_entity\Entity\ComponentsFieldInterface': 3d16ed00308ef81f
+      'import Drupal\ct_entity\Entity\Node\AbstractNode': 2713438d3d4edd61
+      'import Drupal\ct_entity\Entity\Node\BannerContentFieldInterface': 7f0b6dcb663afa9c
+      'import Drupal\ct_entity\Entity\Node\BannerContentFieldTrait': 772e5f846bcde6ea
+      'import Drupal\ct_entity\Entity\Node\BannerFieldTrait': e9e39c56cda6f928
+      'import Drupal\ct_entity\Entity\Node\ComponentsFieldTrait': 5038c181ba05f2f1
+      'import Drupal\ct_entity\Entity\Node\HideTagsFieldInterface': de335d89151338e8
+      'import Drupal\ct_entity\Entity\Node\HideTagsFieldTrait': 25cc84a12efad71c
+      'import Drupal\ct_entity\Entity\Node\LastUpdatedFieldInterface': 97c007d8af721cdb
+      'import Drupal\ct_entity\Entity\Node\LastUpdatedFieldTrait': bd67ddb070b494b9
+      'import Drupal\ct_entity\Entity\Node\PageLayoutFieldInterface': 6e9d21fb4e48ebe2
+      'import Drupal\ct_entity\Entity\Node\PageLayoutFieldTrait': 777be74b7161ebc4
+      'import Drupal\ct_entity\Entity\Node\SiteSectionFieldInterface': f0513be655d3c928
+      'import Drupal\ct_entity\Entity\Node\SiteSectionFieldTrait': f5b029376342986c
+      'import Drupal\ct_entity\Entity\Node\SummaryFieldTrait': 37ac48381f084595
+      'import Drupal\ct_entity\Entity\Node\ThumbnailFieldInterface': 4e1cffd8befb133d
+      'import Drupal\ct_entity\Entity\Node\ThumbnailFieldTrait': 97e36d8343f8fe8c
+      'import Drupal\ct_entity\Entity\Node\TopicsFieldTrait': 3f81dd2050250b88
+      'import Drupal\ct_entity\Entity\Node\VerticalSpacingFieldTrait': 73660af9d3a0a1b0
+      'import Drupal\ct_entity\Entity\SummaryFieldInterface': 1069102bd95660a8
+      'import Drupal\ct_entity\Entity\TopicsFieldInterface': bdbd4216299647fd
+      'import Drupal\ct_entity\Entity\VerticalSpacingFieldInterface': 479bab718d5302cd
+      doc: e9546db5d3704110
+      attributes: 5b6a3f01882c5f7b
+      declaration: 5db46c3c1cfe6e76
+      'implements BannerContentFieldInterface': 3ebc88b7bc09ed09
+      'implements BannerFieldInterface': fa22dbc2dec830b4
+      'implements ComponentsFieldInterface': 2fbadc6397c3829b
+      'implements HideTagsFieldInterface': dd637e753756d01d
+      'implements LastUpdatedFieldInterface': 6bbf69048e0fb639
+      'implements PageLayoutFieldInterface': 8ee6f029749625ff
+      'implements SiteSectionFieldInterface': 598ddb84c3092cde
+      'implements SummaryFieldInterface': 67fff5f1219f81d9
+      'implements ThumbnailFieldInterface': 74493428a641219c
+      'implements TopicsFieldInterface': 12d336c94ebe85e6
+      'implements VerticalSpacingFieldInterface': 5ff6279f7514cac7
+      'trait BannerFieldTrait': 1837197d46110b8f
+      'trait BannerContentFieldTrait': f5c4fbff0a24be98
+      'trait ComponentsFieldTrait': 898bfb03a32e42c1
+      'trait HideTagsFieldTrait': 23cbe3313040d192
+      'trait LastUpdatedFieldTrait': 6ac74315715a6593
+      'trait PageLayoutFieldTrait': d9bc4da6e735d86e
+      'trait SiteSectionFieldTrait': dc2c6678010102f6
+      'trait SummaryFieldTrait': 3bcaebe5c7a3736e
+      'trait ThumbnailFieldTrait': de2f02bef82a984a
+      'trait TopicsFieldTrait': bce162abd32c29c2
+      'trait VerticalSpacingFieldTrait': e9cdc458537d70f9
+      'const BUNDLE': f9d7718b3e39fd54
+  src/Entity/Node/Project.php:
+    hash: a2c4faaba63c8bf6
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\BannerFieldInterface': 1da21950c908d2e5
+      'import Drupal\ct_entity\Entity\ComponentsFieldInterface': 3d16ed00308ef81f
+      'import Drupal\ct_entity\Entity\Node\AbstractNode': 2713438d3d4edd61
+      'import Drupal\ct_entity\Entity\Node\BannerContentFieldInterface': 7f0b6dcb663afa9c
+      'import Drupal\ct_entity\Entity\Node\BannerContentFieldTrait': 772e5f846bcde6ea
+      'import Drupal\ct_entity\Entity\Node\BannerFieldTrait': e9e39c56cda6f928
+      'import Drupal\ct_entity\Entity\Node\ComponentsFieldTrait': 5038c181ba05f2f1
+      'import Drupal\ct_entity\Entity\Node\HideTagsFieldInterface': de335d89151338e8
+      'import Drupal\ct_entity\Entity\Node\HideTagsFieldTrait': 25cc84a12efad71c
+      'import Drupal\ct_entity\Entity\Node\LastUpdatedFieldInterface': 97c007d8af721cdb
+      'import Drupal\ct_entity\Entity\Node\LastUpdatedFieldTrait': bd67ddb070b494b9
+      'import Drupal\ct_entity\Entity\Node\PageLayoutFieldInterface': 6e9d21fb4e48ebe2
+      'import Drupal\ct_entity\Entity\Node\PageLayoutFieldTrait': 777be74b7161ebc4
+      'import Drupal\ct_entity\Entity\Node\SiteSectionFieldInterface': f0513be655d3c928
+      'import Drupal\ct_entity\Entity\Node\SiteSectionFieldTrait': f5b029376342986c
+      'import Drupal\ct_entity\Entity\Node\SummaryFieldTrait': 37ac48381f084595
+      'import Drupal\ct_entity\Entity\Node\ThumbnailFieldInterface': 4e1cffd8befb133d
+      'import Drupal\ct_entity\Entity\Node\ThumbnailFieldTrait': 97e36d8343f8fe8c
+      'import Drupal\ct_entity\Entity\Node\TopicsFieldTrait': 3f81dd2050250b88
+      'import Drupal\ct_entity\Entity\Node\VerticalSpacingFieldTrait': 73660af9d3a0a1b0
+      'import Drupal\ct_entity\Entity\SummaryFieldInterface': 1069102bd95660a8
+      'import Drupal\ct_entity\Entity\TopicsFieldInterface': bdbd4216299647fd
+      'import Drupal\ct_entity\Entity\VerticalSpacingFieldInterface': 479bab718d5302cd
+      'import Drupal\link\LinkItemInterface': 3d7d1894d7a67e91
+      'import Drupal\node\NodeInterface': e5abe700f42a92dd
+      'import Drupal\taxonomy\TermInterface': a8acc3efac8e16c5
+      doc: 61c692a9c4c70fde
+      attributes: 5b6a3f01882c5f7b
+      declaration: 624db8930cf2f47a
+      'implements BannerContentFieldInterface': 3ebc88b7bc09ed09
+      'implements BannerFieldInterface': fa22dbc2dec830b4
+      'implements ComponentsFieldInterface': 2fbadc6397c3829b
+      'implements HideTagsFieldInterface': dd637e753756d01d
+      'implements LastUpdatedFieldInterface': 6bbf69048e0fb639
+      'implements PageLayoutFieldInterface': 8ee6f029749625ff
+      'implements SiteSectionFieldInterface': 598ddb84c3092cde
+      'implements SummaryFieldInterface': 67fff5f1219f81d9
+      'implements ThumbnailFieldInterface': 74493428a641219c
+      'implements TopicsFieldInterface': 12d336c94ebe85e6
+      'implements VerticalSpacingFieldInterface': 5ff6279f7514cac7
+      'trait BannerFieldTrait': 1837197d46110b8f
+      'trait BannerContentFieldTrait': f5c4fbff0a24be98
+      'trait ComponentsFieldTrait': 898bfb03a32e42c1
+      'trait HideTagsFieldTrait': 23cbe3313040d192
+      'trait LastUpdatedFieldTrait': 6ac74315715a6593
+      'trait PageLayoutFieldTrait': d9bc4da6e735d86e
+      'trait SiteSectionFieldTrait': dc2c6678010102f6
+      'trait SummaryFieldTrait': 3bcaebe5c7a3736e
+      'trait ThumbnailFieldTrait': de2f02bef82a984a
+      'trait TopicsFieldTrait': bce162abd32c29c2
+      'trait VerticalSpacingFieldTrait': e9cdc458537d70f9
+      'trait ProjectStatusLabelTrait': 3e863b03fab42091
+      'const BUNDLE': 73e12b60ed5f5da8
+      'method getClient': 71e6ffda740dd262
+      'method setClient': d7f06697b453d045
+      'method getDeliveredAt': 91025b6447db74d2
+      'method setDeliveredAt': a124d5af4d5bc68f
+      'method getLiveUrl': 42d7df5ec06ab209
+      'method setLiveUrl': c7ac61af412f24ad
+      'method getOssContributions': fa70318c66e39a30
+      'method setOssContributions': bdd7e236974eb014
+      'method getRoles': 3e02b04b19191d4f
+      'method setRoles': a8fb62aa7d2f255c
+      'method getSector': d404baeac0869615
+      'method setSector': 9afad817ecf9663c
+      'method getServices': 8664cefe194ad14a
+      'method setServices': f3c66529503bef1e
+      'method getProjectStatus': b24a235daeebdeaf
+      'method setProjectStatus': 5f3791b9e415df36
+      'method getTechnologies': e2eff52fc8e2b30b
+      'method setTechnologies': 292f93328a33f57a
+      'method getYear': c7c89d751302ab1d
+      'method setYear': f8eac5a2180b7de7
+  src/Entity/Paragraph/AutomatedList.php:
+    hash: 70c6ea8bbc58d073
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\Paragraph\AutomatedList as CtEntityAutomatedList': 7f7302ea72a9e795
+      doc: fde6fab78c4eb69e
+      attributes: 62d53c2400914903
+      declaration: 3c25e74ad774869b
+      'method getFeedDescription': 417000e5a4987627
+      'method setFeedDescription': b33f6f1dbacb502d
+      'method getFeedSlug': 30a96d26a6c96379
+      'method setFeedSlug': 3d82407cde7f222b
+      'method getFeedTitle': 234edc3062c8a8b4
+      'method setFeedTitle': c22b4c55217ebb26
+      'method getListTopicsFromPage': f7968b7ffc802a5c
+      'method setListTopicsFromPage': 4939b52ef90fcb2f
+  src/Entity/Paragraph/Divider.php:
+    hash: 97bd54de0eaf2d3e
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\Paragraph\AbstractParagraph': 41144e5dc14da387
+      'import Drupal\ct_entity\Entity\Paragraph\ImageFieldInterface': 81c978a04fd31f24
+      'import Drupal\ct_entity\Entity\Paragraph\ImageFieldTrait': 66eab30ce775814e
+      'import Drupal\ct_entity\Entity\Paragraph\ThemeFieldTrait': 05b02e5f68774e02
+      'import Drupal\ct_entity\Entity\Paragraph\VerticalSpacingFieldTrait': c7461b14e2a72862
+      'import Drupal\ct_entity\Entity\ThemeFieldInterface': fbad08a21a47a973
+      'import Drupal\ct_entity\Entity\VerticalSpacingFieldInterface': 479bab718d5302cd
+      doc: 7e92f43afbcca55e
+      attributes: 62d53c2400914903
+      declaration: 4cf8e75f720b47b7
+      'implements ImageFieldInterface': d986e7fe7cc2bddc
+      'implements ThemeFieldInterface': 2c95e67762e4c343
+      'implements VerticalSpacingFieldInterface': 5ff6279f7514cac7
+      'trait ImageFieldTrait': 7b590632d64965fb
+      'trait ThemeFieldTrait': b5775c50e22b97bd
+      'trait VerticalSpacingFieldTrait': e9cdc458537d70f9
+      'const BUNDLE': 50b7fd6ab85c5f44
+      'method getAlignment': e49fcf5c7702b796
+      'method setAlignment': 4e5ecabd953aa222
+      'method getSize': bc882ed6e139b103
+      'method setSize': c830caf64e85748f
+  src/Entity/Paragraph/FromLibrary.php:
+    hash: cd76624a269c6e3c
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\Paragraph\AbstractParagraph': 41144e5dc14da387
+      'import Drupal\paragraphs_library\LibraryItemInterface': 01474e5fb3889c13
+      doc: 4643fb6d1190a0c4
+      attributes: 62d53c2400914903
+      declaration: ed9507c502e0a2cc
+      'const BUNDLE': 51fa05c24d844b90
+      'method getReusableParagraph': cf366b6a5120c7aa
+      'method setReusableParagraph': b8c0d146c06b44b9
+  src/Entity/Paragraph/ImageList.php:
+    hash: 6aa9c0897a6e1b78
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\Paragraph\AbstractParagraph': 41144e5dc14da387
+      'import Drupal\ct_entity\Entity\Paragraph\BackgroundFieldInterface': 4570c5a72776015a
+      'import Drupal\ct_entity\Entity\Paragraph\BackgroundFieldTrait': 5bcd96064f6fe864
+      'import Drupal\ct_entity\Entity\Paragraph\ContentFieldInterface': 9c28bc31f44b9828
+      'import Drupal\ct_entity\Entity\Paragraph\ContentFieldTrait': 4e8821b90b65d77f
+      'import Drupal\ct_entity\Entity\Paragraph\ImageFieldInterface': 81c978a04fd31f24
+      'import Drupal\ct_entity\Entity\Paragraph\ImageFieldTrait': 66eab30ce775814e
+      'import Drupal\ct_entity\Entity\Paragraph\ThemeFieldTrait': 05b02e5f68774e02
+      'import Drupal\ct_entity\Entity\Paragraph\TitleFieldInterface': d2ce1144d1cef950
+      'import Drupal\ct_entity\Entity\Paragraph\TitleFieldTrait': fd02830eae6cdee0
+      'import Drupal\ct_entity\Entity\Paragraph\VerticalSpacingFieldTrait': c7461b14e2a72862
+      'import Drupal\ct_entity\Entity\ThemeFieldInterface': fbad08a21a47a973
+      'import Drupal\ct_entity\Entity\VerticalSpacingFieldInterface': 479bab718d5302cd
+      doc: a34621bf87e00f62
+      attributes: 62d53c2400914903
+      declaration: e11045b053df0a17
+      'implements BackgroundFieldInterface': 6b008d72a3c04938
+      'implements ContentFieldInterface': 4f9301a6ce3b8929
+      'implements ImageFieldInterface': d986e7fe7cc2bddc
+      'implements ThemeFieldInterface': 2c95e67762e4c343
+      'implements TitleFieldInterface': eda9837dc9ae17cf
+      'implements VerticalSpacingFieldInterface': 5ff6279f7514cac7
+      'trait BackgroundFieldTrait': 7736260515844f6e
+      'trait ContentFieldTrait': 8b0f69b76609269f
+      'trait ImageFieldTrait': 7b590632d64965fb
+      'trait ThemeFieldTrait': b5775c50e22b97bd
+      'trait TitleFieldTrait': b0e92de6455cde28
+      'trait VerticalSpacingFieldTrait': e9cdc458537d70f9
+      'const BUNDLE': a807a3b97bbe52f2
+  src/Entity/Paragraph/ManualList.php:
+    hash: 884278e2a795edec
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\Paragraph\ManualList as CtEntityManualList': e22a4f774e30988d
+      doc: 9111d41761f06297
+      attributes: 62d53c2400914903
+      declaration: c9167acd5ea0b1a8
+      'method getListLayout': c6b61b5e38daef2f
+      'method setListLayout': f0ea33dba4d6e7ef
+  src/Entity/Paragraph/Steps.php:
+    hash: b3cbad1ce49c8c3c
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\Paragraph\AbstractParagraph': 41144e5dc14da387
+      'import Drupal\ct_entity\Entity\Paragraph\BackgroundFieldInterface': 4570c5a72776015a
+      'import Drupal\ct_entity\Entity\Paragraph\BackgroundFieldTrait': 5bcd96064f6fe864
+      'import Drupal\ct_entity\Entity\Paragraph\ContentFieldInterface': 9c28bc31f44b9828
+      'import Drupal\ct_entity\Entity\Paragraph\ContentFieldTrait': 4e8821b90b65d77f
+      'import Drupal\ct_entity\Entity\Paragraph\ListItemsFieldInterface': a8075a37574f6501
+      'import Drupal\ct_entity\Entity\Paragraph\ListItemsFieldTrait': 11c6d8f349dcc0c1
+      'import Drupal\ct_entity\Entity\Paragraph\ThemeFieldTrait': 05b02e5f68774e02
+      'import Drupal\ct_entity\Entity\Paragraph\TitleFieldInterface': d2ce1144d1cef950
+      'import Drupal\ct_entity\Entity\Paragraph\TitleFieldTrait': fd02830eae6cdee0
+      'import Drupal\ct_entity\Entity\Paragraph\VerticalSpacingFieldTrait': c7461b14e2a72862
+      'import Drupal\ct_entity\Entity\ThemeFieldInterface': fbad08a21a47a973
+      'import Drupal\ct_entity\Entity\VerticalSpacingFieldInterface': 479bab718d5302cd
+      doc: 20493a375f4c8fa7
+      attributes: 62d53c2400914903
+      declaration: 2877b02329306e10
+      'implements BackgroundFieldInterface': 6b008d72a3c04938
+      'implements ContentFieldInterface': 4f9301a6ce3b8929
+      'implements ListItemsFieldInterface': 571422656b216089
+      'implements ThemeFieldInterface': 2c95e67762e4c343
+      'implements TitleFieldInterface': eda9837dc9ae17cf
+      'implements VerticalSpacingFieldInterface': 5ff6279f7514cac7
+      'trait BackgroundFieldTrait': 7736260515844f6e
+      'trait ContentFieldTrait': 8b0f69b76609269f
+      'trait ListItemsFieldTrait': 91c4b65c98d14071
+      'trait ThemeFieldTrait': b5775c50e22b97bd
+      'trait TitleFieldTrait': b0e92de6455cde28
+      'trait VerticalSpacingFieldTrait': e9cdc458537d70f9
+      'const BUNDLE': 6ff93df8a4cb8d46
+  src/Entity/Paragraph/StepsItem.php:
+    hash: 05e8128380b67c61
+    members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
+      'import Drupal\ct_entity\Entity\Paragraph\AbstractParagraph': 41144e5dc14da387
+      'import Drupal\ct_entity\Entity\Paragraph\SummaryFieldTrait': 149f9b67a268427f
+      'import Drupal\ct_entity\Entity\Paragraph\TitleFieldInterface': d2ce1144d1cef950
+      'import Drupal\ct_entity\Entity\Paragraph\TitleFieldTrait': fd02830eae6cdee0
+      'import Drupal\ct_entity\Entity\SummaryFieldInterface': 1069102bd95660a8
+      doc: bf186e7ebc2da065
+      attributes: 62d53c2400914903
+      declaration: 28c8770009893453
+      'implements SummaryFieldInterface': 67fff5f1219f81d9
+      'implements TitleFieldInterface': eda9837dc9ae17cf
+      'trait SummaryFieldTrait': 3bcaebe5c7a3736e
+      'trait TitleFieldTrait': b0e92de6455cde28
+      'const BUNDLE': 8817e0ba4be06c99
+      'method getReceive': f8898c19ad8dd5c3
+      'method setReceive': 94309f586e4ea282
+  tests/src/Unit/DoEntityFieldAccessorTest.php:
+    hash: d25d05d88137b1ba
+    members:
+      'import Drupal\Core\Entity\EntityInterface': 595435ab794547e6
+      'import Drupal\do_entity\Entity\BlockContent\Basic as BlockContentBasic': 11f0c7e857e124f0
+      'import Drupal\do_entity\Entity\Media\Package as MediaPackage': 07e1fe2b192bd7fe
+      'import Drupal\do_entity\Entity\Node\Project as NodeProject': 089bb22884cb38f1
+      'import Drupal\do_entity\Entity\Paragraph\AutomatedList as ParagraphAutomatedList': e4531eba6f44261a
+      'import Drupal\do_entity\Entity\Paragraph\Divider as ParagraphDivider': '3445806060492127'
+      'import Drupal\do_entity\Entity\Paragraph\FromLibrary as ParagraphFromLibrary': 37aeb30e8b255479
+      'import Drupal\do_entity\Entity\Paragraph\ManualList as ParagraphManualList': 760832638a5e8cef
+      'import Drupal\do_entity\Entity\Paragraph\StepsItem as ParagraphStepsItem': 6ae9b0fe137a56b4
+      'import Drupal\file\FileInterface': b1370be7a8391530
+      'import Drupal\link\LinkItemInterface': 3d7d1894d7a67e91
+      'import Drupal\node\NodeInterface': e5abe700f42a92dd
+      'import Drupal\paragraphs_library\LibraryItemInterface': 01474e5fb3889c13
+      'import Drupal\taxonomy\TermInterface': a8acc3efac8e16c5
+      'import Drupal\Tests\UnitTestCase': 40cb01e7626daf28
+      'import PHPUnit\Framework\Attributes\CoversClass': bf3e8e8e471c1d5a
+      'import PHPUnit\Framework\Attributes\DataProvider': 1d99b12c7732d110
+      'import PHPUnit\Framework\Attributes\Group': cb2dbe14b65418cc
+      'import PHPUnit\Framework\MockObject\MockObject': 362e0bf35b8ca9f8
+      doc: eb7c2854ab67fbcc
+      attributes: fff67ff572ba766e
+      declaration: 206648475bbc005a
+      'method testValueGetter': ccda0039dc0ca9bb
+      'method dataProviderValueGetter': 1dc26ac7744f39db
+      'method testLinkGetter': b898b18798a34704
+      'method dataProviderLinkGetter': 97f8b2aaecaf395a
+      'method testEntityGetter': 63836d150de625b4
+      'method dataProviderEntityGetter': 59b7283c99d177ba
+      'method testEntitySetter': d944fb6b96fd84c7
+      'method dataProviderEntitySetter': 97085f74394004b9
+      'method testEntitiesGetter': a02e5b17810a82a5
+      'method dataProviderEntitiesGetter': 4f2ca9d6d8cf1a7b
+      'method testEntitiesSetter': f626558b23aeb9f9
+      'method dataProviderEntitiesSetter': 1ad62dbc67128edc
+      'method testSetter': cbf9c117450382b0
+      'method dataProviderSetter': 9a937805d19173af
+      'method mockEntity': ec6f28e341f912dd
+checksum: 580191b36d6130bf

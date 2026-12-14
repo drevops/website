@@ -12,6 +12,6 @@ declare(strict_types=1);
 $user_path = trim((string) getenv('DRUPAL_USER_PATH'), '/');
 
 if ($user_path !== '') {
-  $config['rename_admin_paths.settings']['user_path'] = 1;
+  $config['rename_admin_paths.settings']['user_path'] = TRUE;
   $config['rename_admin_paths.settings']['user_path_value'] = $user_path;
 }

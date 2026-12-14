@@ -7,6 +7,7 @@ namespace Drupal\do_package\Hook;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\RevisionableStorageInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\do_entity\Entity\Media\Package;
 use Drupal\file\FileInterface;
 use Drupal\file\FileUsage\FileUsageInterface;
 use Drupal\media\MediaInterface;
@@ -33,7 +34,7 @@ final class PackageFileHook {
    */
   #[Hook('media_predelete')]
   public function mediaPredelete(MediaInterface $media): void {
-    if ($media->bundle() !== PackageAccessHook::BUNDLE) {
+    if (!$media instanceof Package) {
       return;
     }
 
@@ -46,7 +47,7 @@ final class PackageFileHook {
    */
   #[Hook('media_delete')]
   public function mediaDelete(MediaInterface $media): void {
-    if ($media->bundle() !== PackageAccessHook::BUNDLE) {
+    if (!$media instanceof Package) {
       return;
     }
 
@@ -63,7 +64,7 @@ final class PackageFileHook {
   public function mediaUpdate(MediaInterface $media): void {
     $original = $media->getOriginal();
 
-    if ($media->bundle() !== PackageAccessHook::BUNDLE || !$original instanceof MediaInterface) {
+    if (!$media instanceof Package || !$original instanceof Package) {
       return;
     }
 
@@ -75,7 +76,7 @@ final class PackageFileHook {
    */
   #[Hook('media_revision_delete')]
   public function mediaRevisionDelete(MediaInterface $media): void {
-    if ($media->bundle() !== PackageAccessHook::BUNDLE) {
+    if (!$media instanceof Package) {
       return;
     }
 
@@ -85,12 +86,12 @@ final class PackageFileHook {
   /**
    * Deletes the files that no package revision or other entity still uses.
    *
-   * @param \Drupal\media\MediaInterface $media
+   * @param \Drupal\do_entity\Entity\Media\Package $media
    *   The package that held the files.
    * @param array<mixed> $fids
    *   IDs of the files the package held.
    */
-  protected function deleteUnusedFiles(MediaInterface $media, array $fids): void {
+  protected function deleteUnusedFiles(Package $media, array $fids): void {
     if ($fids === []) {
       return;
     }
@@ -105,16 +106,16 @@ final class PackageFileHook {
   /**
    * Checks whether a revision of any package references the file.
    */
-  protected function isReferenced(MediaInterface $media, FileInterface $file): bool {
+  protected function isReferenced(Package $media, FileInterface $file): bool {
     $query = $this->entityTypeManager->getStorage('media')->getQuery()->allRevisions()->accessCheck(FALSE);
 
-    return $query->condition($this->sourceFieldName($media), $file->id())->range(0, 1)->execute() !== [];
+    return $query->condition($media->getSourceFieldName(), $file->id())->range(0, 1)->execute() !== [];
   }
 
   /**
    * Checks whether an entity other than the package uses the file.
    */
-  protected function isUsedElsewhere(MediaInterface $media, FileInterface $file): bool {
+  protected function isUsedElsewhere(Package $media, FileInterface $file): bool {
     $usage = $this->fileUsage->listUsage($file);
     // Usage by this package stays recorded for files of older revisions after
     // a delete, so the revision check replaces it.
@@ -135,7 +136,7 @@ final class PackageFileHook {
    * @return array<mixed>
    *   The file IDs.
    */
-  protected function revisionFileIds(MediaInterface $media): array {
+  protected function revisionFileIds(Package $media): array {
     $storage = $this->entityTypeManager->getStorage('media');
 
     if (!$storage instanceof RevisionableStorageInterface) {
@@ -148,7 +149,7 @@ final class PackageFileHook {
     $fids = [];
 
     foreach ($storage->loadMultipleRevisions(array_keys($revision_ids)) as $revision) {
-      if ($revision instanceof MediaInterface) {
+      if ($revision instanceof Package) {
         $fids = [...$fids, ...$this->fileIds($revision)];
       }
     }
@@ -162,17 +163,10 @@ final class PackageFileHook {
    * @return array<mixed>
    *   The file IDs.
    */
-  protected function fileIds(MediaInterface $media): array {
+  protected function fileIds(Package $media): array {
     $fid = $media->getSource()->getSourceFieldValue($media);
 
     return $fid === NULL ? [] : [$fid];
-  }
-
-  /**
-   * Returns the name of the field holding the package file.
-   */
-  protected function sourceFieldName(MediaInterface $media): string {
-    return (string) $media->getSource()->getConfiguration()['source_field'];
   }
 
 }

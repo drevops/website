@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\do_package\Kernel;
 
 use Drupal\Core\File\FileSystemInterface;
-use Drupal\do_package\Hook\PackageAccessHook;
+use Drupal\do_entity\Entity\Media\Package;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;
 use Drupal\file\FileInterface;
@@ -34,6 +34,8 @@ abstract class PackageKernelTestBase extends KernelTestBase {
     'file',
     'image',
     'media',
+    'ct_entity',
+    'do_entity',
     'do_package',
   ];
 
@@ -70,7 +72,7 @@ abstract class PackageKernelTestBase extends KernelTestBase {
     // audience in a test must be a regular account.
     $this->createUser();
 
-    $package_type = $this->createMediaType('file', ['id' => PackageAccessHook::BUNDLE, 'label' => 'Package']);
+    $package_type = $this->createMediaType('file', ['id' => Package::BUNDLE, 'label' => 'Package']);
     $this->packageField = $this->sourceFieldName($package_type);
     $package_storage = FieldStorageConfig::loadByName('media', $this->packageField);
     $this->assertInstanceOf(FieldStorageConfig::class, $package_storage);
@@ -81,7 +83,8 @@ abstract class PackageKernelTestBase extends KernelTestBase {
    * Creates a published package holding the given file.
    */
   protected function createPackage(FileInterface $file): MediaInterface {
-    $package = Media::create(['bundle' => PackageAccessHook::BUNDLE, 'name' => '[TEST] Package', $this->packageField => $file->id(), 'uid' => 1]);
+    $package = Media::create(['bundle' => Package::BUNDLE, 'name' => '[TEST] Package', $this->packageField => $file->id(), 'uid' => 1]);
+    $this->assertInstanceOf(Package::class, $package);
     $package->save();
 
     return $package;

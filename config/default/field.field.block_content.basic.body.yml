@@ -7,7 +7,7 @@ dependencies:
     - field.storage.block_content.body
   module:
     - linkchecker
-    - text
+    - text_with_summary
 third_party_settings:
   linkchecker:
     scan: true

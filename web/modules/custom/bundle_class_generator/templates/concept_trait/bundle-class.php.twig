@@ -1,0 +1,37 @@
+{#
+  A bundle class: its parent, concept interfaces and traits, hand-written
+  traits, the BUNDLE constant and the plain methods of single-bundle fields.
+  An override of a lower layer's class inherits BUNDLE.
+#}
+{% include 'partials/header.twig' %}
+/**
+ * Bundle class for the '{{ label }}' {{ bundle_label }}.
+ */
+{% if attribute %}
+#[Bundle(
+  entityType: '{{ entity_type }}',
+  bundle: self::BUNDLE,
+)]
+{% endif %}
+class {{ class_name }} extends {{ parent }}
+{%- if interfaces and implements_inline %} implements {{ interfaces|join(', ') }}
+{%- elseif interfaces %} implements
+  {{ interfaces|join(',\n  ') }}
+{%- endif %} {
+{% set members = [] %}
+{% if traits %}
+{% set members = members|merge([traits|map(t => '  use ' ~ t ~ ';')|join('\n')]) %}
+{% endif %}
+{% if bundle %}
+{% set members = members|merge(["  /**\n   * {@inheritdoc}\n   */\n  public const string BUNDLE = '" ~ bundle ~ "';"]) %}
+{% endif %}
+{% set methods = include('partials/accessors.twig', {mode: 'method'}) %}
+{% if methods %}
+{% set members = members|merge([methods]) %}
+{% endif %}
+{% if members %}
+
+{{ members|join('\n\n') }}
+
+{% endif %}
+}

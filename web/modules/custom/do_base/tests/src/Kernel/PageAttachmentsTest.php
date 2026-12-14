@@ -7,6 +7,7 @@ namespace Drupal\Tests\do_base\Kernel;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\csp\Csp;
+use Drupal\ct_entity\Entity\Node\Page;
 use Drupal\do_base\Hook\PageAttachmentsHook;
 use Drupal\do_base\NavigationScriptHash;
 use Drupal\field\Entity\FieldConfig;
@@ -63,6 +64,7 @@ class PageAttachmentsTest extends DoBaseKernelTestBase {
     'media',
     'node',
     'csp',
+    'ct_entity',
     'do_base',
   ];
 
@@ -86,7 +88,7 @@ class PageAttachmentsTest extends DoBaseKernelTestBase {
     ]);
     $style->save();
 
-    NodeType::create(['type' => 'page', 'name' => 'Page'])->save();
+    NodeType::create(['type' => Page::BUNDLE, 'name' => 'Page'])->save();
     $this->createImageMediaType();
     $this->createIconMediaType();
     $this->createBannerBackgroundField();
@@ -399,7 +401,7 @@ class PageAttachmentsTest extends DoBaseKernelTestBase {
    */
   protected function createPage(?MediaInterface $background = NULL): NodeInterface {
     $node = Node::create([
-      'type' => 'page',
+      'type' => Page::BUNDLE,
       'title' => '[TEST] Page',
       'field_c_n_banner_background' => $background instanceof MediaInterface ? ['target_id' => $background->id()] : NULL,
     ]);
@@ -526,7 +528,7 @@ class PageAttachmentsTest extends DoBaseKernelTestBase {
 
     FieldConfig::create([
       'entity_type' => 'node',
-      'bundle' => 'page',
+      'bundle' => Page::BUNDLE,
       'field_name' => 'field_c_n_banner_background',
       'label' => 'Banner background',
       'settings' => [

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\Core\Template\Attribute;
 
+require_once __DIR__ . '/includes/fields.inc';
 require_once __DIR__ . '/includes/system_main_block.inc';
 require_once __DIR__ . '/includes/banner.inc';
 require_once __DIR__ . '/includes/paragraphs.inc';

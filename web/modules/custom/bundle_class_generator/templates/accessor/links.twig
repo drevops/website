@@ -1,0 +1,24 @@
+{# A multi-value link field. #}
+{% block get %}
+{% embed 'partials/method.twig' with {summary: 'Gets the ' ~ a.label ~ ' links.', fallback: 'Gets the links.', return: '\\Drupal\\link\\LinkItemInterface[]', return_description: 'The link items, in field order.'} %}
+{% block signature %}get{{ a.method }}(): array{% endblock %}
+{% block body %}return $this->getFieldLinks('{{ a.field }}');{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block set %}
+{% embed 'partials/method.twig' with {summary: 'Sets the ' ~ a.label ~ ' links.', fallback: 'Sets the links.', params: {'array<int, array{uri: string, title?: string}> $values': 'The links, each with a URI and optional title.'}} %}
+{% block signature %}set{{ a.method }}(array $values): static{% endblock %}
+{% block body %}$this->set('{{ a.field }}', array_values($values));
+
+    return $this;{% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block test_value %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'get{{ a.method }}', 'getFieldLinks', '{{ a.field }}', []];
+{% endblock %}
+
+{% block test_setter %}
+    yield '{{ r.alias }}::{{ a.method }}' => [{{ r.alias }}::class, 'set{{ a.method }}', [[2 => ['uri' => 'internal:/']]], '{{ a.field }}', [['uri' => 'internal:/']]];
+{% endblock %}

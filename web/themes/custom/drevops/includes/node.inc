@@ -8,13 +8,17 @@
 declare(strict_types=1);
 
 use Drupal\Component\Utility\Xss;
+use Drupal\ct_entity\Entity\Node\HideTagsFieldInterface;
+use Drupal\ct_entity\Entity\Node\PageLayoutFieldInterface;
+use Drupal\ct_entity\Entity\TopicsFieldInterface;
+use Drupal\ct_entity\Entity\Paragraph\ReferenceFieldInterface;
 use Drupal\node\NodeInterface;
 
 /**
  * Prepends the table of contents to a node's full-view content.
  */
 function _drevops_node_add_table_of_contents(NodeInterface $node, array &$variables): void {
-  if (!civictheme_get_field_value($node, 'field_c_n_show_toc')) {
+  if (!$node instanceof PageLayoutFieldInterface || !$node->getShowToc()) {
     return;
   }
 
@@ -34,13 +38,13 @@ function _drevops_node_add_table_of_contents(NodeInterface $node, array &$variab
  * Appends the topic tag list to a node's full-view content.
  */
 function _drevops_node_add_topic_tags(NodeInterface $node, array &$variables): void {
-  if (civictheme_get_field_value($node, 'field_c_n_hide_tags')) {
+  if (!$node instanceof TopicsFieldInterface || ($node instanceof HideTagsFieldInterface && $node->getHideTags())) {
     return;
   }
 
-  $terms = civictheme_get_field_referenced_entities($node, 'field_c_n_topics', $variables);
+  $terms = _drevops_viewable_entities($node->getTopics(), $variables);
 
-  if (empty($terms)) {
+  if ($terms === []) {
     return;
   }
 
@@ -73,8 +77,14 @@ function _drevops_preprocess_node__civictheme_promo_card(array &$variables): voi
  * Pre-process for Date node field.
  */
 function _drevops_preprocess_paragraph__node_field__date(array &$variables): void {
-  $node = $variables['node'] ?? civictheme_get_field_value($variables['paragraph'], 'field_c_p_reference', TRUE);
-  if ($node) {
+  $node = $variables['node'] ?? NULL;
+
+  if (!$node instanceof NodeInterface) {
+    $paragraph = $variables['paragraph'] ?? NULL;
+    $node = $paragraph instanceof ReferenceFieldInterface ? _drevops_viewable_entity($paragraph->getReference(), $variables) : NULL;
+  }
+
+  if ($node instanceof NodeInterface) {
     $variables['date'] = _civictheme_node_get_updated_date($node, 'civictheme_short_date');
     $variables['date_iso'] = _civictheme_node_get_updated_date($node, 'c');
   }

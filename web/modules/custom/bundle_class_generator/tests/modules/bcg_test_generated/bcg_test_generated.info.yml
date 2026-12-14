@@ -1,0 +1,6 @@
+name: 'Bundle Class Generator test: generated classes'
+type: module
+description: 'Bundle classes generated from tests/fixtures/config, side by side with the legacy classes.'
+package: Testing
+dependencies:
+  - drupal:node
