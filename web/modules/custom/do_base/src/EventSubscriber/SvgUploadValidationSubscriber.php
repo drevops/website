@@ -30,7 +30,7 @@ final class SvgUploadValidationSubscriber implements EventSubscriberInterface {
   public function onFileValidation(FileValidationEvent $event): void {
     $file = $event->file;
 
-    if (!SvgSanitizer::isSvg($file) || $this->svgSanitizer->sanitizeFile($file->getFileUri()) !== NULL) {
+    if ($file->getMimeType() !== SvgSanitizer::MIME_TYPE ||$this->svgSanitizer->sanitizeFile($file->getFileUri()) !== NULL) {
       return;
     }
 

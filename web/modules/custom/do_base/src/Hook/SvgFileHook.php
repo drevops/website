@@ -29,7 +29,7 @@ final class SvgFileHook {
    */
   #[Hook('file_presave')]
   public function presave(FileInterface $file): void {
-    if (!$file->isNew() || !SvgSanitizer::isSvg($file)) {
+    if (!$file->isNew() || $file->getMimeType() !== SvgSanitizer::MIME_TYPE) {
       return;
     }
 
