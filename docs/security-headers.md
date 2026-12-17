@@ -32,6 +32,15 @@ This page lists the security headers every Drupal response carries, which module
 
 Enabling the module installs its own sample headers, including an empty `Content-Security-Policy` that strips the policy `csp` sends. Only the entities in `config/default` belong on this site, so delete any others before exporting.
 
+## SVG files
+
+An SVG is a document that can carry script, and files under `public://` are served from the site's origin. 2 controls keep an uploaded SVG from running script there:
+
+- `SvgFileHook` in `do_base` rewrites every new SVG file with `enshrined/svg-sanitize` before Drupal records it. The sanitizer removes scripts, event handlers and remote references. An upload that doesn't parse as SVG fails validation with "The file ... is not a valid SVG image."
+- Nginx serves every `.svg` and `.svgz` file under `sites/*/files` with `Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox` and `X-Content-Type-Options: nosniff`. The rule lives in `.docker/config/nginx/svg-sandbox.conf` and also covers SVG files the sanitizer never processed.
+
+An SVG shown through an `<img>` tag ignores both headers and runs no script, so pages render the artwork unchanged.
+
 ## The generator meta tag
 
 Core adds `<meta name="Generator" content="Drupal 11 ...">` to every page. `PageAttachmentsHook::alter()` in `do_base` removes it, so pages don't name the platform or its version.
