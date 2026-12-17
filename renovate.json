@@ -209,9 +209,21 @@
                 "docker-compose",
                 "custom.regex"
             ],
-            "pinDigests": true,
             "minimumReleaseAge": "14 days",
             "automerge": false
+        },
+        {
+            "description": "Images in the Dockerfiles and 'docker-compose.yml' carry a digest that every matching manager can replace. The 'docker run' regex for CI workflows captures no digest, so it stays outside this rule.",
+            "matchFileNames": [
+                ".docker/**",
+                "docker-compose.yml"
+            ],
+            "matchManagers": [
+                "dockerfile",
+                "docker-compose",
+                "custom.regex"
+            ],
+            "pinDigests": true
         },
         {
             "description": "npm packages that CI runs at a pinned version through 'npx'.",
