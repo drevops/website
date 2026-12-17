@@ -93,7 +93,8 @@
     },
     "conflict": {
         "drupal/drupal": "*",
-        "nikic/php-parser": ">=5.10"
+        "nikic/php-parser": ">=5.10",
+        "symfony/cache": "<7.4.27 || >=8.0 <8.1.15 || >=8.2 <8.2.2"
     },
     "repositories": [
         {
