@@ -6,7 +6,7 @@ The DrevOps company website: a Drupal 11 site on the CivicTheme theme, built fro
 It runs as Lagoon containers on amazee.io. Cloudflare holds DNS and sits in front of the origin as a proxy and CDN (proxy role assumed). Every non-production environment is provisioned from a copy of the production database, sanitized by `scripts/sanitize.sql` unless skipped.
 The `shield` module puts HTTP basic auth in front of every environment except production, local and CI. Production runs with `shield_enable: false`. The repository is public, so secrets and the renamed login path live only in environment variables.
 Editors and administrators work in the Drupal admin UI. An external agent writes content over a key-authenticated JSON:API surface. The DrevOps maintainers operate the site (assumed).
-Doesn't ship: `tests/`, `static-prototype/`, `.github/`, `web/modules/custom/bundle_class_generator` (developer tooling, assumed) and the modules enabled only by the `dev`, `local` and `ci` config splits, such as `devel` (assumed).
+Doesn't ship: `tests/`, `static-prototype/`, `.github/`, `web/modules/custom/bundle_class_generator` (developer tooling, assumed), `web/modules/custom/do_generated_content` (sample content; `scripts/provision-20-generated-content.sh` enables it only in `dev`, `ci` and `local` environments that provision a fresh database) and the modules enabled only by the `dev`, `local` and `ci` config splits, such as `devel` (assumed).
 
 ## Principals
 - P1 Anonymous visitor: anyone on the internet. Controls: URLs, query strings, request headers, submissions of the `contact` webform and contact forms, login, password reset and registration forms. Trusted for: nothing beyond `access content`, `access site-wide contact form` and `view media`.
@@ -76,7 +76,8 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, `web/modules/custom/bun
   - I7 A new moderated node saved by an account holding `use content authoring api`, other than user 1, is forced to `draft`. A new moderated media entity is forced to `published`. Enforced: `web/modules/custom/do_content_api/src/Hook/ModerationPolicyHook.php` `entityPresave`.
   - I8 On a non-HTML request, an account holding `use content authoring api` may create only the paragraph bundles in `ALLOWED_PARAGRAPH_BUNDLES`. Every other bundle is forbidden. Enforced: `web/modules/custom/do_content_api/src/Hook/EntityCreateAccessHook.php` `entityCreateAccess`.
   - I9 The API key is read from the `api-key` header only. Outside JSON:API, key authentication is added only to `subrequests.front-controller`, `system.files` and `system.private_file_download`. Enforced: `config/default/key_auth.settings.yml` `detection_methods`, `web/modules/custom/do_content_api/src/Routing/RouteSubscriber.php` `ROUTES`.
-- sinks: node, paragraph and media save and delete; moderation transitions; file writes to `public://images/` (the field accepts `svg`); URL alias and redirect creation
+  - I30 The service role holds no node permission that spans every content type: no `administer nodes`, no `bypass node access` and no `* all revisions`. It cannot set a node's author, created date, promote, sticky or status fields. Enforced: `config/default/user.role.do_content_api.yml` `permissions`, pinned by `ServiceRolePermissionsTest` and `ServiceRoleAccessTest`.
+- sinks: node, paragraph and media save and delete; moderation transitions; file writes to `public://images/` (the field accepts `svg`, sanitized by I31); URL alias and redirect creation
 
 ### S4 Private packages
 - paths: `web/modules/custom/do_package/**`, `web/modules/custom/do_entity/src/Entity/Media/Package.php`, `config/default/media.type.package.yml`, `config/default/field.*field_do_m_package.yml`
@@ -100,33 +101,37 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, `web/modules/custom/bun
 - sinks: rendering the latest revision of a node with its paragraphs and media
 
 ### S6 Editorial UI, uploads and browser error log
-- paths: `web/modules/custom/do_base/do_base.routing.yml`, `web/modules/custom/do_base/src/Controller/**`, `web/modules/custom/do_base/src/Hook/ClientErrorLogHook.php`, `web/modules/custom/do_base/src/Hook/SvgMediaHook.php`, `web/modules/custom/do_base/src/SvgDimensions.php`, `web/modules/custom/do_base/js/do_base.client_error_log.js`, `web/modules/custom/do_ai_alt_text/**`, `config/default/user.role.civictheme_*.yml`, `config/default/filter.format.*.yml`, `config/default/field.field.media.*.yml`
+- paths: `web/modules/custom/do_base/do_base.routing.yml`, `web/modules/custom/do_base/src/Controller/**`, `web/modules/custom/do_base/src/Hook/ClientErrorLogHook.php`, `web/modules/custom/do_base/src/Hook/SvgMediaHook.php`, `web/modules/custom/do_base/src/Hook/SvgFileHook.php`, `web/modules/custom/do_base/src/EventSubscriber/SvgUploadValidationSubscriber.php`, `web/modules/custom/do_base/src/SvgSanitizer.php`, `web/modules/custom/do_base/src/SvgDimensions.php`, `.docker/config/nginx/svg-sandbox.conf`, `web/modules/custom/do_base/js/do_base.client_error_log.js`, `web/modules/custom/do_ai_alt_text/**`, `config/default/user.role.civictheme_*.yml`, `config/default/filter.format.*.yml`, `config/default/field.field.media.*.yml`
 - reached by: P3, P5, P6
 - input: browser error reports as JSON, rich text, uploaded media files including SVG, image bytes sent to the AI alt-text provider
 - invariants:
   - I17 `POST /client-error-log` requires a logged-in user, a JSON content type and a valid `X-CSRF-Token` header. Enforced: `web/modules/custom/do_base/do_base.routing.yml` `do_base.client_error_log`.
   - I18 Each user logs at most 50 reports per hour. The message keeps 4000 characters, every other field keeps 1000, and all values reach the log as placeholders. Enforced: `web/modules/custom/do_base/src/Controller/ClientErrorLogController.php` `log`, `text`.
   - I19 `civictheme_rich_text` runs `filter_html` with a fixed tag and attribute allow-list, and `full_html` is disabled. Enforced: `config/default/filter.format.civictheme_rich_text.yml` `filter_html`, `config/default/filter.format.full_html.yml` `status: false`.
+  - I31 Every new SVG file is rewritten without scripts, event handlers and remote references before it is recorded, and an SVG upload that does not parse fails validation. Enforced: `web/modules/custom/do_base/src/Hook/SvgFileHook.php` `presave`, `web/modules/custom/do_base/src/EventSubscriber/SvgUploadValidationSubscriber.php` `onFileValidation`.
+  - I32 Nginx serves every `.svg` and `.svgz` file under `sites/*/files` with `Content-Security-Policy: default-src 'none'; ...; sandbox` and `X-Content-Type-Options: nosniff`. Enforced: `.docker/config/nginx/svg-sandbox.conf`.
 - sinks: the Recent log messages report; SVG files served from `public://`; rich text output; requests to the Gemini provider (provider in use assumed from `drupal/gemini_provider`)
 
 ### S7 Response headers and content security policy
-- paths: `config/default/csp.settings.yml`, `config/default/seckit.settings.yml`, `config/default/http_response_headers.response_header.*.yml`, `web/modules/custom/do_base/src/Hook/PageAttachmentsHook.php`, `web/modules/custom/do_base/src/NavigationScriptHash.php`, `web/modules/custom/do_base/src/NewRelicBrowserTiming.php`, `web/modules/custom/do_base/src/StackMiddleware/**`, `web/sites/default/includes/modules/settings.csp.php`, `web/sites/default/includes/modules/settings.seckit.php`
+- paths: `config/default/csp.settings.yml`, `config/default/seckit.settings.yml`, `config/default/http_response_headers.response_header.*.yml`, `web/modules/custom/do_base/src/Hook/PageAttachmentsHook.php`, `web/modules/custom/do_base/src/NavigationScriptHash.php`, `web/modules/custom/do_base/src/EventSubscriber/CdnHostPolicySubscriber.php`, `web/modules/custom/do_base/src/NewRelicBrowserTiming.php`, `web/modules/custom/do_base/src/StackMiddleware/**`, `web/sites/default/includes/modules/settings.csp.php`, `web/sites/default/includes/modules/settings.seckit.php`
 - reached by: P1
 - input: none directly; the policy governs every page that carries P4 and P5 content
 - invariants:
   - I20 The enforced `script-src` carries no `unsafe-inline`. An inline script runs only with the per-response nonce or the hash derived from the core navigation template. Enforced: `config/default/csp.settings.yml` `enforce.directives.script-src`, `PageAttachmentsHook`, `NavigationScriptHash`.
   - I21 The New Relic browser scripts carry the nonce of the response they are injected into. Enforced: `web/modules/custom/do_base/src/StackMiddleware/NewRelicBrowserMiddleware.php`.
   - I22 `frame-ancestors 'none'` and `X-Frame-Options: DENY` refuse framing. Enforced: `config/default/csp.settings.yml` `frame-ancestors`, `config/default/seckit.settings.yml`.
+  - I33 `script-src` and `script-src-elem` admit `cdnjs.cloudflare.com`, `cdn.jsdelivr.net` and `unpkg.com` by versioned library path only, never as a whole host. Enforced: `config/default/csp.settings.yml` `enforce.directives.script-src.sources`, `web/modules/custom/do_base/src/EventSubscriber/CdnHostPolicySubscriber.php` `onPolicyAlter`.
 - sinks: the `Content-Security-Policy` header; inline scripts added to pages
 
 ### S8 Runtime settings, containers and dependencies
 - paths: `web/sites/default/**`, `docker-compose.yml`, `.docker/**`, `.lagoon.yml`, `scripts/**`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `patches/**`
 - reached by: P7, P9
-- input: environment variables (`DRUPAL_SHIELD_*`, `DRUPAL_TRUSTED_HOSTS`, `DRUPAL_USER_PATH`, `DRUPAL_CLAMAV_*`); the Lagoon base and service images, `drevops/docker-wait-for-dependencies`, `clamav/clamav-debian` and `selenium/standalone-chromium`, each pulled by tag only with no digest; Composer and npm packages resolved from lock files
+- input: environment variables (`DRUPAL_SHIELD_*`, `DRUPAL_TRUSTED_HOSTS`, `DRUPAL_USER_PATH`, `DRUPAL_CLAMAV_*`); the Lagoon base and service images, `drevops/docker-wait-for-dependencies`, `clamav/clamav-debian` and `selenium/standalone-chromium`, each pulled by tag and sha256 digest; Composer and npm packages resolved from lock files
 - invariants:
   - I23 Shield is forced on in every environment other than production, local and CI. Enforced: `web/sites/default/includes/modules/settings.shield.php`.
   - I24 Each host in `DRUPAL_TRUSTED_HOSTS` becomes an anchored, regex-escaped trusted host pattern. Enforced: `web/sites/default/includes/modules/settings.trusted_hosts.php`.
   - I25 A production deployment backs the database up first, never overrides the database and never unblocks the admin user. Enforced: `.lagoon.yml` tasks `Backup DB before deployment in production`, `Provision site`.
+  - I34 Every third-party image in `.docker/*.dockerfile` and `docker-compose.yml` is pinned by sha256 digest, and Renovate moves the tag and the digest together. Enforced: the `FROM`, `ARG IMAGE` and `image:` lines, `renovate.json` `pinDigests` and the `currentDigest` group of the `docker-compose.yml` custom manager.
 - sinks: configuration overrides in settings files; provisioning and sanitization scripts; container builds
 
 ### S9 CI and deployment pipeline
