@@ -288,7 +288,7 @@
                 "/^docker-compose\\.yml$/"
             ],
             "matchStrings": [
-                "IMAGE:\\s*\"?\\${(?:.*):-(?<depName>.*?):(?<currentValue>.*?)(?:@(?<currentDigest>sha256:[a-f0-9]+))?}\"?"
+                "IMAGE:\\s*\"?\\${(?:.*):-(?<depName>.*?):(?<currentValue>.*?)(?:\\@sha256:.*)?}\"?"
             ],
             "datasourceTemplate": "docker",
             "versioningTemplate": "docker"

@@ -3,7 +3,7 @@
 # @see https://hub.docker.com/r/uselagoon/solr-9-drupal/tags
 # @see https://github.com/uselagoon/lagoon-images/blob/main/images/solr-drupal/9.Dockerfile
 
-FROM uselagoon/solr-9-drupal:26.12.2@sha256:42f02cbfebef6b0d6919ade57355721869f1e0befe946d800a0ad7ef61e88bad
+FROM uselagoon/solr-9-drupal:26.12.2
 
 # Solr jump-start config needs to be manually copied from the search_api_solr
 # Drupal module to .docker/config/solr/config-set.

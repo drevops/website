@@ -8,9 +8,9 @@
 # @see https://hub.docker.com/r/uselagoon/commons/tags
 # @see https://github.com/uselagoon/lagoon-images/tree/main/images/commons
 
-FROM uselagoon/commons:26.12.2@sha256:74eecbe91e455154f272f1c66654bfcc8b94c318c784736fa962f146ccba6d6e AS commons
+FROM uselagoon/commons:26.12.2 AS commons
 
-FROM clamav/clamav-debian:1.5.5@sha256:e079692100c1c8b4d615dcecf9f198f192193cd384c66575680859823868676a
+FROM clamav/clamav-debian:1.5.5
 
 COPY --from=commons /lagoon /lagoon
 COPY --from=commons /bin/fix-permissions /bin/ep /bin/docker-sleep /bin/wait-for /bin/
