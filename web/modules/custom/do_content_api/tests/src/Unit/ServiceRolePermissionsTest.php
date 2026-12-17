@@ -154,7 +154,7 @@ class ServiceRolePermissionsTest extends UnitTestCase {
    * Each of these reaches beyond the enumerated bundles: 'administer nodes'
    * grants the authoring fields and revision operations on every bundle.
    */
-  #[DataProvider('dataProviderSiteWidePermission')]
+  #[DataProvider('dataProviderSiteWidePermissionIsWithheld')]
   public function testSiteWidePermissionIsWithheld(string $permission): void {
     // Assert.
     $this->assertNotContains($permission, $this->loadRole()['permissions']);
@@ -163,7 +163,7 @@ class ServiceRolePermissionsTest extends UnitTestCase {
   /**
    * Data provider for testSiteWidePermissionIsWithheld.
    */
-  public static function dataProviderSiteWidePermission(): \Iterator {
+  public static function dataProviderSiteWidePermissionIsWithheld(): \Iterator {
     yield 'administer content' => ['administer nodes'];
     yield 'bypass content access' => ['bypass node access'];
     yield 'view all revisions' => ['view all revisions'];

@@ -67,7 +67,10 @@ final class SvgFileHook {
       $this->fileSystem->delete($uri);
     }
     catch (FileException $exception) {
-      $this->logger->error('Could not delete @uri after a failed sanitize: @message', ['@uri' => $uri, '@message' => $exception->getMessage()]);
+      $this->logger->error('Could not delete @uri after a failed sanitize: @message', [
+        '@uri' => $uri,
+        '@message' => $exception->getMessage(),
+      ]);
     }
   }
 
