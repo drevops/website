@@ -61,6 +61,80 @@ class FeatureContext extends DrupalContext {
   }
 
   /**
+   * Assert that a directive of the content security policy lists a source.
+   *
+   * Sources are compared as whole tokens, so a path under a host does not
+   * count as the host itself.
+   *
+   * @code
+   * Then the content security policy directive "script-src" should list the source "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/"
+   * @endcode
+   */
+  #[Then('the content security policy directive :directive should list the source :source')]
+  public function cspDirectiveShouldListSource(string $directive, string $source): void {
+    if (!in_array($source, $this->cspDirectiveSources($directive), TRUE)) {
+      throw new \RuntimeException(sprintf('The "%s" directive does not list the source "%s".', $directive, $source));
+    }
+  }
+
+  /**
+   * Assert that a directive of the content security policy omits a source.
+   *
+   * @code
+   * Then the content security policy directive "script-src" should not list the source "https://cdnjs.cloudflare.com"
+   * @endcode
+   */
+  #[Then('the content security policy directive :directive should not list the source :source')]
+  public function cspDirectiveShouldNotListSource(string $directive, string $source): void {
+    if (in_array($source, $this->cspDirectiveSources($directive), TRUE)) {
+      throw new \RuntimeException(sprintf('The "%s" directive lists the source "%s".', $directive, $source));
+    }
+  }
+
+  /**
+   * Returns the sources a directive of the response's policy enforces.
+   *
+   * The csp module omits a directive that matches the one it falls back to,
+   * so an absent directive resolves through the CSP fallback chain.
+   *
+   * @return string[]
+   *   The sources, in header order.
+   */
+  protected function cspDirectiveSources(string $directive): array {
+    $fallbacks = [
+      'script-src-elem' => 'script-src',
+      'script-src-attr' => 'script-src',
+      'style-src-elem' => 'style-src',
+      'style-src-attr' => 'style-src',
+      'script-src' => 'default-src',
+      'style-src' => 'default-src',
+    ];
+
+    $header = (string) $this->getSession()->getResponseHeader('Content-Security-Policy');
+    $directives = [];
+
+    foreach (explode(';', $header) as $entry) {
+      $tokens = preg_split('/\s+/', trim($entry), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+      if ($tokens !== []) {
+        $directives[$tokens[0]] = array_slice($tokens, 1);
+      }
+    }
+
+    $name = $directive;
+
+    while (!isset($directives[$name]) && isset($fallbacks[$name])) {
+      $name = $fallbacks[$name];
+    }
+
+    if (!isset($directives[$name])) {
+      throw new \RuntimeException(sprintf('The content security policy has no "%s" directive and none to fall back to: %s', $directive, $header));
+    }
+
+    return $directives[$name];
+  }
+
+  /**
    * Assert that an image renders at the aspect ratio of its source.
    *
    * A box whose ratio differs from the source either stretches the image or,

@@ -45,7 +45,7 @@ Browsers send every violation to `/report-csp-violation`. The `seckit` module se
 ahoy drush watchdog:show --type=seckit --extended
 ```
 
-`script-src` carries `'report-sample'`, so a report about a blocked inline script holds the script's first 40 characters in `script-sample`. The `csp` module copies `script-src` into `script-src-elem` when it adds the navigation hash, so both directives carry the flag.
+`script-src` carries `'report-sample'`, so a report about a blocked inline script holds the script's first 40 characters in `script-sample`. `script-src-elem` either repeats `script-src` or falls back to it, so both directives carry the flag. The `csp` module omits `script-src-elem` when it matches `script-src`.
 
 To find where a blocked script comes from, search `web/` for its sample:
 
@@ -54,9 +54,17 @@ To find where a blocked script comes from, search `web/` for its sample:
 - If the rendered source doesn't hold it either, a script the page loads, such as Google Tag Manager, can create it at runtime. Find the script's initiator in the browser's developer tools before you decide.
 - If the report stops in a browser profile with no extensions, an extension added the script, and its reports need no fix.
 
+## Public CDNs are admitted by path
+
+`cdnjs.cloudflare.com`, `cdn.jsdelivr.net` and `unpkg.com` serve any published package, so a whole-host source admits every script on them. `script-src` lists each library the site loads from them by its versioned path instead, such as `https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/`.
+
+The `csp` module adds the host of every external library an enabled extension declares. `CdnHostPolicySubscriber` in `do_base` removes those 3 hosts from `script-src` and `script-src-elem` after the module adds them. `style-src` keeps them, because it already carries `'unsafe-inline'`.
+
+A library that moves to a new version or a new path is blocked until its path is listed. The browser console reports the blocked URL, and a `seckit` log entry records it.
+
 ## Adding an external source
 
-Add the host to the matching directive in `config/default/csp.settings.yml` and export. Prefer self-hosting the asset: the fonts this site serves were moved off `fonts.googleapis.com` for that reason, and the policy has had no Google Fonts source since. See [Front-end performance](performance.md#fonts-are-served-from-this-origin).
+Add the host to the matching directive in `config/default/csp.settings.yml` and export. For a script on 1 of the public CDNs, add its versioned path instead of the host. Prefer self-hosting the asset: the fonts this site serves were moved off `fonts.googleapis.com` for that reason, and the policy has had no Google Fonts source since. See [Front-end performance](performance.md#fonts-are-served-from-this-origin).
 
 ## Related
 

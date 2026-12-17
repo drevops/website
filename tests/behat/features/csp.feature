@@ -39,13 +39,37 @@ Feature: Content Security Policy
     When I go to the homepage
     Then the response status code should be 200
     And the response header "Content-Security-Policy" should contain "script-src 'self' 'report-sample'"
-    And the response header "Content-Security-Policy" should contain "script-src-elem 'self' 'report-sample'"
+    And the content security policy directive "script-src-elem" should list the source "'report-sample'"
 
   Scenario Outline: CSP asks admin pages for a sample of every blocked script
     Given I am logged in as a user with the role "civictheme_site_administrator"
     When I go to "<path>"
     Then the response status code should be 200
-    And the response header "Content-Security-Policy" should contain "script-src-elem 'self' 'report-sample'"
+    And the content security policy directive "script-src-elem" should list the source "'report-sample'"
+
+    Examples:
+      | path                     |
+      | /admin/content           |
+      | node/add/civictheme_page |
+
+  Scenario: CSP admits scripts from public CDNs by path only
+    Given I am an anonymous user
+    When I go to the homepage
+    Then the response status code should be 200
+    And the content security policy directive "script-src" should list the source "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/"
+    And the content security policy directive "script-src" should not list the source "https://cdnjs.cloudflare.com"
+    And the content security policy directive "script-src" should not list the source "cdnjs.cloudflare.com"
+    And the content security policy directive "script-src" should not list the source "https://cdn.jsdelivr.net"
+    And the content security policy directive "script-src" should not list the source "https://unpkg.com"
+
+  Scenario Outline: CSP admits admin scripts from public CDNs by path only
+    Given I am logged in as a user with the role "civictheme_site_administrator"
+    When I go to "<path>"
+    Then the response status code should be 200
+    And the content security policy directive "script-src-elem" should not list the source "https://cdnjs.cloudflare.com"
+    And the content security policy directive "script-src-elem" should not list the source "cdnjs.cloudflare.com"
+    And the content security policy directive "script-src-elem" should not list the source "https://cdn.jsdelivr.net"
+    And the content security policy directive "script-src-elem" should not list the source "https://unpkg.com"
 
     Examples:
       | path                     |
