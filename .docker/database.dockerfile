@@ -8,7 +8,7 @@
 #
 # The ARG value will be updated with a value passed from docker-compose.yml
 
-ARG IMAGE=uselagoon/mysql-8.4:26.12.2
+ARG IMAGE=uselagoon/mysql-8.4:26.12.2@sha256:b0ad6e5285a439b6aae6d591cf5c81f3ba395b6261fc00f4c766be04af2771d8
 FROM ${IMAGE}
 
 # hadolint ignore=DL3066 # named account provided by the base image

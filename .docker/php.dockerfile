@@ -9,7 +9,7 @@
 ARG CLI_IMAGE
 FROM ${CLI_IMAGE:-cli} AS cli
 
-FROM uselagoon/php-8.4-fpm:26.12.2
+FROM uselagoon/php-8.4-fpm:26.12.2@sha256:7d239dec264d3d72e3baa967db52c7759d5dbd900af8250f7c6d788e1671875e
 
 # hadolint ignore=DL3018 # the package set tracks the pinned base image
 RUN apk add --no-cache tzdata

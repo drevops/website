@@ -209,6 +209,7 @@
                 "docker-compose",
                 "custom.regex"
             ],
+            "pinDigests": true,
             "minimumReleaseAge": "14 days",
             "automerge": false
         },
@@ -275,7 +276,7 @@
                 "/^docker-compose\\.yml$/"
             ],
             "matchStrings": [
-                "IMAGE:\\s*\"?\\${(?:.*):-(?<depName>.*?):(?<currentValue>.*?)(?:\\@sha256:.*)?}\"?"
+                "IMAGE:\\s*\"?\\${(?:.*):-(?<depName>.*?):(?<currentValue>.*?)(?:@(?<currentDigest>sha256:[a-f0-9]+))?}\"?"
             ],
             "datasourceTemplate": "docker",
             "versioningTemplate": "docker"
