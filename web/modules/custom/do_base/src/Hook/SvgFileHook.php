@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\do_base\Hook;
 
+use Drupal\Core\File\Exception\FileException;
+use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\do_base\SvgSanitizer;
 use Drupal\file\FileInterface;
@@ -17,6 +19,7 @@ final class SvgFileHook {
 
   public function __construct(
     protected SvgSanitizer $svgSanitizer,
+    protected FileSystemInterface $fileSystem,
     #[Autowire(service: 'logger.channel.do_base')]
     protected LoggerInterface $logger,
   ) {}
@@ -45,8 +48,27 @@ final class SvgFileHook {
       $clean = '';
     }
 
-    file_put_contents($uri, $clean);
+    if (!is_writable($uri) || file_put_contents($uri, $clean) !== strlen($clean)) {
+      // A file that still holds unchecked markup is removed and the save
+      // fails, so the files directory never serves it.
+      $this->deleteFile($uri);
+
+      throw new \RuntimeException(sprintf('Could not write sanitized markup to %s.', $uri));
+    }
+
     $file->setSize(strlen($clean));
+  }
+
+  /**
+   * Deletes a file, logging a failure instead of raising it.
+   */
+  protected function deleteFile(string $uri): void {
+    try {
+      $this->fileSystem->delete($uri);
+    }
+    catch (FileException $exception) {
+      $this->logger->error('Could not delete @uri after a failed sanitize: @message', ['@uri' => $uri, '@message' => $exception->getMessage()]);
+    }
   }
 
 }
