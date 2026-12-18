@@ -28,7 +28,6 @@ class ServiceRolePermissionsTest extends UnitTestCase {
     'access content',
     'access content overview',
     'access package media',
-    'administer nodes',
     'administer redirects',
     'create blog content',
     'create civictheme_alert content',
@@ -43,6 +42,11 @@ class ServiceRolePermissionsTest extends UnitTestCase {
     'delete any civictheme_event content',
     'delete any civictheme_page content',
     'delete any project content',
+    'delete blog revisions',
+    'delete civictheme_alert revisions',
+    'delete civictheme_event revisions',
+    'delete civictheme_page revisions',
+    'delete project revisions',
     'edit any blog content',
     'edit any civictheme_alert content',
     'edit any civictheme_event content',
@@ -54,6 +58,11 @@ class ServiceRolePermissionsTest extends UnitTestCase {
     'edit own civictheme_page content',
     'edit own project content',
     'issue subrequests',
+    'revert blog revisions',
+    'revert civictheme_alert revisions',
+    'revert civictheme_event revisions',
+    'revert civictheme_page revisions',
+    'revert project revisions',
     'use civictheme_editorial transition archive',
     'use civictheme_editorial transition create_new_draft',
     'use civictheme_editorial transition needs_review',
@@ -66,9 +75,14 @@ class ServiceRolePermissionsTest extends UnitTestCase {
     'use key authentication',
     'use text format civictheme_rich_text',
     'view any unpublished content',
+    'view blog revisions',
+    'view civictheme_alert revisions',
+    'view civictheme_event revisions',
+    'view civictheme_page revisions',
     'view latest version',
     'view own unpublished content',
     'view own unpublished media',
+    'view project revisions',
   ];
 
   /**
@@ -97,7 +111,6 @@ class ServiceRolePermissionsTest extends UnitTestCase {
    * Data provider for testManagementPermission.
    */
   public static function dataProviderManagementPermission(): \Iterator {
-    yield 'administer content' => ['administer nodes'];
     yield 'content overview' => ['access content overview'];
     yield 'read unpublished content' => ['view any unpublished content'];
     yield 'read pending revisions' => ['view latest version'];
@@ -109,8 +122,8 @@ class ServiceRolePermissionsTest extends UnitTestCase {
    * Tests that every creatable content type is also fully manageable.
    *
    * Adding a content type to the API means adding a create permission, which
-   * is easy to do without the matching edit and delete grants. This pins the
-   * three together so a partially wired bundle fails here.
+   * is easy to do without the matching edit, delete and revision grants. This
+   * pins them together so a partially wired bundle fails here.
    */
   public function testCreatableBundlesAreManageable(): void {
     // Prepare.
@@ -129,7 +142,33 @@ class ServiceRolePermissionsTest extends UnitTestCase {
     foreach ($bundles as $bundle) {
       $this->assertContains('edit any ' . $bundle . ' content', $permissions);
       $this->assertContains('delete any ' . $bundle . ' content', $permissions);
+      $this->assertContains('view ' . $bundle . ' revisions', $permissions);
+      $this->assertContains('revert ' . $bundle . ' revisions', $permissions);
+      $this->assertContains('delete ' . $bundle . ' revisions', $permissions);
     }
+  }
+
+  /**
+   * Tests that the role holds no permission that spans every content type.
+   *
+   * Each of these reaches beyond the enumerated bundles: 'administer nodes'
+   * grants the authoring fields and revision operations on every bundle.
+   */
+  #[DataProvider('dataProviderSiteWidePermissionIsWithheld')]
+  public function testSiteWidePermissionIsWithheld(string $permission): void {
+    // Assert.
+    $this->assertNotContains($permission, $this->loadRole()['permissions']);
+  }
+
+  /**
+   * Data provider for testSiteWidePermissionIsWithheld.
+   */
+  public static function dataProviderSiteWidePermissionIsWithheld(): \Iterator {
+    yield 'administer content' => ['administer nodes'];
+    yield 'bypass content access' => ['bypass node access'];
+    yield 'view all revisions' => ['view all revisions'];
+    yield 'revert all revisions' => ['revert all revisions'];
+    yield 'delete all revisions' => ['delete all revisions'];
   }
 
   /**
