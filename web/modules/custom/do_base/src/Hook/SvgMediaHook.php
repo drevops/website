@@ -8,7 +8,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\ct_entity\Entity\Media\MediaInterface as BundleMediaInterface;
 use Drupal\do_base\SvgDimensions;
-use Drupal\file\FileInterface;
+use Drupal\do_base\SvgSanitizer;
 use Drupal\image\ImageStyleInterface;
 use Drupal\media\MediaInterface;
 use Drupal\media\Plugin\media\Source\File;
@@ -17,11 +17,6 @@ use Drupal\media\Plugin\media\Source\File;
  * Hooks that let SVG media display their own artwork.
  */
 final class SvgMediaHook {
-
-  /**
-   * MIME type of an SVG file.
-   */
-  private const string MIME_TYPE = 'image/svg+xml';
 
   public function __construct(
     protected EntityTypeManagerInterface $entityTypeManager,
@@ -39,7 +34,7 @@ final class SvgMediaHook {
 
     $file = $media->getSourceFile();
 
-    if (!$this->isSvg($file)) {
+    if (!SvgSanitizer::isSvg($file)) {
       return;
     }
 
@@ -57,7 +52,7 @@ final class SvgMediaHook {
    */
   #[Hook('preprocess_image_formatter')]
   public function preprocessImageFormatter(array &$variables): void {
-    if (($variables['image']['#theme'] ?? NULL) !== 'image_style' || !$this->isSvg($variables['item']->entity ?? NULL)) {
+    if (($variables['image']['#theme'] ?? NULL) !== 'image_style' || !SvgSanitizer::isSvg($variables['item']->entity ?? NULL)) {
       return;
     }
 
@@ -79,15 +74,6 @@ final class SvgMediaHook {
     $style->transformDimensions($dimensions, $uri);
     $variables['image']['#width'] = $dimensions['width'];
     $variables['image']['#height'] = $dimensions['height'];
-  }
-
-  /**
-   * Checks whether a value is an SVG file.
-   *
-   * @phpstan-assert-if-true \Drupal\file\FileInterface $file
-   */
-  protected function isSvg(mixed $file): bool {
-    return $file instanceof FileInterface && $file->getMimeType() === self::MIME_TYPE;
   }
 
 }

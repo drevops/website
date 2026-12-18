@@ -8,6 +8,12 @@ services:
   Drupal\do_base\NavigationScriptHash:
     arguments: ['@extension.list.module', '@cache.default', '@logger.channel.do_base', '%app.root%']
   Drupal\do_base\NewRelicBrowserTiming: {}
+  Drupal\do_base\SvgSanitizer: {}
+  do_base.svg_upload_validation_subscriber:
+    class: Drupal\do_base\EventSubscriber\SvgUploadValidationSubscriber
+    arguments: ['@Drupal\do_base\SvgSanitizer']
+    tags:
+      - { name: event_subscriber }
   do_base.new_relic_browser_middleware:
     class: Drupal\do_base\StackMiddleware\NewRelicBrowserMiddleware
     arguments: ['@Drupal\do_base\NewRelicBrowserTiming']
@@ -29,6 +35,10 @@ services:
   do_base.theme_color_subscriber:
     class: Drupal\do_base\EventSubscriber\ThemeColorSubscriber
     arguments: ['@class_resolver', '@theme_handler']
+    tags:
+      - { name: event_subscriber }
+  do_base.cdn_host_policy_subscriber:
+    class: Drupal\do_base\EventSubscriber\CdnHostPolicySubscriber
     tags:
       - { name: event_subscriber }
   do_base.preview_link_cache_subscriber:
