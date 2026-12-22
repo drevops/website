@@ -690,15 +690,13 @@ class CtEntityFieldAccessorTest extends UnitTestCase {
   /**
    * Creates a bundle class mock that stubs only the given methods.
    *
-   * @param class-string<T> $class
+   * @param class-string $class
    *   The bundle class.
    * @param list<non-empty-string> $methods
    *   The methods to stub.
    *
-   * @return T&\PHPUnit\Framework\MockObject\MockObject
+   * @return \PHPUnit\Framework\MockObject\MockObject
    *   The mock.
-   *
-   * @template T of object
    */
   protected function mockEntity(string $class, array $methods): MockObject {
     return $this->getMockBuilder($class)->disableOriginalConstructor()->onlyMethods($methods)->getMock();

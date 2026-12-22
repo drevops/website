@@ -1,5 +1,5 @@
 format: 1
-generated_at: '2026-12-11T21:15:35Z'
+generated_at: '2026-12-22T11:07:56Z'
 plan:
   scheme: concept_trait
   source: site
@@ -331,7 +331,7 @@ files:
       'method getReceive': f8898c19ad8dd5c3
       'method setReceive': 94309f586e4ea282
   tests/src/Unit/DoEntityFieldAccessorTest.php:
-    hash: d25d05d88137b1ba
+    hash: fe15a73f98cccda3
     members:
       'import Drupal\Core\Entity\EntityInterface': 595435ab794547e6
       'import Drupal\do_entity\Entity\BlockContent\Basic as BlockContentBasic': 11f0c7e857e124f0
@@ -369,5 +369,5 @@ files:
       'method dataProviderEntitiesSetter': 1ad62dbc67128edc
       'method testSetter': cbf9c117450382b0
       'method dataProviderSetter': 9a937805d19173af
-      'method mockEntity': ec6f28e341f912dd
-checksum: 580191b36d6130bf
+      'method mockEntity': 90b42ddc559ab4b4
+checksum: 1e436d8f353b4110

@@ -176,7 +176,7 @@ class AutomatedList extends AbstractParagraph implements
   /**
    * Gets the IDs of the entities 'Site sections' references.
    *
-   * @return int[]
+   * @return int[]|string[]
    *   The target IDs, in field order, without loading the entities.
    */
   public function getListSiteSectionIds(): array {
@@ -208,7 +208,7 @@ class AutomatedList extends AbstractParagraph implements
   /**
    * Gets the IDs of the entities 'Topics' references.
    *
-   * @return int[]
+   * @return int[]|string[]
    *   The target IDs, in field order, without loading the entities.
    */
   public function getListTopicIds(): array {
