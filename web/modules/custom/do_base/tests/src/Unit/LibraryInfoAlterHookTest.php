@@ -235,10 +235,10 @@ class LibraryInfoAlterHookTest extends DoBaseUnitTestBase {
    */
   public function testMediaLibraryFixesLoadWithTheAdminTheme(): void {
     // Prepare.
-    $libraries = ['media_library' => ['css' => ['theme' => ['dist/css/components/media_library.css' => []]]]];
+    $libraries = ['media_library' => ['css' => ['theme' => ['css/components/media-library.css' => []]]]];
 
     // Act.
-    $this->hook()->alter($libraries, 'gin');
+    $this->hook()->alter($libraries, 'default_admin');
 
     // Assert.
     $this->assertSame(['do_base/media_library'], $libraries['media_library']['dependencies']);
@@ -268,7 +268,7 @@ class LibraryInfoAlterHookTest extends DoBaseUnitTestBase {
    * Data provider for testLibrariesWithoutMediaLibraryStylesAreLeftAlone.
    */
   public static function dataProviderLibrariesWithoutMediaLibraryStylesAreLeftAlone(): \Iterator {
-    yield 'the admin theme without the library' => [['edit_form' => ['css' => []]], 'gin'];
+    yield 'the admin theme without the library' => [['edit_form' => ['css' => []]], 'default_admin'];
     yield 'another extension with a library of that name' => [['media_library' => ['css' => []]], 'claro'];
   }
 

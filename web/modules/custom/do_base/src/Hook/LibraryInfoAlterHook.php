@@ -46,7 +46,7 @@ final readonly class LibraryInfoAlterHook {
       }
     }
 
-    if ($extension === 'gin' && isset($libraries['media_library'])) {
+    if ($extension === 'default_admin' && isset($libraries['media_library'])) {
       $libraries['media_library']['dependencies'][] = 'do_base/media_library';
     }
 
