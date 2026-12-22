@@ -400,6 +400,22 @@ JS;
   }
 
   /**
+   * Record the links of the content saved by the test process.
+   *
+   * The module extracts links when a request terminates. The test process
+   * outlives the scenario, so this step runs the extraction on demand.
+   *
+   * @code
+   * When the link checker records the links of the saved content
+   * @endcode
+   */
+  #[When('the link checker records the links of the saved content')]
+  public function linkcheckerRecordLinks(): void {
+    // @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection
+    \Drupal::service('linkchecker.extractor')->destruct();
+  }
+
+  /**
    * Check the recorded links whose URL contains a value.
    *
    * The module's Drush command and cron check every link that is due, so this
