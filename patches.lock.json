@@ -1,5 +1,5 @@
 {
-    "_hash": "03bccb0927a304f3789217f27b41593d3d702c51d975b2bea127b594b84a609c",
+    "_hash": "8c83c78c343866cb3d67a6ace26d49ed4f940303cf047e7dd5f4f0918a75dccb",
     "patches": {
         "drupal/civictheme": [
             {
@@ -41,18 +41,6 @@
                 "description": "Add a Navigation integration submodule - https://www.drupal.org/project/environment_indicator/issues/3457688",
                 "url": "patches/environment-indicator-navigation.patch",
                 "sha256": "3dc73539c124b5fc12b324d6ac9900be395f8765c17f3ced7281d9c8d3fcf2b5",
-                "depth": 1,
-                "extra": {
-                    "provenance": "root"
-                }
-            }
-        ],
-        "drupal/gin": [
-            {
-                "package": "drupal/gin",
-                "description": "Guard the vertical toolbar collapse in the meta sidebar when core Navigation is enabled",
-                "url": "patches/gin-sidebar-optional-toolbar.patch",
-                "sha256": "e46b9f99d86a2f54cf73e337f50a83a2f86418f04fd4651fdc621aca6c36e4a0",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"

@@ -12,6 +12,15 @@ Feature: Environment indicator access for site administrator
     And the element ".admin-toolbar" should have the CSS property "border-inline-start-width" with the value "8px"
 
   @javascript
+  Scenario: Site administrator sees the environment colour in the administration theme
+    Given I am logged in as a user with the role "civictheme_site_administrator"
+    When I visit "/admin/content"
+    Then the element ".admin-toolbar" should have the CSS property "border-inline-start-width" with the value "8px"
+    And the element ".admin-toolbar" should have the CSS property "border-inline-start-style" with the value "solid"
+    And the element ".admin-toolbar" should have the CSS property "border-inline-start-color" with the value "rgb(0, 102, 0)"
+    And I should not see a "#environment-indicator" element
+
+  @javascript
   Scenario: Site administrator no longer sees the full width indicator strip
     Given I am logged in as a user with the role "civictheme_site_administrator"
     When I visit "/"
