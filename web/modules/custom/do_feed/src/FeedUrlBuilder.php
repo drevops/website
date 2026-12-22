@@ -44,7 +44,7 @@ final readonly class FeedUrlBuilder implements FeedUrlBuilderInterface {
   /**
    * Joins term IDs into a views contextual filter argument.
    *
-   * @param int[] $ids
+   * @param int[]|string[] $ids
    *   The term IDs.
    *
    * @return string

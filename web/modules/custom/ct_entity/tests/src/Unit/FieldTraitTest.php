@@ -7,9 +7,12 @@ namespace Drupal\Tests\ct_entity\Unit;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
+use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemInterface;
 use Drupal\Core\Field\FieldItemList;
 use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\TypedData\DataDefinitionInterface;
 use Drupal\Core\TypedData\TypedDataInterface;
 use Drupal\ct_entity\Entity\FieldTrait;
 use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
@@ -132,17 +135,28 @@ class FieldTraitTest extends UnitTestCase {
    * Tests reading target IDs without loading the targets.
    */
   #[DataProvider('dataProviderGetFieldTargetIds')]
-  public function testGetFieldTargetIds(array $value, array $expected): void {
-    $this->assertSame($expected, $this->subject($this->field($value))->getFieldTargetIds('field_test'));
+  public function testGetFieldTargetIds(array $value, string $id_type, array $expected): void {
+    $property = $this->createMock(DataDefinitionInterface::class);
+    $property->method('getDataType')->willReturn($id_type);
+    $storage = $this->createMock(FieldStorageDefinitionInterface::class);
+    $storage->method('getPropertyDefinition')->with('target_id')->willReturn($property);
+    $definition = $this->createMock(FieldDefinitionInterface::class);
+    $definition->method('getFieldStorageDefinition')->willReturn($storage);
+    $field = $this->createMock(FieldItemListInterface::class);
+    $field->method('getValue')->willReturn($value);
+    $field->method('getFieldDefinition')->willReturn($definition);
+
+    $this->assertSame($expected, $this->subject($field)->getFieldTargetIds('field_test'));
   }
 
   /**
    * Data provider for testGetFieldTargetIds.
    */
   public static function dataProviderGetFieldTargetIds(): \Iterator {
-    yield 'empty field' => [[], []];
-    yield 'string IDs' => [[['target_id' => '3'], ['target_id' => '5']], [3, 5]];
-    yield 'skips unsaved targets' => [[['target_id' => NULL], ['target_id' => ''], ['target_id' => 7]], [7]];
+    yield 'empty field' => [[], 'integer', []];
+    yield 'integer IDs loaded as strings' => [[['target_id' => '3'], ['target_id' => '5']], 'integer', [3, 5]];
+    yield 'string IDs' => [[['target_id' => 'page'], ['target_id' => '5']], 'string', ['page', '5']];
+    yield 'skips unsaved targets' => [[['target_id' => NULL], ['target_id' => ''], ['target_id' => 7]], 'integer', [7]];
   }
 
   /**

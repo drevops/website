@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8bf146ed818f02ea234586637b60a9e8",
+    "content-hash": "41b3b8cfbd71ce8ebfda0947894cbfef",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -16076,6 +16076,65 @@
             "published-time": "2026-12-10T06:49:30+00:00"
         },
         {
+            "name": "drupal/bundle_class_generator",
+            "version": "1.0.0-alpha2",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/bundle_class_generator.git",
+                "reference": "1.0.0-alpha2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/bundle_class_generator-1.0.0-alpha2.zip",
+                "reference": "1.0.0-alpha2",
+                "shasum": "9de23f1d988ff6f76ddcac49b8964109f9a3df81"
+            },
+            "require": {
+                "chi-teck/drupal-code-generator": "^3.6 || ^4",
+                "drupal/core": "^11.4 || ^12",
+                "drush/drush": "^13 || ^14",
+                "nikic/php-parser": "^5",
+                "php": ">=8.3",
+                "sebastian/diff": "^5 || ^6 || ^7"
+            },
+            "require-dev": {
+                "drupal/harbour_content": "*",
+                "drupal/paragraphs": "^1.18"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "1.0.0-alpha2",
+                    "datestamp": "1797937225",
+                    "security-coverage": {
+                        "status": "not-covered",
+                        "message": "Project has not opted into security advisory coverage!"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Alex Skrypnyk",
+                    "homepage": "https://www.drupal.org/u/alex.skrypnyk",
+                    "role": "Maintainer"
+                }
+            ],
+            "description": "Generates bundle classes, interfaces and traits for Drupal entities.",
+            "homepage": "https://www.drupal.org/project/bundle_class_generator",
+            "keywords": [
+                "Actively maintained"
+            ],
+            "support": {
+                "source": "https://git.drupalcode.org/project/bundle_class_generator",
+                "issues": "https://www.drupal.org/project/issues/bundle_class_generator"
+            },
+            "published-time": "2026-12-22T11:00:05+00:00"
+        },
+        {
             "name": "drupal/coder",
             "version": "9.0.1",
             "source": {
@@ -20360,6 +20419,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "drupal/bundle_class_generator": 15,
         "drupal/cloudflare": 10,
         "drupal/config_update": 15,
         "drupal/entity_clone": 10,
