@@ -235,6 +235,9 @@
             "drupal/environment_indicator": {
                 "Add a Navigation integration submodule - https://www.drupal.org/project/environment_indicator/issues/3457688": "patches/environment-indicator-navigation.patch"
             },
+            "drupal/gin": {
+                "Guard the vertical toolbar collapse in the meta sidebar when core Navigation is enabled": "patches/gin-sidebar-optional-toolbar.patch"
+            },
             "drupal/preview_link": {
                 "Run the canonical rerouter access check first so Drupal 11.5 access short-circuiting does not skip it": "patches/preview-link-rerouter-first.patch"
             },

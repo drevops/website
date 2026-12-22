@@ -1,5 +1,5 @@
 {
-    "_hash": "551d8b1e6e591f3a4e97a869c1e45e61e69a73a436d5f324de6fef2c9d2bfada",
+    "_hash": "03bccb0927a304f3789217f27b41593d3d702c51d975b2bea127b594b84a609c",
     "patches": {
         "drupal/civictheme": [
             {
@@ -52,19 +52,7 @@
                 "package": "drupal/gin",
                 "description": "Guard the vertical toolbar collapse in the meta sidebar when core Navigation is enabled",
                 "url": "patches/gin-sidebar-optional-toolbar.patch",
-                "sha256": "f69c6698bcf1c1cbd2c692bdfed450c3df55c2d8117849e535ef3ad01ceb1c5a",
-                "depth": 1,
-                "extra": {
-                    "provenance": "root"
-                }
-            }
-        ],
-        "drupal/linkchecker": [
-            {
-                "package": "drupal/linkchecker",
-                "description": "Make linkchecker service compatible with Guzzle7 - https://www.drupal.org/project/linkchecker/issues/3396666",
-                "url": "patches/linkchecker-guzzle7-connect-exception.patch",
-                "sha256": "7bd15c702ec7c44089d37de5d8508fbdbcfeb1358daa5ed6e1d1041ab49a3463",
+                "sha256": "e46b9f99d86a2f54cf73e337f50a83a2f86418f04fd4651fdc621aca6c36e4a0",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"

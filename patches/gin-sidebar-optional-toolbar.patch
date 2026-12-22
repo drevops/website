@@ -17,11 +17,11 @@ loads the built 'dist/js/sidebar.js', so the guard goes into both it and the
 itself.
 
 diff --git a/dist/js/sidebar.js b/dist/js/sidebar.js
-index 1c94b82..b347703 100644
+index 0495024..8b3379e 100644
 --- a/dist/js/sidebar.js
 +++ b/dist/js/sidebar.js
-@@ -34,7 +34,7 @@
-           sidebarTrigger.setAttribute("title", hideLabel), sidebarTrigger.nextSibling && (sidebarTrigger.nextSibling.innerHTML = hideLabel), 
+@@ -37,7 +37,7 @@
+           sidebarTrigger.nextSibling && (sidebarTrigger.nextSibling.innerHTML = hideLabel), 
            sidebarTrigger.setAttribute("aria-expanded", "true"), sidebarTrigger.classList.add("is-active"), 
            document.body.setAttribute("data-meta-sidebar", "open"), localStorage.setItem(chooseStorage, "true"), 
 -          window.innerWidth < 1280 && (Drupal.ginCoreNavigation?.collapseToolbar(), "vertical" === toolbarVariant ? Drupal.ginToolbar.collapseToolbar() : "new" === toolbarVariant && Drupal.behaviors.ginNavigation?.collapseSidebar()));
@@ -30,10 +30,10 @@ index 1c94b82..b347703 100644
          collapseSidebar: function() {
            const chooseStorage = (arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : window.innerWidth) < 1024 ? "Drupal.gin.sidebarExpanded.mobile" : storageDesktop, showLabel = Drupal.t("Show sidebar panel"), sidebarTrigger = document.querySelector(".meta-sidebar__trigger");
 diff --git a/js/sidebar.js b/js/sidebar.js
-index 7c187a0..ecbafb3 100644
+index 762d2c4..7801ee8 100644
 --- a/js/sidebar.js
 +++ b/js/sidebar.js
-@@ -109,7 +109,7 @@
+@@ -120,7 +120,7 @@
          Drupal.ginCoreNavigation?.collapseToolbar();
  
          if (toolbarVariant === 'vertical') {
