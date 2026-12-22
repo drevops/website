@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\ct_entity\Unit\Hook;
 
+use Drupal\ct_entity\Entity\Node\AbstractNode;
+use Drupal\ct_entity\Entity\Node\Alert;
 use Drupal\ct_entity\Entity\Node\Page;
 use Drupal\ct_entity\Entity\Paragraph\AutomatedList;
 use Drupal\ct_entity\Hook\EntityBundleInfoAlterHook;
@@ -40,6 +42,14 @@ class EntityBundleInfoAlterHookTest extends UnitTestCase {
     yield 'bundle claimed by #[Bundle] keeps its class' => [
       ['paragraph' => [AutomatedList::BUNDLE => ['label' => 'Automated list', 'class' => 'Drupal\site\Entity\SiteAutomatedList']]],
       ['paragraph' => [AutomatedList::BUNDLE => ['label' => 'Automated list', 'class' => 'Drupal\site\Entity\SiteAutomatedList']]],
+    ];
+    yield 'class the CivicTheme class extends is replaced' => [
+      ['node' => [Page::BUNDLE => ['label' => 'Page', 'class' => AbstractNode::class]]],
+      ['node' => [Page::BUNDLE => ['label' => 'Page', 'class' => Page::class]]],
+    ];
+    yield 'unrelated class is kept' => [
+      ['node' => [Page::BUNDLE => ['label' => 'Page', 'class' => Alert::class]]],
+      ['node' => [Page::BUNDLE => ['label' => 'Page', 'class' => Alert::class]]],
     ];
     yield 'bundle the site does not have gets no entry' => [
       ['node' => []],

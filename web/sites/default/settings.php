@@ -80,6 +80,9 @@ date_default_timezone_set((getenv('DRUPAL_TIMEZONE') ?: getenv('TZ')) ?: 'UTC');
 // Maintenance theme.
 $settings['maintenance_theme'] = (getenv('DRUPAL_MAINTENANCE_THEME') ?: getenv('DRUPAL_THEME')) ?: 'claro';
 
+// Keep form action buttons visible while scrolling in the admin theme.
+$settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
+
 // Trusted Host Patterns.
 // See https://www.drupal.org/node/2410395 for more information on how to
 // populate this array.

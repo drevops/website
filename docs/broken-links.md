@@ -21,20 +21,21 @@ To scan a rich-text or link field you add:
    ahoy drush cex
    ```
 
-`linkchecker.settings` keeps the module defaults except for 2 settings. The defaults mean:
+`linkchecker.settings` applies these rules:
 
 - Links to `example.com`, `example.net` and `example.org` are skipped.
 - Unpublished content is scanned too.
-- The checker records a redirect as the answer, so a `301` counts as a failure until you update the link to its new address.
 - Answers of `200`, `206`, `302`, `304`, `401` and `403` count as working.
 - The automatic actions stay off: content stays published after a `404`, and links stay as written after a `301`.
 
-The 2 settings that differ:
+These settings differ from the module defaults:
 
 | Setting | Value | Effect |
 |---|---|---|
 | `check.interval` | `86400` | Each link is checked again 1 day after its last check |
 | `check_links_types` | `0` | Internal links are checked as well as external ones |
+| `check.max_redirects` | `0` | The checker records a redirect as the answer, so a `301` counts as a failure until you update the link to its new address |
+| `check.verify_ssl` | `true` | A link to a host with an invalid certificate counts as a failure |
 
 ## When the checks run
 
@@ -55,17 +56,15 @@ The module stores each internal link as an absolute URL on the host of the reque
 
 On `develop`, Shield answers every internal link with `401`, which counts as working, so only the production report shows broken internal links. [XML sitemap](sitemap.md) sets the same host for the same reason.
 
-## The patch for unreachable hosts
+## Links to unreachable hosts
 
-Link checker 2.1.0 passes Guzzle's `ConnectException` to a handler typed for `RequestException`. When a link's host fails to resolve or refuses the connection, the check stops with a `TypeError` and the link stays unchecked.
-
-`composer.json` applies the merge request from [issue 3396666](https://www.drupal.org/project/linkchecker/issues/3396666), which widens the handler to `TransferException`. The checker then records such a link with status code `502` and the connection error. The merge request is unmerged, so the diff lives in `patches/linkchecker-guzzle7-connect-exception.patch`, where it changes only with a commit. Remove the patch after a release includes the fix.
+When a link's host fails to resolve or refuses the connection, the checker records the link with status code `0` and the connection error.
 
 ## Read the report
 
-The report at **Reports > Broken links** (`/admin/reports/linkchecker`) lists every recorded link. Each row shows the status code, error, fail count, last check and the page that holds the link. A link inside a paragraph shows the page that holds the paragraph.
+The report at **Reports > Broken links** (`/admin/reports/linkchecker`) lists the links that failed their last check and the links still waiting for their first one. Each row shows the status code, error, fail count, last check and the page that holds the link. A link inside a paragraph shows the page that holds the paragraph.
 
-To list the links that need fixing, set **Result** to **Failed** and click **Apply**. **Failed** also lists the `302`, `304`, `401` and `403` answers the checker counts as working, with a **Fail count** of 0.
+To list the links that need fixing, set **Result** to **Failed** and click **Apply**.
 
 The report needs the **Access broken links report** permission, which only administrators have. The settings are at **Configuration > Content authoring > Link checker** (`/admin/config/content/linkchecker`). Export the configuration after changing them.
 

@@ -1,5 +1,5 @@
 {
-    "_hash": "551d8b1e6e591f3a4e97a869c1e45e61e69a73a436d5f324de6fef2c9d2bfada",
+    "_hash": "8c83c78c343866cb3d67a6ace26d49ed4f940303cf047e7dd5f4f0918a75dccb",
     "patches": {
         "drupal/civictheme": [
             {
@@ -41,30 +41,6 @@
                 "description": "Add a Navigation integration submodule - https://www.drupal.org/project/environment_indicator/issues/3457688",
                 "url": "patches/environment-indicator-navigation.patch",
                 "sha256": "3dc73539c124b5fc12b324d6ac9900be395f8765c17f3ced7281d9c8d3fcf2b5",
-                "depth": 1,
-                "extra": {
-                    "provenance": "root"
-                }
-            }
-        ],
-        "drupal/gin": [
-            {
-                "package": "drupal/gin",
-                "description": "Guard the vertical toolbar collapse in the meta sidebar when core Navigation is enabled",
-                "url": "patches/gin-sidebar-optional-toolbar.patch",
-                "sha256": "f69c6698bcf1c1cbd2c692bdfed450c3df55c2d8117849e535ef3ad01ceb1c5a",
-                "depth": 1,
-                "extra": {
-                    "provenance": "root"
-                }
-            }
-        ],
-        "drupal/linkchecker": [
-            {
-                "package": "drupal/linkchecker",
-                "description": "Make linkchecker service compatible with Guzzle7 - https://www.drupal.org/project/linkchecker/issues/3396666",
-                "url": "patches/linkchecker-guzzle7-connect-exception.patch",
-                "sha256": "7bd15c702ec7c44089d37de5d8508fbdbcfeb1358daa5ed6e1d1041ab49a3463",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"

@@ -76,7 +76,7 @@ interface BannerFieldInterface {
   public function setBannerFeaturedImage(?MediaInterface $value): static;
 
   /**
-   * Gets the 'Banner background blend  mode' value.
+   * Gets the 'Banner background blend mode' value.
    *
    * @return string|null
    *   The value, or NULL when the field is empty.
@@ -84,7 +84,7 @@ interface BannerFieldInterface {
   public function getBannerBlendMode(): ?string;
 
   /**
-   * Sets the 'Banner background blend  mode' value.
+   * Sets the 'Banner background blend mode' value.
    *
    * @param string|null $value
    *   The value, or NULL to empty the field.

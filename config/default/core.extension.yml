@@ -135,8 +135,7 @@ module:
   paragraphs: 11
   standard: 1000
 theme:
-  claro: 0
   drevops: 0
   civictheme: 0
-  gin: 0
+  default_admin: 0
 profile: standard

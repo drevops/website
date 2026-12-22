@@ -1,5 +1,5 @@
 format: 1
-generated_at: '2026-12-11T21:15:31Z'
+generated_at: '2026-12-22T11:07:56Z'
 plan:
   scheme: concept_trait
   source: dir
@@ -213,7 +213,7 @@ plan:
     field_c_p_list_topics: ListTopicIds
 files:
   src/Entity/BannerFieldInterface.php:
-    hash: ba7f99de4b1550fe
+    hash: 1d705673fa9bfbe2
     members:
       'import Drupal\media\MediaInterface': 2ac609ec45ac496b
       doc: bd98a8a58d7389f8
@@ -226,8 +226,8 @@ files:
       'method setBannerBackground': 4a54f5c4c6c225a5
       'method getBannerFeaturedImage': dc3f8d170674af2c
       'method setBannerFeaturedImage': b3fda6922322d5cf
-      'method getBannerBlendMode': 31073cde4dca5306
-      'method setBannerBlendMode': 4f566c6df5c8fd65
+      'method getBannerBlendMode': 6fffe33c6beed07a
+      'method setBannerBlendMode': bb5650210f31d050
   src/Entity/BlockContent/Banner.php:
     hash: 2b4f6a9a2203aac8
     members:
@@ -774,7 +774,7 @@ files:
       'method getAttachments': b2544c59222085c5
       'method setAttachments': 5c88d1bbe563c1fc
   src/Entity/Paragraph/AutomatedList.php:
-    hash: a48cd731c2257c13
+    hash: 1330dbe41ce9939f
     members:
       'import Drupal\ct_entity\Entity\ThemeFieldInterface': fbad08a21a47a973
       'import Drupal\ct_entity\Entity\VerticalSpacingFieldInterface': 479bab718d5302cd
@@ -807,10 +807,10 @@ files:
       'method getListLimitType': ceb008b7962e72db
       'method setListLimitType': a26a2a1aa674a941
       'method getListSiteSections': 4a54bf6088267bd0
-      'method getListSiteSectionIds': 6cdcf379e9c043c1
+      'method getListSiteSectionIds': 72376f17d8c048dc
       'method setListSiteSections': 99379a3839ea8150
       'method getListTopics': 23d53cc6b6f674a2
-      'method getListTopicIds': 38de5e7ebf052c7c
+      'method getListTopicIds': 7790aae3795a63a2
       'method setListTopics': 962e4787031ebc14
       'method getListType': adb2cb0c3c2e43b7
       'method setListType': faf82bc45c37725c
@@ -1547,8 +1547,9 @@ files:
       'method getVerticalSpacing': 0797c2f4d240f9bd
       'method setVerticalSpacing': 5fdbe0c4052ee7e3
   src/Hook/EntityBundleInfoAlterHook.php:
-    hash: 91d028b8fc7ae27e
+    hash: daa2509266864dc6
     members:
+      'import Drupal\Core\Entity\Attribute\Bundle': ebb23c4834e314c0
       'import Drupal\Core\Hook\Attribute\Hook': 5d960b9b23947cba
       'import Drupal\ct_entity\Entity\BlockContent\Banner': 26c2dcb22aa3e25c
       'import Drupal\ct_entity\Entity\BlockContent\ComponentBlock': 0fdf8c95c4e494f4
@@ -1595,12 +1596,13 @@ files:
       'import Drupal\ct_entity\Entity\Paragraph\SubjectCard': 0aa99672886a11b3
       'import Drupal\ct_entity\Entity\Paragraph\SubjectCardRef': a20d98a9fc2ce26d
       'import Drupal\ct_entity\Entity\Paragraph\Webform': 5f0c6daf76e2ebb6
-      doc: 278da970899b5e39
+      doc: 1738ea4bfecd87b4
       declaration: f8f632edbb6f5968
       'const CLASSES': dcbb5908fc92aa08
-      'method alter': 92dda06bf1e3bc05
+      'method alter': 7e6e9b982fde0e79
+      'method overrides': 73d2cbf07bbf97ee
   tests/src/Unit/CtEntityFieldAccessorTest.php:
-    hash: d8bc5eaebcb3e674
+    hash: 486b8896f1242891
     members:
       'import Drupal\block\BlockInterface': 06cafcc77e7fc755
       'import Drupal\Core\Datetime\DrupalDateTime': e56f17a3336eb6e1
@@ -1680,5 +1682,5 @@ files:
       'method dataProviderEntitiesSetter': 18e90744d5f1f549
       'method testSetter': cbf9c117450382b0
       'method dataProviderSetter': 2658d8d17d826248
-      'method mockEntity': ec6f28e341f912dd
-checksum: 25d455006908c1d7
+      'method mockEntity': 90b42ddc559ab4b4
+checksum: 27ac67cdcf25be20

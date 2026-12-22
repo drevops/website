@@ -3,6 +3,7 @@ _core:
 check_links_types: 0
 default_url_scheme: 'http://'
 base_path: ''
+check_translations: true
 extract:
   from_a: true
   from_audio: false
@@ -11,16 +12,11 @@ extract:
   from_img: false
   from_object: false
   from_video: false
-  filter_blacklist:
-    filter_align: filter_align
-    filter_autop: filter_autop
-    filter_caption: filter_caption
-    insert_block: insert_block
-    insert_view: insert_view
-    smiley: smiley
-    smileys: smileys
-    weblinks_embed: weblinks_embed
-    weblinks_filter: weblinks_filter
+  process_text_format: false
+  filter_blocklist:
+    - filter_align
+    - filter_autop
+    - filter_caption
 check:
   connections_max: 8
   connections_max_per_domain: 2
@@ -31,6 +27,9 @@ check:
   library: core
   interval: 86400
   useragent: 'Drupal (+http://drupal.org/)'
+  disable_cron: false
+  verify_ssl: true
+  max_redirects: 0
 error:
   action_status_code_301: 0
   action_status_code_404: 0

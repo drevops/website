@@ -292,6 +292,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['config_sync_directory'] = '../config/default';
     $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
     $settings['maintenance_theme'] = 'claro';
+    $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['trusted_host_patterns'] = [
       '^localhost$',
     ];
@@ -383,6 +384,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     ];
     $settings['hash_salt'] = 'custom_hash_salt';
     $settings['maintenance_theme'] = 'custom_theme';
+    $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['trusted_host_patterns'] = [
       '^localhost$',
     ];
@@ -483,6 +485,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['config_sync_directory'] = '../config/default';
     $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
     $settings['maintenance_theme'] = 'claro';
+    $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['skip_permissions_hardening'] = TRUE;
     $settings['trusted_host_patterns'] = [
       '^localhost$',
@@ -553,6 +556,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['config_sync_directory'] = '../config/default';
     $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
     $settings['maintenance_theme'] = 'claro';
+    $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['skip_permissions_hardening'] = TRUE;
     $settings['trusted_host_patterns'] = [
       '^localhost$',
@@ -645,6 +649,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     ];
     $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
     $settings['maintenance_theme'] = 'claro';
+    $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['skip_permissions_hardening'] = TRUE;
     $settings['config_sync_directory'] = '../config/default';
     $settings['trusted_host_patterns'] = [
@@ -733,6 +738,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     ];
     $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
     $settings['maintenance_theme'] = 'claro';
+    $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['reverse_proxy'] = TRUE;
     $settings['reverse_proxy_header'] = 'HTTP_TRUE_CLIENT_IP';
     $settings['trusted_host_patterns'] = [
@@ -805,6 +811,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     ];
     $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
     $settings['maintenance_theme'] = 'claro';
+    $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['reverse_proxy'] = TRUE;
     $settings['reverse_proxy_header'] = 'HTTP_TRUE_CLIENT_IP';
     $settings['trusted_host_patterns'] = [
@@ -877,6 +884,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     ];
     $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
     $settings['maintenance_theme'] = 'claro';
+    $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['reverse_proxy'] = TRUE;
     $settings['reverse_proxy_header'] = 'HTTP_TRUE_CLIENT_IP';
     $settings['trusted_host_patterns'] = [
@@ -949,6 +957,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     ];
     $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
     $settings['maintenance_theme'] = 'claro';
+    $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['reverse_proxy'] = TRUE;
     $settings['reverse_proxy_header'] = 'HTTP_TRUE_CLIENT_IP';
     $settings['trusted_host_patterns'] = [

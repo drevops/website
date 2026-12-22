@@ -122,13 +122,18 @@ trait FieldTrait {
    * @param string $field_name
    *   The field name.
    *
-   * @return int[]
-   *   The target IDs, in field order.
+   * @return int[]|string[]
+   *   The target IDs, in field order: integers when the target entity type
+   *   has integer IDs, strings otherwise.
    */
   protected function getFieldTargetIds(string $field_name): array {
-    $ids = array_filter(array_column(($this->getFieldItems($field_name)?->getValue() ?? []), 'target_id'), static fn(mixed $id): bool => $id !== NULL && $id !== '');
+    $items = $this->getFieldItems($field_name);
+    $ids = array_values(array_filter(array_column($items?->getValue() ?? [], 'target_id'), static fn(mixed $id): bool => $id !== NULL && $id !== ''));
 
-    return array_values(array_map(intval(...), $ids));
+    // Storage loads integer IDs as numeric strings.
+    $integer = $items?->getFieldDefinition()->getFieldStorageDefinition()->getPropertyDefinition('target_id')?->getDataType() === 'integer';
+
+    return $integer ? array_map(intval(...), $ids) : array_map(strval(...), $ids);
   }
 
   /**
