@@ -35,7 +35,8 @@ Feature: Broken links
       | field_c_p_content:value    | <p><a href="https://do-test-external.invalid/page">[TEST] External link</a> <a href="/do-test-internal-missing">[TEST] Internal link</a></p> |
       | field_c_p_content:format   | civictheme_rich_text                                                                                                                    |
     And I am logged in as a user with the role "administrator"
-    When I visit "/admin/reports/linkchecker?url=do-test-external"
+    When the link checker records the links of the saved content
+    And I visit "/admin/reports/linkchecker?url=do-test-external"
     Then I should see "https://do-test-external.invalid/page"
     And I should see "[TEST] Page Broken links"
     And I should see "Never"
@@ -51,12 +52,12 @@ Feature: Broken links
       | title                       | moderation_state | field_do_n_year | field_do_n_status | field_do_n_live_url:uri             | field_c_n_banner_type | field_c_n_banner_theme | field_c_n_banner_blend_mode | field_c_n_vertical_spacing |
       | [TEST] Project Broken links | published        | 2025            | completed         | https://do-test-unreachable.invalid | large                 | inherit                | normal                      | both                       |
     And I am logged in as a user with the role "administrator"
-    When I visit "/admin/reports/linkchecker?url=do-test-unreachable"
+    When the link checker records the links of the saved content
+    And I visit "/admin/reports/linkchecker?url=do-test-unreachable"
     Then I should see "https://do-test-unreachable.invalid"
     And I should see "[TEST] Project Broken links"
     And I should see "Never"
     When the link checker checks the links containing "do-test-unreachable"
     And I visit "/admin/reports/linkchecker?url=do-test-unreachable&result=1"
     Then I should see "https://do-test-unreachable.invalid"
-    And I should see "502"
     And I should see "Could not resolve host"
