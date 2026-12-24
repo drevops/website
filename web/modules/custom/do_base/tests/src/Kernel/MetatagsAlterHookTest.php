@@ -17,6 +17,7 @@ use Drupal\media\MediaInterface;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
+use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -31,6 +32,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[Group('do_base')]
 #[RunTestsInSeparateProcesses]
 class MetatagsAlterHookTest extends DoBaseKernelTestBase {
+
+  use UserCreationTrait;
 
   /**
    * Machine name of the media type holding shareable images.
@@ -90,6 +93,7 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
     NodeType::create(['type' => Page::BUNDLE, 'name' => 'Page'])->save();
     $this->createImageMediaType();
     $this->createThumbnailField();
+    $this->setUpCurrentUser([], ['access content', 'view media']);
 
     $this->hook = new MetatagsAlterHook(
       $this->container->get('entity_type.manager'),
@@ -131,6 +135,22 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
     $this->assertSame('630', $metatags['og_image_height']);
     $this->assertSame('[TEST] A thumbnail', $metatags['og_image_alt']);
     $this->assertSame('[TEST] A thumbnail', $metatags['twitter_cards_image_alt']);
+  }
+
+  /**
+   * Tests that an unpublished thumbnail is not disclosed by the share tags.
+   */
+  public function testUnpublishedThumbnailIsPassedOver(): void {
+    // Prepare.
+    $media = $this->createImageMedia($this->createImageFile(), '[TEST] Unpublished');
+    $media->setUnpublished()->save();
+    $metatags = [];
+
+    // Act.
+    $this->alter($metatags, $this->createPage($media));
+
+    // Assert.
+    $this->assertFallbackImage($metatags);
   }
 
   /**

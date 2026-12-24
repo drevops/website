@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_base\Hook;
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -11,6 +12,7 @@ use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\csp\Csp;
 use Drupal\ct_entity\Entity\Media\MediaInterface;
 use Drupal\ct_entity\Entity\BannerFieldInterface;
+use Drupal\ct_entity\Entity\Node\ThumbnailFieldInterface;
 use Drupal\do_base\NavigationScriptHash;
 use Drupal\file\FileInterface;
 use Drupal\image\ImageStyleInterface;
@@ -49,6 +51,7 @@ final class PageAttachmentsHook {
   public function attach(array &$attachments): void {
     $this->attachPreviewLinkRobots($attachments);
     $this->attachBannerPreload($attachments);
+    $this->attachThumbnailCacheability($attachments);
 
     if ($this->moduleHandler->moduleExists('csp')) {
       $this->attachCspNonce($attachments);
@@ -91,7 +94,7 @@ final class PageAttachmentsHook {
       return;
     }
 
-    $url = $this->bannerBackgroundUrl();
+    $url = $this->bannerBackgroundUrl($attachments);
 
     if ($url === NULL) {
       return;
@@ -110,15 +113,18 @@ final class PageAttachmentsHook {
   /**
    * Resolves the styled URL of the current node's banner background.
    *
+   * @param array $attachments
+   *   The page attachments, which receive the cacheability of the access check.
+   *
    * @return string|null
-   *   The URL, or NULL when there is no node, no background, or the file cannot
-   *   be processed into a derivative.
+   *   The URL, or NULL when there is no node, no background the visitor may
+   *   view, or the file cannot be processed into a derivative.
    */
-  protected function bannerBackgroundUrl(): ?string {
-    $node = $this->routeMatch->getParameter('node_revision') ?: $this->routeMatch->getParameter('node');
+  protected function bannerBackgroundUrl(array &$attachments): ?string {
+    $node = $this->currentNode();
 
     $media = $node instanceof BannerFieldInterface ? $node->getBannerBackground() : NULL;
-    $file = $media instanceof MediaInterface ? $media->getSourceFile() : NULL;
+    $file = $media instanceof MediaInterface && $this->isViewable($media, $attachments) ? $media->getSourceFile() : NULL;
 
     if (!$file instanceof FileInterface) {
       return NULL;
@@ -132,6 +138,42 @@ final class PageAttachmentsHook {
     }
 
     return $style->buildUrl($file->getFileUri());
+  }
+
+  /**
+   * Adds the cacheability of the current node's thumbnail to the page.
+   *
+   * The share image tags depend on whether the visitor may view the thumbnail,
+   * and hook_metatags_alter() cannot carry cacheability.
+   */
+  protected function attachThumbnailCacheability(array &$attachments): void {
+    $node = $this->currentNode();
+    $media = $node instanceof ThumbnailFieldInterface ? $node->getThumbnail() : NULL;
+
+    if ($media instanceof MediaInterface) {
+      $this->isViewable($media, $attachments);
+    }
+  }
+
+  /**
+   * Returns the node or node revision the current route carries.
+   */
+  protected function currentNode(): mixed {
+    return $this->routeMatch->getParameter('node_revision') ?: $this->routeMatch->getParameter('node');
+  }
+
+  /**
+   * Checks view access to a media item and records what the result depends on.
+   */
+  protected function isViewable(MediaInterface $media, array &$attachments): bool {
+    $access = $media->access('view', NULL, TRUE);
+
+    CacheableMetadata::createFromRenderArray($attachments)
+      ->addCacheableDependency($media)
+      ->addCacheableDependency($access)
+      ->applyTo($attachments);
+
+    return $access->isAllowed();
   }
 
   /**
