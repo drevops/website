@@ -18,6 +18,14 @@ To refresh the database in an existing Lagoon environment with production data:
 VORTEX_DEPLOY_BRANCH=<YOUR/BRANCH-NAME> VORTEX_DEPLOY_ACTION=deploy_override_db ahoy deploy
 ```
 
+### Database sanitization
+
+Provisioning sanitizes every freshly imported database outside production, because `.env` sets `VORTEX_PROVISION_SANITIZE_DB_SKIP=0`. It replaces the email address and password of every account and runs `scripts/sanitize.sql`. An existing database that provisioning keeps isn't sanitized again.
+
+Production passwords don't work on a sanitized copy. Use `ahoy login` locally, or `drush uli` in a deployed environment, to get a one-time login link.
+
+To keep the real accounts in a local copy, set `VORTEX_PROVISION_SANITIZE_DB_SKIP=1` in `.env.local`.
+
 ## Project-specific configuration
 
 <!-- Add project-specific deployment configuration below -->
