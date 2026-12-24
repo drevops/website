@@ -7,6 +7,7 @@ namespace Drupal\Tests\do_base\Kernel;
 use Drupal\Core\Test\AssertMailTrait;
 use Drupal\do_base\Hook\LoginEmailHook;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use Drupal\user\LoginFinalizer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -51,7 +52,7 @@ class LoginEmailHookTest extends DoBaseKernelTestBase {
     $account = $this->createUser([], 'test_editor');
 
     // Act.
-    user_login_finalize($account);
+    $this->container->get(LoginFinalizer::class)->finalizeLogin($account);
 
     // Assert.
     $mails = $this->getMails(['id' => 'do_base_user_login']);
@@ -73,7 +74,7 @@ class LoginEmailHookTest extends DoBaseKernelTestBase {
     $this->container->get('config.factory')->reset('system.mail');
 
     // Act.
-    user_login_finalize($account);
+    $this->container->get(LoginFinalizer::class)->finalizeLogin($account);
 
     // Assert.
     $this->assertSame([], $this->getMails());
