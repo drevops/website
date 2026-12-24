@@ -45,9 +45,9 @@ class LoginEmailHookTest extends DoBaseKernelTestBase {
   }
 
   /**
-   * Tests the recipient and content of the email.
+   * Tests the email a login sends and that a failed delivery is silent.
    */
-  public function testLoginSendsEmail(): void {
+  public function testLogin(): void {
     // Prepare.
     $account = $this->createUser([], 'test_editor');
 
@@ -62,14 +62,12 @@ class LoginEmailHookTest extends DoBaseKernelTestBase {
     $this->assertStringContainsString('User: test_editor', $mails[0]['body']);
     $this->assertStringContainsString('IP address: 127.0.0.1', $mails[0]['body']);
     $this->assertStringContainsString('/user/' . $account->id(), $mails[0]['body']);
-  }
 
-  /**
-   * Tests that a failed delivery shows no error to the user logging in.
-   */
-  public function testFailedDeliveryIsSilent(): void {
-    // Prepare.
-    $account = $this->createUser([], 'test_editor');
+    // Prepare. The mail backend is replaced for the rest of the process, so
+    // the failed delivery is last.
+    $this->container->get('state')->delete('system.test_mail_collector');
+    $this->container->get('messenger')->deleteAll();
+    $account = $this->createUser([], 'test_reviewer');
     $GLOBALS['config']['system.mail']['interface']['default'] = 'test_php_mail_failure';
     $this->container->get('config.factory')->reset('system.mail');
 

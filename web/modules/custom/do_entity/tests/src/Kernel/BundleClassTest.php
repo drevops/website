@@ -95,19 +95,14 @@ class BundleClassTest extends KernelTestBase {
         $this->assertSame($class, $storage->create([$bundle_keys[$entity_type_id] => $bundle])::class, sprintf('%s.%s is created as %s.', $entity_type_id, $bundle, $class));
       }
     }
-  }
 
-  /**
-   * Tests how the 3 kinds of bundle resolve.
-   */
-  public function testResolutionByLayer(): void {
-    $storage = $this->container->get('entity_type.manager')->getStorage('paragraph');
-    $list = $storage->create(['type' => AutomatedList::BUNDLE]);
+    $node_storage = $this->container->get('entity_type.manager')->getStorage('node');
+    $list = $this->container->get('entity_type.manager')->getStorage('paragraph')->create(['type' => AutomatedList::BUNDLE]);
 
-    $this->assertInstanceOf(Page::class, $this->container->get('entity_type.manager')->getStorage('node')->create(['type' => Page::BUNDLE]), 'A CivicTheme bundle without an override gets the ct_entity class.');
+    $this->assertInstanceOf(Page::class, $node_storage->create(['type' => Page::BUNDLE]), 'A CivicTheme bundle without an override gets the ct_entity class.');
     $this->assertInstanceOf(AutomatedList::class, $list, 'An overridden CivicTheme bundle gets the do_entity class.');
     $this->assertInstanceOf(CivicthemeAutomatedList::class, $list, 'The override keeps the CivicTheme class as its parent.');
-    $this->assertInstanceOf(Blog::class, $this->container->get('entity_type.manager')->getStorage('node')->create(['type' => Blog::BUNDLE]), 'A site bundle gets the do_entity class.');
+    $this->assertInstanceOf(Blog::class, $node_storage->create(['type' => Blog::BUNDLE]), 'A site bundle gets the do_entity class.');
   }
 
   /**

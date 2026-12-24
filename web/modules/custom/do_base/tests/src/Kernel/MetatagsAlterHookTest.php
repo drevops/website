@@ -18,7 +18,6 @@ use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\Tests\user\Traits\UserCreationTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -103,31 +102,13 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
   }
 
   /**
-   * Tests that a page with nothing of its own still carries an image.
+   * Tests the card image resolved for a page.
    */
-  public function testPageWithNothingOfItsOwnGetsTheSiteImage(): void {
-    // Prepare.
+  public function testCardImage(): void {
+    // A thumbnail becomes the card image, sized by the image style.
     $metatags = [];
+    $this->alter($metatags, $this->createPage($this->createImageMedia($this->createImageFile(), '[TEST] A thumbnail')));
 
-    // Act.
-    $this->alter($metatags);
-
-    // Assert.
-    $this->assertFallbackImage($metatags);
-  }
-
-  /**
-   * Tests that a thumbnail becomes the card image, sized by the image style.
-   */
-  public function testThumbnailBecomesTheCardImage(): void {
-    // Prepare.
-    $media = $this->createImageMedia($this->createImageFile(), '[TEST] A thumbnail');
-    $metatags = [];
-
-    // Act.
-    $this->alter($metatags, $this->createPage($media));
-
-    // Assert.
     $this->assertStringContainsString('/styles/social_share/', $metatags['og_image']);
     $this->assertMatchesRegularExpression('#^https?://#', $metatags['og_image']);
     $this->assertSame($metatags['og_image'], $metatags['twitter_cards_image']);
@@ -135,184 +116,91 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
     $this->assertSame('630', $metatags['og_image_height']);
     $this->assertSame('[TEST] A thumbnail', $metatags['og_image_alt']);
     $this->assertSame('[TEST] A thumbnail', $metatags['twitter_cards_image_alt']);
+
+    // A page without a usable thumbnail gets the site image.
+    $unpublished = $this->createImageMedia($this->createImageFile(), '[TEST] Unpublished');
+    $unpublished->setUnpublished()->save();
+    // The image field is required on the media form, so only an item created
+    // around that form has no image.
+    $empty = Media::create(['bundle' => static::MEDIA_TYPE, 'name' => '[TEST] Empty Media']);
+    $empty->save();
+
+    $nodes = [
+      'no entity' => NULL,
+      'unpublished thumbnail' => $this->createPage($unpublished),
+      'no image toolkit can derive an svg' => $this->createPage($this->createImageMedia($this->createImageFile('svg'), '[TEST] Unusable')),
+      'the file is recorded but not present' => $this->createPage($this->createImageMedia($this->createImageFile('png', FALSE), '[TEST] Unusable')),
+      'the field exists but is empty' => $this->createPage(),
+      'the bundle has no thumbnail field' => $this->createNodeWithoutThumbnailField(),
+      'thumbnail without an image' => $this->createPage($empty),
+    ];
+
+    foreach ($nodes as $label => $node) {
+      $metatags = [];
+      $this->alter($metatags, $node);
+
+      $this->assertFallbackImage($metatags, $label);
+    }
   }
 
   /**
-   * Tests that an unpublished thumbnail is not disclosed by the share tags.
+   * Tests that a card image chosen by hand is left alone.
    */
-  public function testUnpublishedThumbnailIsPassedOver(): void {
-    // Prepare.
-    $media = $this->createImageMedia($this->createImageFile(), '[TEST] Unpublished');
-    $media->setUnpublished()->save();
-    $metatags = [];
-
-    // Act.
-    $this->alter($metatags, $this->createPage($media));
-
-    // Assert.
-    $this->assertFallbackImage($metatags);
-  }
-
-  /**
-   * Tests that a thumbnail no image style can serve is passed over.
-   */
-  #[DataProvider('dataProviderUnusableThumbnailIsPassedOver')]
-  public function testUnusableThumbnailIsPassedOver(string $extension, bool $write_file): void {
-    // Prepare.
-    $media = $this->createImageMedia($this->createImageFile($extension, $write_file), '[TEST] Unusable');
-    $metatags = [];
-
-    // Act.
-    $this->alter($metatags, $this->createPage($media));
-
-    // Assert.
-    $this->assertFallbackImage($metatags);
-  }
-
-  /**
-   * Data provider for testUnusableThumbnailIsPassedOver.
-   */
-  public static function dataProviderUnusableThumbnailIsPassedOver(): \Iterator {
-    yield 'no image toolkit can derive an svg' => ['svg', TRUE];
-    yield 'the file is recorded but not present' => ['png', FALSE];
-  }
-
-  /**
-   * Tests that an entity with no thumbnail to offer falls back.
-   */
-  #[DataProvider('dataProviderEntityWithoutThumbnailFallsBack')]
-  public function testEntityWithoutThumbnailFallsBack(bool $with_field): void {
-    // Prepare.
-    $metatags = [];
-    $node = $with_field ? $this->createPage() : $this->createNodeWithoutThumbnailField();
-
-    // Act.
-    $this->alter($metatags, $node);
-
-    // Assert.
-    $this->assertFallbackImage($metatags);
-  }
-
-  /**
-   * Data provider for testEntityWithoutThumbnailFallsBack.
-   */
-  public static function dataProviderEntityWithoutThumbnailFallsBack(): \Iterator {
-    yield 'the field exists but is empty' => [TRUE];
-    yield 'the bundle has no thumbnail field' => [FALSE];
-  }
-
-  /**
-   * Tests that a thumbnail holding no image at all is passed over.
-   *
-   * The image field is required on the media form, so only an item created
-   * around that form reaches this state, but the resolver still meets it.
-   */
-  public function testThumbnailWithoutAnImageIsPassedOver(): void {
-    // Prepare.
-    $media = Media::create(['bundle' => static::MEDIA_TYPE, 'name' => '[TEST] Empty Media']);
-    $media->save();
-    $metatags = [];
-
-    // Act.
-    $this->alter($metatags, $this->createPage($media));
-
-    // Assert.
-    $this->assertFallbackImage($metatags);
-  }
-
-  /**
-   * Tests that an image chosen by hand on the entity is left alone.
-   */
-  public function testImageChosenByHandIsLeftAlone(): void {
-    // Prepare.
+  public function testCardImageChosenByHand(): void {
     $chosen = 'https://example.com/chosen.png';
-    $metatags = ['og_image' => $chosen];
 
-    // Act.
+    // An image chosen for Open Graph is used for X as well.
+    $metatags = ['og_image' => $chosen];
     $this->alter($metatags);
 
-    // Assert.
     $this->assertSame($chosen, $metatags['og_image']);
     $this->assertSame($chosen, $metatags['twitter_cards_image'], 'The choice is expected to carry over to the tag that has none.');
     $this->assertArrayNotHasKey('og_image_width', $metatags);
     $this->assertArrayNotHasKey('og_image_height', $metatags);
     $this->assertArrayNotHasKey('og_image_alt', $metatags);
     $this->assertArrayNotHasKey('twitter_cards_image_alt', $metatags);
-  }
 
-  /**
-   * Tests that an image chosen for X alone leaves Open Graph one of its own.
-   */
-  public function testImageChosenForTwitterAloneLeavesOpenGraphResolved(): void {
-    // Prepare.
-    $chosen = 'https://example.com/chosen.png';
+    // An image chosen for X alone leaves Open Graph with the resolved image.
     $metatags = ['twitter_cards_image' => $chosen];
-
-    // Act.
     $this->alter($metatags);
 
-    // Assert.
     $this->assertSame($chosen, $metatags['twitter_cards_image']);
     $this->assertStringEndsWith('/assets/social-share.jpg', $metatags['og_image']);
     $this->assertArrayNotHasKey('twitter_cards_image_alt', $metatags);
   }
 
   /**
-   * Tests that the social tags take the page's own title and description.
+   * Tests the social title and description resolved for a page.
    */
-  public function testSocialTextIsTakenFromTheTitleAndDescription(): void {
-    // Prepare.
+  public function testSocialText(): void {
+    // The social tags take the page's own title and description.
     $metatags = ['title' => '[TEST] A title', 'description' => '[TEST] A description'];
-
-    // Act.
     $this->alter($metatags);
 
-    // Assert.
     $this->assertSame('[TEST] A title', $metatags['og_title']);
     $this->assertSame('[TEST] A title', $metatags['twitter_cards_title']);
     $this->assertSame('[TEST] A description', $metatags['og_description']);
     $this->assertSame('[TEST] A description', $metatags['twitter_cards_description']);
-  }
 
-  /**
-   * Tests that social text chosen by hand is left alone.
-   */
-  #[DataProvider('dataProviderSocialTextChosenByHandIsLeftAlone')]
-  public function testSocialTextChosenByHandIsLeftAlone(string $tag, string $source): void {
-    // Prepare.
-    $metatags = [$source => '[TEST] Derived', $tag => '[TEST] Chosen'];
+    // Text chosen by hand is left alone.
+    $chosen = [
+      'og_title' => 'title',
+      'og_description' => 'description',
+      'twitter_cards_title' => 'og_title',
+      'twitter_cards_description' => 'og_description',
+    ];
 
-    // Act.
-    $this->alter($metatags);
+    foreach ($chosen as $tag => $source) {
+      $metatags = [$source => '[TEST] Derived', $tag => '[TEST] Chosen'];
+      $this->alter($metatags);
 
-    // Assert.
-    $this->assertSame('[TEST] Chosen', $metatags[$tag]);
-  }
+      $this->assertSame('[TEST] Chosen', $metatags[$tag], $tag);
+    }
 
-  /**
-   * Data provider for testSocialTextChosenByHandIsLeftAlone.
-   */
-  public static function dataProviderSocialTextChosenByHandIsLeftAlone(): \Iterator {
-    yield 'open graph title' => ['og_title', 'title'];
-    yield 'open graph description' => ['og_description', 'description'];
-    yield 'twitter title' => ['twitter_cards_title', 'og_title'];
-    yield 'twitter description' => ['twitter_cards_description', 'og_description'];
-  }
-
-  /**
-   * Tests that a page missing a title or description gets no social text.
-   *
-   * An empty tag is dropped rather than rendered, so nothing is gained by
-   * inventing a value here.
-   */
-  public function testSocialTextIsNotInventedWhenThereIsNone(): void {
-    // Prepare.
+    // A page without a title or description gets no social text.
     $metatags = [];
-
-    // Act.
     $this->alter($metatags);
 
-    // Assert.
     $this->assertArrayNotHasKey('og_title', $metatags);
     $this->assertArrayNotHasKey('og_description', $metatags);
     $this->assertArrayNotHasKey('twitter_cards_title', $metatags);
@@ -320,51 +208,28 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
   }
 
   /**
-   * Tests that an article's structured data carries the resolved image.
-   *
-   * Only the Open Graph and Twitter tags get a host prepended for them, so an
-   * absolute URL has to arrive here already built.
+   * Tests the image in an article's structured data.
    */
-  public function testArticleStructuredDataTakesTheSameImage(): void {
-    // Prepare.
+  public function testArticleStructuredData(): void {
+    // Metatag prepends a host to the Open Graph and Twitter tags only, so the
+    // structured data needs an absolute URL.
     $metatags = ['schema_article_type' => 'Article'];
-
-    // Act.
     $this->alter($metatags);
 
-    // Assert.
     $image = unserialize($metatags['schema_article_image'], ['allowed_classes' => FALSE]);
     $this->assertIsArray($image);
     $this->assertSame('ImageObject', $image['@type']);
     $this->assertSame($metatags['og_image'], $image['url']);
     $this->assertMatchesRegularExpression('#^https?://#', $image['url']);
-  }
 
-  /**
-   * Tests that a page carrying no article markup gets no article image.
-   */
-  public function testPageWithoutArticleMarkupGetsNoArticleImage(): void {
-    // Prepare.
+    // A page without article markup gets no article image.
     $metatags = [];
-
-    // Act.
     $this->alter($metatags);
-
-    // Assert.
     $this->assertArrayNotHasKey('schema_article_image', $metatags);
-  }
 
-  /**
-   * Tests that an article image chosen by hand is left alone.
-   */
-  public function testArticleImageChosenByHandIsLeftAlone(): void {
-    // Prepare.
+    // An article image chosen by hand is left alone.
     $metatags = ['schema_article_type' => 'Article', 'schema_article_image' => 'chosen'];
-
-    // Act.
     $this->alter($metatags);
-
-    // Assert.
     $this->assertSame('chosen', $metatags['schema_article_image']);
   }
 
@@ -379,14 +244,15 @@ class MetatagsAlterHookTest extends DoBaseKernelTestBase {
   /**
    * Asserts the tags carry the site-wide image rather than one of their own.
    */
-  protected function assertFallbackImage(array $metatags): void {
-    $this->assertStringEndsWith('/modules/custom/do_base/assets/social-share.jpg', $metatags['og_image']);
-    $this->assertMatchesRegularExpression('#^https?://#', $metatags['og_image'], 'Both networks and schema.org reject a relative image URL.');
-    $this->assertSame($metatags['og_image'], $metatags['twitter_cards_image']);
-    $this->assertSame('1200', $metatags['og_image_width']);
-    $this->assertSame('630', $metatags['og_image_height']);
-    $this->assertSame(static::SITE_NAME, $metatags['og_image_alt']);
-    $this->assertSame(static::SITE_NAME, $metatags['twitter_cards_image_alt']);
+  protected function assertFallbackImage(array $metatags, string $message): void {
+    $this->assertStringEndsWith('/modules/custom/do_base/assets/social-share.jpg', $metatags['og_image'], $message);
+    // Both networks and schema.org reject a relative image URL.
+    $this->assertMatchesRegularExpression('#^https?://#', $metatags['og_image'], $message);
+    $this->assertSame($metatags['og_image'], $metatags['twitter_cards_image'], $message);
+    $this->assertSame('1200', $metatags['og_image_width'], $message);
+    $this->assertSame('630', $metatags['og_image_height'], $message);
+    $this->assertSame(static::SITE_NAME, $metatags['og_image_alt'], $message);
+    $this->assertSame(static::SITE_NAME, $metatags['twitter_cards_image_alt'], $message);
   }
 
   /**

@@ -2,24 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Drupal\Tests\do_base\Kernel;
+namespace Drupal\Tests\do_base\Unit;
 
 use Drupal\do_base\SvgDimensions;
+use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests reading the dimensions an SVG declares.
  */
+#[CoversClass(SvgDimensions::class)]
 #[Group('do_base')]
-#[RunTestsInSeparateProcesses]
-class SvgDimensionsTest extends DoBaseKernelTestBase {
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = ['system', 'do_base'];
+class SvgDimensionsTest extends DoBaseUnitTestBase {
 
   /**
    * Tests the dimensions read from an SVG's markup.
@@ -32,11 +28,10 @@ class SvgDimensionsTest extends DoBaseKernelTestBase {
   #[DataProvider('dataProviderRead')]
   public function testRead(string $markup, array $expected): void {
     // Prepare.
-    $uri = 'public://' . $this->randomMachineName() . '.svg';
-    file_put_contents($uri, $markup);
+    $root = vfsStream::setup('root', NULL, ['image.svg' => $markup]);
 
     // Act.
-    $dimensions = SvgDimensions::read($uri);
+    $dimensions = SvgDimensions::read($root->url() . '/image.svg');
 
     // Assert.
     $this->assertSame($expected, $dimensions);
@@ -61,8 +56,11 @@ class SvgDimensionsTest extends DoBaseKernelTestBase {
    * Tests that a file that cannot be read yields no dimensions.
    */
   public function testMissingFileYieldsNothing(): void {
+    // Prepare.
+    $root = vfsStream::setup('root');
+
     // Act.
-    $dimensions = SvgDimensions::read('public://absent.svg');
+    $dimensions = SvgDimensions::read($root->url() . '/absent.svg');
 
     // Assert.
     $this->assertSame([], $dimensions);

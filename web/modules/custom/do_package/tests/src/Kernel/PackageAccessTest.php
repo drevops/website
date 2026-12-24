@@ -14,7 +14,6 @@ use Drupal\media\MediaInterface;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -82,103 +81,45 @@ class PackageAccessTest extends PackageKernelTestBase {
   }
 
   /**
-   * Tests operations on a published package.
+   * Tests access to operations on media and package files.
    */
-  #[DataProvider('dataProviderPackageAccess')]
-  public function testPackageAccess(string $audience, string $operation, bool $expected): void {
-    // Act.
-    $result = $this->package->access($operation, $this->accounts[$audience]);
+  public function testEntityAccess(): void {
+    /** @var array<string, array{string, string, bool}> $operations */
+    $operations = [
+      'site administrator views' => ['site_administrator', 'view', TRUE],
+      'site administrator updates' => ['site_administrator', 'update', TRUE],
+      'site administrator deletes' => ['site_administrator', 'delete', TRUE],
+      'content api service views' => ['content_api', 'view', TRUE],
+      'content api service cannot update' => ['content_api', 'update', FALSE],
+      'content api service cannot delete' => ['content_api', 'delete', FALSE],
+      'content author cannot view' => ['content_author', 'view', FALSE],
+      'content author cannot update' => ['content_author', 'update', FALSE],
+      'content author cannot delete' => ['content_author', 'delete', FALSE],
+      'content author cannot view revisions' => ['content_author', 'view all revisions', FALSE],
+      'anonymous cannot view' => ['anonymous', 'view', FALSE],
+    ];
 
-    // Assert.
-    $this->assertSame($expected, $result);
-  }
+    foreach ($operations as $label => [$audience, $operation, $expected]) {
+      $this->assertSame($expected, $this->package->access($operation, $this->accounts[$audience]), $label);
+    }
 
-  /**
-   * Data provider for testPackageAccess().
-   */
-  public static function dataProviderPackageAccess(): \Iterator {
-    yield 'site administrator views' => ['site_administrator', 'view', TRUE];
-    yield 'site administrator updates' => ['site_administrator', 'update', TRUE];
-    yield 'site administrator deletes' => ['site_administrator', 'delete', TRUE];
-    yield 'content api service views' => ['content_api', 'view', TRUE];
-    yield 'content api service cannot update' => ['content_api', 'update', FALSE];
-    yield 'content api service cannot delete' => ['content_api', 'delete', FALSE];
-    yield 'content author cannot view' => ['content_author', 'view', FALSE];
-    yield 'content author cannot update' => ['content_author', 'update', FALSE];
-    yield 'content author cannot delete' => ['content_author', 'delete', FALSE];
-    yield 'content author cannot view revisions' => ['content_author', 'view all revisions', FALSE];
-    yield 'anonymous cannot view' => ['anonymous', 'view', FALSE];
-  }
-
-  /**
-   * Tests who may create a package.
-   */
-  #[DataProvider('dataProviderPackageCreateAccess')]
-  public function testPackageCreateAccess(string $audience, bool $expected): void {
-    // Prepare.
+    $creators = ['site_administrator' => TRUE, 'content_api' => TRUE, 'content_author' => FALSE, 'anonymous' => FALSE];
     $handler = $this->container->get('entity_type.manager')->getAccessControlHandler('media');
 
-    // Act.
-    $result = $handler->createAccess(Package::BUNDLE, $this->accounts[$audience]);
-
-    // Assert.
-    $this->assertSame($expected, $result);
-  }
-
-  /**
-   * Data provider for testPackageCreateAccess().
-   */
-  public static function dataProviderPackageCreateAccess(): \Iterator {
-    yield 'site administrator' => ['site_administrator', TRUE];
-    yield 'content api service' => ['content_api', TRUE];
-    yield 'content author' => ['content_author', FALSE];
-    yield 'anonymous' => ['anonymous', FALSE];
-  }
-
-  /**
-   * Tests downloading the private file of a published package.
-   */
-  #[DataProvider('dataProviderFileDownload')]
-  public function testFileDownload(string $audience, bool $expected): void {
-    // Prepare.
-    $account = $this->accounts[$audience];
-    $this->setCurrentUser($account);
-
-    // Act.
-    $access = $this->packageFile->access('download', $account);
-    $headers = $this->container->get('module_handler')->invokeAll('file_download', [$this->packageFile->getFileUri()]);
-
-    // Assert.
-    $this->assertSame($expected, $access);
-
-    if ($expected) {
-      $this->assertNotContains(-1, $headers);
-      $this->assertArrayHasKey('Content-Type', $headers);
+    foreach ($creators as $audience => $expected) {
+      $this->assertSame($expected, $handler->createAccess(Package::BUNDLE, $this->accounts[$audience]), $audience . ' creates');
     }
-    else {
-      $this->assertContains(-1, $headers);
-    }
-  }
 
-  /**
-   * Data provider for testFileDownload().
-   */
-  public static function dataProviderFileDownload(): \Iterator {
-    yield 'site administrator' => ['site_administrator', TRUE];
-    yield 'content api service' => ['content_api', TRUE];
-    yield 'content author' => ['content_author', FALSE];
-    yield 'anonymous' => ['anonymous', FALSE];
-  }
+    // Media of other bundles keeps core's access rules.
+    $this->assertTrue($this->document->access('view', $this->accounts['anonymous']));
+    $this->assertTrue($this->document->access('update', $this->accounts['content_author']));
+    $this->assertTrue($this->document->access('delete', $this->accounts['content_author']));
 
-  /**
-   * Tests that an unpublished package is withdrawn from the API service.
-   */
-  public function testUnpublishedPackage(): void {
-    // Act.
+    // An unpublished package is withdrawn from the API service.
     $this->package->setUnpublished()->save();
-    $this->container->get('entity_type.manager')->getAccessControlHandler('media')->resetCache();
+    $handler->resetCache();
+    $this->container->get('entity_type.manager')->getAccessControlHandler('file')->resetCache();
 
-    // Assert.
     $this->assertTrue($this->package->access('view', $this->accounts['site_administrator']));
     $this->assertTrue($this->packageFile->access('download', $this->accounts['site_administrator']));
     $this->assertFalse($this->package->access('view', $this->accounts['content_api']));
@@ -186,93 +127,66 @@ class PackageAccessTest extends PackageKernelTestBase {
   }
 
   /**
-   * Tests that media of other bundles keeps core's access rules.
+   * Tests downloading the private file of a published package.
    */
-  public function testOtherBundleUnaffected(): void {
-    // Assert.
-    $this->assertTrue($this->document->access('view', $this->accounts['anonymous']));
-    $this->assertTrue($this->document->access('update', $this->accounts['content_author']));
-    $this->assertTrue($this->document->access('delete', $this->accounts['content_author']));
+  public function testFileDownload(): void {
+    $audiences = ['site_administrator' => TRUE, 'content_api' => TRUE, 'content_author' => FALSE, 'anonymous' => FALSE];
+
+    foreach ($audiences as $audience => $expected) {
+      $account = $this->accounts[$audience];
+      $this->setCurrentUser($account);
+
+      $access = $this->packageFile->access('download', $account);
+      $headers = $this->container->get('module_handler')->invokeAll('file_download', [$this->packageFile->getFileUri()]);
+
+      $this->assertSame($expected, $access, $audience);
+
+      if ($expected) {
+        $this->assertNotContains(-1, $headers, $audience);
+        $this->assertArrayHasKey('Content-Type', $headers, $audience);
+      }
+      else {
+        $this->assertContains(-1, $headers, $audience);
+      }
+    }
   }
 
   /**
-   * Tests which media an entity query returns to each audience.
+   * Tests which media and files a query returns to each audience.
    */
-  #[DataProvider('dataProviderEntityQuery')]
-  public function testEntityQuery(string $audience, bool $access_check, bool $expected_package): void {
-    // Prepare.
-    $this->setCurrentUser($this->accounts[$audience]);
+  public function testQuery(): void {
+    /** @var array<string, array{string, bool, bool}> $queries */
+    $queries = [
+      'site administrator' => ['site_administrator', TRUE, TRUE],
+      'content api service' => ['content_api', TRUE, TRUE],
+      'content author' => ['content_author', TRUE, FALSE],
+      'anonymous' => ['anonymous', TRUE, FALSE],
+      'content author without access checks' => ['content_author', FALSE, TRUE],
+    ];
+    $media_storage = $this->container->get('entity_type.manager')->getStorage('media');
+    $file_storage = $this->container->get('entity_type.manager')->getStorage('file');
 
-    // Act.
-    $ids = $this->container->get('entity_type.manager')->getStorage('media')->getQuery()->accessCheck($access_check)->execute();
+    foreach ($queries as $label => [$audience, $access_check, $expected]) {
+      $this->setCurrentUser($this->accounts[$audience]);
 
-    // Assert.
-    $this->assertContains((string) $this->document->id(), $ids);
-    $this->assertSame($expected_package, in_array((string) $this->package->id(), $ids, TRUE));
-  }
+      $ids = $media_storage->getQuery()->accessCheck($access_check)->execute();
+      $this->assertContains((string) $this->document->id(), $ids, 'media: ' . $label);
+      $this->assertSame($expected, in_array((string) $this->package->id(), $ids, TRUE), 'media: ' . $label);
 
-  /**
-   * Data provider for testEntityQuery().
-   */
-  public static function dataProviderEntityQuery(): \Iterator {
-    yield 'site administrator' => ['site_administrator', TRUE, TRUE];
-    yield 'content api service' => ['content_api', TRUE, TRUE];
-    yield 'content author' => ['content_author', TRUE, FALSE];
-    yield 'anonymous' => ['anonymous', TRUE, FALSE];
-    yield 'content author without access checks' => ['content_author', FALSE, TRUE];
-  }
+      $ids = $file_storage->getQuery()->accessCheck($access_check)->execute();
+      $this->assertContains((string) $this->documentFile->id(), $ids, 'file: ' . $label);
+      $this->assertSame($expected, in_array((string) $this->packageFile->id(), $ids, TRUE), 'file: ' . $label);
+    }
 
-  /**
-   * Tests which media a revision query returns to each audience.
-   */
-  #[DataProvider('dataProviderRevisionQuery')]
-  public function testRevisionQuery(string $audience, string $method, bool $expected_package): void {
-    // Prepare.
-    $this->setCurrentUser($this->accounts[$audience]);
+    foreach (['content_api' => TRUE, 'anonymous' => FALSE] as $audience => $expected) {
+      $this->setCurrentUser($this->accounts[$audience]);
 
-    // Act.
-    $ids = $this->container->get('entity_type.manager')->getStorage('media')->getQuery()->{$method}()->accessCheck(TRUE)->execute();
-
-    // Assert.
-    $this->assertContains((string) $this->document->id(), $ids);
-    $this->assertSame($expected_package, in_array((string) $this->package->id(), $ids, TRUE));
-  }
-
-  /**
-   * Data provider for testRevisionQuery().
-   */
-  public static function dataProviderRevisionQuery(): \Iterator {
-    yield 'content api service, latest revisions' => ['content_api', 'latestRevision', TRUE];
-    yield 'content api service, all revisions' => ['content_api', 'allRevisions', TRUE];
-    yield 'anonymous, latest revisions' => ['anonymous', 'latestRevision', FALSE];
-    yield 'anonymous, all revisions' => ['anonymous', 'allRevisions', FALSE];
-  }
-
-  /**
-   * Tests which files an entity query returns to each audience.
-   */
-  #[DataProvider('dataProviderFileEntityQuery')]
-  public function testFileEntityQuery(string $audience, bool $access_check, bool $expected_package_file): void {
-    // Prepare.
-    $this->setCurrentUser($this->accounts[$audience]);
-
-    // Act.
-    $ids = $this->container->get('entity_type.manager')->getStorage('file')->getQuery()->accessCheck($access_check)->execute();
-
-    // Assert.
-    $this->assertContains((string) $this->documentFile->id(), $ids);
-    $this->assertSame($expected_package_file, in_array((string) $this->packageFile->id(), $ids, TRUE));
-  }
-
-  /**
-   * Data provider for testFileEntityQuery().
-   */
-  public static function dataProviderFileEntityQuery(): \Iterator {
-    yield 'site administrator' => ['site_administrator', TRUE, TRUE];
-    yield 'content api service' => ['content_api', TRUE, TRUE];
-    yield 'content author' => ['content_author', TRUE, FALSE];
-    yield 'anonymous' => ['anonymous', TRUE, FALSE];
-    yield 'content author without access checks' => ['content_author', FALSE, TRUE];
+      foreach (['latestRevision', 'allRevisions'] as $method) {
+        $ids = $media_storage->getQuery()->{$method}()->accessCheck(TRUE)->execute();
+        $this->assertContains((string) $this->document->id(), $ids, $method . ': ' . $audience);
+        $this->assertSame($expected, in_array((string) $this->package->id(), $ids, TRUE), $method . ': ' . $audience);
+      }
+    }
   }
 
   /**
