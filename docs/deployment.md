@@ -28,9 +28,9 @@ To keep the real accounts in a local copy, set `VORTEX_PROVISION_SANITIZE_DB_SKI
 
 ### Hash salt
 
-Every Lagoon environment needs a `DRUPAL_HASH_SALT` variable. Without it, the site and every Drush command stop with an error that names the variable.
+Every environment except local and CI needs a `DRUPAL_HASH_SALT` variable. Without it, the site and every Drush command stop with an error that names the variable.
 
-Set a random value of at least 32 characters in the Lagoon project, so every environment gets it, and redeploy. Changing the value invalidates one-time login links, form tokens and image style URLs that visitors already hold.
+The variable is set on the Lagoon project with the `global` scope, so every environment inherits it. A new value takes effect on the next deployment. Changing it invalidates one-time login links, form tokens and image style URLs that visitors already hold.
 
 ## Project-specific configuration
 
