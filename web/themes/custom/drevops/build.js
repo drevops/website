@@ -87,6 +87,7 @@ if (['cli', 'lintex'].indexOf(flags[0]) >= 0) {
 
 let startTime = new Date().getTime()
 let lastTime = null
+let building = false
 
 const PATH = import.meta.dirname
 
@@ -430,6 +431,7 @@ async function buildConstants() {
 // ----------------------------------------------------------------------------- CORE FEATURES
 
 async function build() {
+  building = true
   startTime = new Date().getTime()
   lastTime = startTime
   try {
@@ -455,6 +457,7 @@ async function build() {
   }
 
   console.log(`Time taken: ${time(true)}`)
+  building = false
 }
 
 function watch() {
@@ -465,6 +468,26 @@ function watch() {
   const supportedExtensions = ['scss', 'js', 'twig'];
   let timeout = null;
 
+  const rebuild = async () => {
+    // Builds write to the same files, so wait for the running build to finish.
+    if (building) {
+      timeout = setTimeout(rebuild, 300);
+      return;
+    }
+
+    await build();
+
+    if (watchCustomCommand) {
+      console.log(`Running custom command: ${watchCustomCommand}`);
+      try {
+        execSync(watchCustomCommand, { stdio: 'inherit' });
+        successReporter(`Custom command executed ${time()}`);
+      } catch (err) {
+        errorReporter(err);
+      }
+    }
+  };
+
   dirsToWatch.forEach((dir) => {
     console.log(`Watching: ${path.relative(PATH, dir)}/`);
 
@@ -474,19 +497,7 @@ function watch() {
       const ext = filename.split('.').pop();
       if (supportedExtensions.includes(ext)) {
         clearTimeout(timeout);
-        timeout = setTimeout(async () => {
-          await build();
-
-          if (watchCustomCommand) {
-            console.log(`Running custom command: ${watchCustomCommand}`);
-            try {
-              execSync(watchCustomCommand, { stdio: 'inherit' });
-              successReporter(`Custom command executed ${time()}`);
-            } catch (err) {
-              errorReporter(err);
-            }
-          }
-        }, 300);
+        timeout = setTimeout(rebuild, 300);
       }
     });
   });
