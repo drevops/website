@@ -30,7 +30,6 @@
         "drupal/field_group": "^4.1",
         "drupal/gemini_provider": "^1.1.1",
         "drupal/generated_content": "^2.5.0",
-        "drupal/gin": "^5.0.18",
         "drupal/google_tag": "^2.1.0",
         "drupal/highlight_js": "^1.3.1",
         "drupal/http_response_headers": "^3.0.10",
