@@ -85,12 +85,13 @@ Feature: Manual list render
       | field_c_p_list_fill_width   | 0                        |
     And the following fields for the "civictheme_promo_card" paragraph exist in the field "field_c_p_list_items" within the "civictheme_manual_list" "paragraph" entity with the value "[TEST] Manual list title" in the field "field_c_p_title":
       | field_c_p_title   | Card title 1                                                  |
-      | field_c_p_summary | <iframe src="/user"></iframe><strong>Bold</strong> summary |
+      | field_c_p_summary | <iframe src="/user"></iframe><strong>Bold</strong> summary<br>Next line |
       | field_c_p_theme   | light                                                         |
 
     When I visit the "civictheme_page" content page with the title "[TEST] Page Manual list content"
     Then I should see "Bold summary"
     And I should see 1 ".ct-promo-card strong" elements
+    And I should see 1 ".ct-promo-card br" elements
     And I should see 0 ".ct-promo-card iframe" elements
 
   Scenario: Manual list, Reference cards

@@ -53,5 +53,5 @@ function _drevops_preprocess_paragraph__paragraph_field__summary(array &$variabl
   }
 
   // Truncation can cut a tag in half, so the filter runs on the final text.
-  $variables['summary'] = Markup::create(Xss::filter($summary_trimmed));
+  $variables['summary'] = Markup::create(Xss::filter($summary_trimmed, [...Xss::getHtmlTagList(), 'br']));
 }
