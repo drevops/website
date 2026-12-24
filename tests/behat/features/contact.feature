@@ -62,3 +62,13 @@ Feature: Contact form
     Given I am an anonymous user
     When I go to "/enquiry"
     Then the response status code should be 404
+
+  Scenario: The sample feedback webform has no public form
+    Given I am an anonymous user
+    When I go to "/form/civictheme-feedback"
+    Then I should not see "Your Message"
+
+  Scenario: The site-wide contact form is closed to visitors
+    Given I am an anonymous user
+    When I go to "/contact/feedback"
+    Then the response status code should be 403
