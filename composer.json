@@ -45,6 +45,7 @@
         "drupal/photoswipe": "^5.0.16",
         "drupal/preview_link": "^2.2.5",
         "drupal/purge": "^3.8",
+        "drupal/purge_control": "^2.1",
         "drupal/recaptcha_v3": "^2.0.5",
         "drupal/redirect": "^1.14.0",
         "drupal/redis": "^1.11",

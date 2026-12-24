@@ -263,10 +263,14 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = TRUE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;
     $settings['environment'] = self::ENVIRONMENT_SUT;
@@ -354,11 +358,15 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = TRUE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     // Verify settings overrides.
     $settings['auto_create_htaccess'] = FALSE;
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['config_sync_directory'] = 'custom_config';
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;
@@ -508,10 +516,14 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = FALSE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['disable_captcha'] = TRUE;
     $settings['entity_update_batch_size'] = 50;
@@ -577,10 +589,14 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = FALSE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['disable_captcha'] = TRUE;
     $settings['entity_update_batch_size'] = 50;
@@ -669,10 +685,14 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = FALSE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['disable_captcha'] = TRUE;
     $settings['entity_update_batch_size'] = 50;
@@ -757,11 +777,15 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = TRUE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
     $settings['cache_prefix']['default'] = 'test_project_test_branch';
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['config_sync_directory'] = '../config/default';
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;
@@ -829,11 +853,15 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = TRUE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
     $settings['cache_prefix']['default'] = 'test_project_develop';
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['config_sync_directory'] = '../config/default';
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;
@@ -901,11 +929,15 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = TRUE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
     $settings['cache_prefix']['default'] = 'test_project_master';
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['config_sync_directory'] = '../config/default';
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;
@@ -961,7 +993,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $this->requireSettingsFile();
 
     $config['cloudflare.settings']['valid_credentials'] = FALSE;
-    $config['config_split.config_split.prod']['status'] = TRUE;
     $config['environment_indicator.indicator']['bg_color'] = '#ef5350';
     $config['environment_indicator.indicator']['fg_color'] = '#000000';
     $config['environment_indicator.indicator']['name'] = self::ENVIRONMENT_PROD;
@@ -978,7 +1009,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
 
     $settings['auto_create_htaccess'] = FALSE;
     $settings['cache_prefix']['default'] = 'test_project_production';
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['config_sync_directory'] = '../config/default';
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;

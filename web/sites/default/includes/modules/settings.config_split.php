@@ -8,10 +8,6 @@
 declare(strict_types=1);
 
 switch ($settings['environment']) {
-  case ENVIRONMENT_PROD:
-    $config['config_split.config_split.prod']['status'] = TRUE;
-    break;
-
   case ENVIRONMENT_STAGE:
     $config['config_split.config_split.stage']['status'] = TRUE;
     break;
