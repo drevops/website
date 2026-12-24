@@ -125,15 +125,15 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - sinks: the `Content-Security-Policy` header; inline scripts added to pages
 
 ### S8 Runtime settings, containers and dependencies
-- paths: `web/sites/default/**`, `docker-compose.yml`, `.docker/**`, `.lagoon.yml`, `scripts/**`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `patches/**`
-- reached by: P7, P9
-- input: environment variables (`DRUPAL_SHIELD_*`, `DRUPAL_TRUSTED_HOSTS`, `DRUPAL_USER_PATH`, `DRUPAL_CLAMAV_*`); the Lagoon base and service images, `drevops/docker-wait-for-dependencies`, `clamav/clamav-debian` and `selenium/standalone-chromium`, each pulled by tag and sha256 digest; Composer and npm packages resolved from lock files
+- paths: `web/sites/default/**`, `docker-compose.yml`, `.docker/**`, `.lagoon.yml`, `scripts/**`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `patches/**`, `config/default/cloudflare.settings.yml`
+- reached by: P6, P7, P9
+- input: environment variables (`DRUPAL_SHIELD_*`, `DRUPAL_TRUSTED_HOSTS`, `DRUPAL_USER_PATH`, `DRUPAL_CLAMAV_*`, `DRUPAL_CLOUDFLARE_API_TOKEN`); the Cloudflare zone IDs under `zones`, set by P6 or P7; the Lagoon base and service images, `drevops/docker-wait-for-dependencies`, `clamav/clamav-debian` and `selenium/standalone-chromium`, each pulled by tag and sha256 digest; Composer and npm packages resolved from lock files
 - invariants:
   - I23 Shield is forced on in every environment other than production, local and CI. Enforced: `web/sites/default/includes/modules/settings.shield.php`.
   - I24 Each host in `DRUPAL_TRUSTED_HOSTS` becomes an anchored, regex-escaped trusted host pattern. Enforced: `web/sites/default/includes/modules/settings.trusted_hosts.php`.
   - I25 A production deployment backs the database up first, never overrides the database and never unblocks the admin user. Enforced: `.lagoon.yml` tasks `Backup DB before deployment in production`, `Provision site`.
   - I34 Every third-party image in `.docker/*.dockerfile` and `docker-compose.yml` is pinned by sha256 digest, and Renovate moves the tag and the digest together. The `VORTEX_DB_IMAGE` override comes from the environment and carries no digest. Enforced: the `FROM`, `ARG IMAGE` and `image:` lines, `renovate.json` `pinDigests` and the `currentDigest` group of the `docker-compose.yml` custom manager.
-- sinks: configuration overrides in settings files; provisioning and sanitization scripts; container builds
+- sinks: configuration overrides in settings files; provisioning and sanitization scripts; container builds; cache purge requests to the Cloudflare API
 
 ### S9 CI and deployment pipeline
 - paths: `.github/workflows/**`, `renovate.json`, `.gitleaks.toml`, `package-audit.jsonc`
