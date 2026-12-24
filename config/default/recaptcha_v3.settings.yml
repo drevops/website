@@ -3,8 +3,8 @@ _core:
 site_key: ''
 secret_key: ''
 hide_badge: false
-verify_hostname: false
-default_challenge: captcha\Math
+verify_hostname: true
+default_challenge: image_captcha/Image
 error_message: 'Anti-bot verification failed.'
 cacheable: false
 library_use_recaptcha_net: false
