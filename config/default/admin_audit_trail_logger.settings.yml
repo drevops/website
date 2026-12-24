@@ -1,0 +1,5 @@
+_core:
+  default_config_hash: RDb-GQCdNoXTUvSInXkvAkUQ5CEKNbWNmDb03tOrgFU
+mode: hybrid
+channel: audit_trail
+severity_map: {  }

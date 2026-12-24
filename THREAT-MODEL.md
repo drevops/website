@@ -27,7 +27,8 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - A5 The content API key: an administrative credential able to publish and delete pages.
 - A6 CI and deployment secrets: `VORTEX_DEPLOY_SSH_PRIVATE_KEY`, `VORTEX_FETCH_DB_SSH_PRIVATE_KEY`, `PACKAGE_TOKEN`, container registry credentials, `CODECOV_TOKEN`.
 - A7 The production database, including webform submissions with the personal details of people who send enquiries (stored submissions assumed).
-- A8 The site log: entries written from browser error and CSP violation reports, read by administrators.
+- A8 The site log: entries written from browser error and CSP violation reports, and a copy of every audit trail record, read by administrators and by site administrators through `access site reports`.
+- A9 The audit trail and login history tables: usernames, IP addresses and user agents, copied with the production database into other environments.
 
 ## Wanted
 - W1 A request without `use content authoring api` writes through JSON:API or subrequests, or an API request creates a node that isn't a draft or a paragraph bundle outside the allow-list. Where: S3. Why: the API is the only write path open to a non-browser client (assumed).
@@ -144,6 +145,14 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
   - I28 Every third-party action in `audit.yml` and `build-test-deploy.yml` is pinned by commit SHA. Enforced: the `uses:` lines in both files.
   - I29 Both workflows trigger on `pull_request` and never on `pull_request_target`, so fork pull requests run without repository secrets. Enforced: the `on:` block of both files.
 - sinks: deploy and database-fetch SSH keys; `PACKAGE_TOKEN` and registry credentials in job environments; the tmate debug session; the Lagoon deployment
+
+### S10 Audit trail, login history and login email
+- paths: `config/default/admin_audit_trail*.yml`, `config/default/login_history.settings.yml`, `config/default/views.view.admin_audit_trail.yml`, `config/default/views.view.login_history.yml`, `web/modules/custom/do_base/src/Hook/LoginEmailHook.php`
+- reached by: P1, P3, P4, P5, P6
+- input: usernames typed into failed logins, `User-Agent` headers, entity titles, filenames and redirect paths
+- invariants:
+  - I35 Only the `administrator` role holds `access admin audit trail`, `configure admin audit trail`, `view all login histories` and `administer login history`. Enforced: `config/default/user.role.*.yml`, pinned by `AuditTrailConfigTest`.
+- sinks: the reports at `/admin/reports/audit-trail`, `/admin/reports/audit-trail/legacy`, `/admin/reports/login-history` and `/user/%/login-history`; the site log; an email to the site address on every login
 
 ## Global invariants
 - G1 No credential, API key or renamed login path is committed. Each comes from the environment or the database. Enforced: `web/sites/default/includes/modules/settings.shield.php`, `web/sites/default/includes/modules/settings.rename_admin_paths.php`, `.gitleaks.toml`.

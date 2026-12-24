@@ -1,0 +1,6 @@
+_core:
+  default_config_hash: IN1Mr3KAGvv9cGbU2iZ9IF_wL4jWIvFBs6ZB4iSzkM0
+filter_expanded: false
+admin_audit_trail_row_limit: 100000
+log_cli: false
+store_field_changes: false
