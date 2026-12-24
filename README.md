@@ -40,5 +40,14 @@ Drupal 11 implementation of DrevOps Website for DrevOps
 - [CI](docs/ci.md)
 - [Deployment](docs/deployment.md)
 
+## License
+
+You can copy, change and reuse the DrevOps code in this repository without crediting DrevOps. It comes with no warranty, under the [MIT No Attribution license](LICENSE).
+
+The license doesn't cover:
+
+- Third-party code, fonts and media, which keep their own licenses. Code copied or adapted from Drupal and CivicTheme is under `GPL-2.0-or-later`.
+- The DrevOps name, logos and site content.
+
 ---
 _This repository was created using the [Vortex](https://github.com/drevops/vortex) Drupal project template_

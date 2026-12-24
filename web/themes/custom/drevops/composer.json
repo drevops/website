@@ -2,7 +2,7 @@
     "name": "civictheme/drevops",
     "description": "DrevOps website theme based on CivicTheme",
     "type": "drupal-theme",
-    "license": "proprietary",
+    "license": "(MIT-0 AND GPL-2.0-or-later)",
     "require": {
         "php": ">=8.3"
     },
