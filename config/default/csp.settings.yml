@@ -50,6 +50,7 @@ enforce:
       base: self
       sources:
         - 'data:'
+        - 'https://*.google-analytics.com'
     media-src:
       base: self
     frame-src:
@@ -66,7 +67,9 @@ enforce:
       base: self
       sources:
         - 'https://www.googletagmanager.com'
-        - 'https://www.google-analytics.com'
+        - 'https://*.google-analytics.com'
+        - 'https://analytics.google.com'
+        - 'https://*.analytics.google.com'
         - 'https://www.recaptcha.net'
         - 'https://www.google.com'
         - 'https://bam.nr-data.net'
