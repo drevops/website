@@ -11,35 +11,29 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * Restricts JSON:API write requests to the content authoring API.
+ * Restricts JSON:API requests to the content authoring API.
  *
- * Enabling JSON:API writes (read_only: false) would otherwise expose the
- * standard write endpoints to every role that can already mutate content. This
- * narrows that surface back to the dedicated authoring permission while leaving
- * reads open to everyone.
+ * JSON:API exposes every entity type that a role can view or edit, so reads
+ * and writes both require the dedicated authoring permission.
  */
-final class JsonApiWriteGateSubscriber implements EventSubscriberInterface {
+final class JsonApiGateSubscriber implements EventSubscriberInterface {
 
   public function __construct(
     protected AccountInterface $account,
   ) {}
 
   /**
-   * Denies JSON:API mutations to anyone without the authoring permission.
+   * Denies JSON:API requests to anyone without the authoring permission.
    */
   public function onRequest(RequestEvent $event): void {
     $request = $event->getRequest();
-
-    if ($request->isMethodSafe()) {
-      return;
-    }
 
     if (!str_starts_with((string) $request->attributes->get('_route'), 'jsonapi.')) {
       return;
     }
 
     if (!$this->account->hasPermission('use content authoring api')) {
-      throw new AccessDeniedHttpException('JSON:API writes are restricted to the content authoring API.');
+      throw new AccessDeniedHttpException('JSON:API is restricted to the content authoring API.');
     }
   }
 

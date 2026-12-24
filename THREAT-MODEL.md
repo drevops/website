@@ -70,10 +70,10 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 
 ### S3 Content authoring API
 - paths: `web/modules/custom/do_content_api/**`, `config/default/jsonapi.settings.yml`, `config/default/key_auth.settings.yml`, `config/default/user.role.do_content_api.yml`
-- reached by: P4, and P1 for JSON:API reads
+- reached by: P4
 - input: `api-key` header, JSON:API documents, subrequests blueprints with `{{requestId.body@$.path}}` tokens, binary uploads to `/jsonapi/media/civictheme_image/field_c_m_image` with a client-chosen filename
 - invariants:
-  - I6 Every non-safe request to a `jsonapi.*` route is denied unless the account holds `use content authoring api`. Enforced: `web/modules/custom/do_content_api/src/EventSubscriber/JsonApiWriteGateSubscriber.php` `onRequest`.
+  - I6 Every request to a `jsonapi.*` route is denied unless the account holds `use content authoring api`. Enforced: `web/modules/custom/do_content_api/src/EventSubscriber/JsonApiGateSubscriber.php` `onRequest`.
   - I7 A new moderated node saved by an account holding `use content authoring api`, other than user 1, is forced to `draft`. A new moderated media entity is forced to `published`. Enforced: `web/modules/custom/do_content_api/src/Hook/ModerationPolicyHook.php` `entityPresave`.
   - I8 On a non-HTML request, an account holding `use content authoring api` may create only the paragraph bundles in `ALLOWED_PARAGRAPH_BUNDLES`. Every other bundle is forbidden. Enforced: `web/modules/custom/do_content_api/src/Hook/EntityCreateAccessHook.php` `entityCreateAccess`.
   - I9 The API key is read from the `api-key` header only. Outside JSON:API, key authentication is added only to `subrequests.front-controller`, `system.files` and `system.private_file_download`. Enforced: `config/default/key_auth.settings.yml` `detection_methods`, `web/modules/custom/do_content_api/src/Routing/RouteSubscriber.php` `ROUTES`.

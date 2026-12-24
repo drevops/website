@@ -63,7 +63,7 @@ Feature: Private packages
     Given I am an anonymous user
     And the REST header "Accept" has the value "application/vnd.api+json"
     When I send a REST "GET" request to "/jsonapi/media/package"
-    Then the REST response status code should be 200
+    Then the REST response status code should be 403
     And the response should not contain "[TEST] Package"
 
   Scenario: Site administrator sees packages in the media overview
