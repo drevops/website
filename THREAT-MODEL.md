@@ -131,6 +131,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - invariants:
   - I23 Shield is forced on in every environment other than production, local and CI. Enforced: `web/sites/default/includes/modules/settings.shield.php`.
   - I24 Each host in `DRUPAL_TRUSTED_HOSTS` becomes an anchored, regex-escaped trusted host pattern. Enforced: `web/sites/default/includes/modules/settings.trusted_hosts.php`.
+  - I44 A Lagoon environment without `DRUPAL_HASH_SALT` does not start. Enforced: `web/sites/default/includes/modules/settings.hash_salt.php`.
   - I25 A production deployment backs the database up first, never overrides the database and never unblocks the admin user. Enforced: `.lagoon.yml` tasks `Backup DB before deployment in production`, `Provision site`.
   - I34 Every third-party image in `.docker/*.dockerfile` and `docker-compose.yml` is pinned by sha256 digest, and Renovate moves the tag and the digest together. The `VORTEX_DB_IMAGE` override comes from the environment and carries no digest. Enforced: the `FROM`, `ARG IMAGE` and `image:` lines, `renovate.json` `pinDigests` and the `currentDigest` group of the `docker-compose.yml` custom manager.
 - sinks: configuration overrides in settings files; provisioning and sanitization scripts; container builds; cache purge requests to the Cloudflare API

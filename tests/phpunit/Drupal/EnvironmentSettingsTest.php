@@ -28,6 +28,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
    */
   #[DataProvider('dataProviderEnvironmentTypeDetection')]
   public function testEnvironmentTypeDetection(array $vars, string $expected_env): void {
+    $vars += ['DRUPAL_HASH_SALT' => 'lagoon_hash_salt'];
     $this->setEnvVars($vars);
 
     $this->requireSettingsFile();
@@ -684,6 +685,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
    */
   public function testEnvironmentLagoonPreview(): void {
     $this->setEnvVars([
+      'DRUPAL_HASH_SALT' => 'lagoon_hash_salt',
       'LAGOON_KUBERNETES' => 1,
       'LAGOON_ENVIRONMENT_TYPE' => 'development',
       'LAGOON_ROUTES' => 'http://example1.com,https://example2/com',
@@ -736,7 +738,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
       'node_modules',
       'bower_components',
     ];
-    $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
+    $settings['hash_salt'] = 'lagoon_hash_salt';
     $settings['maintenance_theme'] = 'claro';
     $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['reverse_proxy'] = TRUE;
@@ -757,6 +759,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
    */
   public function testEnvironmentLagoonDev(): void {
     $this->setEnvVars([
+      'DRUPAL_HASH_SALT' => 'lagoon_hash_salt',
       'LAGOON_KUBERNETES' => 1,
       'LAGOON_ENVIRONMENT_TYPE' => 'development',
       'LAGOON_ROUTES' => 'http://example1.com,https://example2/com',
@@ -809,7 +812,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
       'node_modules',
       'bower_components',
     ];
-    $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
+    $settings['hash_salt'] = 'lagoon_hash_salt';
     $settings['maintenance_theme'] = 'claro';
     $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['reverse_proxy'] = TRUE;
@@ -830,6 +833,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
    */
   public function testEnvironmentLagoonTest(): void {
     $this->setEnvVars([
+      'DRUPAL_HASH_SALT' => 'lagoon_hash_salt',
       'LAGOON_KUBERNETES' => 1,
       'LAGOON_ENVIRONMENT_TYPE' => 'development',
       'LAGOON_ROUTES' => 'http://example1.com,https://example2/com',
@@ -882,7 +886,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
       'node_modules',
       'bower_components',
     ];
-    $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
+    $settings['hash_salt'] = 'lagoon_hash_salt';
     $settings['maintenance_theme'] = 'claro';
     $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['reverse_proxy'] = TRUE;
@@ -903,6 +907,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
    */
   public function testEnvironmentLagoonProd(): void {
     $this->setEnvVars([
+      'DRUPAL_HASH_SALT' => 'lagoon_hash_salt',
       'LAGOON_KUBERNETES' => 1,
       'LAGOON_ENVIRONMENT_TYPE' => 'production',
       'LAGOON_ROUTES' => 'http://example1.com,https://example2/com',
@@ -955,7 +960,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
       'node_modules',
       'bower_components',
     ];
-    $settings['hash_salt'] = hash('sha256', getenv('DATABASE_HOST') ?: 'localhost');
+    $settings['hash_salt'] = 'lagoon_hash_salt';
     $settings['maintenance_theme'] = 'claro';
     $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['reverse_proxy'] = TRUE;
@@ -976,6 +981,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
    */
   public function testEnvironmentLagoonSchemelessRoutes(): void {
     $this->setEnvVars([
+      'DRUPAL_HASH_SALT' => 'lagoon_hash_salt',
       'LAGOON_KUBERNETES' => 1,
       'LAGOON_ENVIRONMENT_TYPE' => 'development',
       'LAGOON_ROUTES' => 'Example1.com:8443 , example2.com/subpath',
@@ -992,6 +998,22 @@ class EnvironmentSettingsTest extends SettingsTestCase {
         '^example2\.com$',
       ],
     ]);
+  }
+
+  /**
+   * Test that a Lagoon environment without a hash salt does not start.
+   */
+  public function testEnvironmentLagoonMissingHashSalt(): void {
+    $this->setEnvVars([
+      'DRUPAL_HASH_SALT' => NULL,
+      'LAGOON_KUBERNETES' => 1,
+      'LAGOON_ENVIRONMENT_TYPE' => 'production',
+    ]);
+
+    $this->expectException(\RuntimeException::class);
+    $this->expectExceptionMessage('DRUPAL_HASH_SALT');
+
+    $this->requireSettingsFile();
   }
 
 }
