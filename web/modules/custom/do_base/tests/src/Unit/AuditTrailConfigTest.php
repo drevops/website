@@ -41,6 +41,7 @@ class AuditTrailConfigTest extends DoBaseUnitTestBase {
     yield 'read the audit trail' => ['access admin audit trail'];
     yield 'configure the audit trail' => ['configure admin audit trail'];
     yield 'read every login history' => ['view all login histories'];
+    yield 'read own login history' => ['view own login history'];
     yield 'configure login history' => ['administer login history'];
   }
 
