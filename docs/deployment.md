@@ -32,6 +32,10 @@ Every environment except local and CI needs a `DRUPAL_HASH_SALT` variable. Witho
 
 The variable is set on the Lagoon project with the `global` scope, so every environment inherits it. A new value takes effect on the next deployment. Changing it invalidates one-time login links, form tokens and image style URLs that visitors already hold.
 
+### Trusted hosts
+
+Drupal answers only on the hosts in `LAGOON_ROUTES`, which Lagoon sets for each environment, the hosts in `DRUPAL_TRUSTED_HOSTS`, and the internal `nginx-php` service name. Any other host gets a `400`. When a new domain reaches the site through a proxy and isn't a Lagoon route, add it to `DRUPAL_TRUSTED_HOSTS`.
+
 ## Project-specific configuration
 
 <!-- Add project-specific deployment configuration below -->
