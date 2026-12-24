@@ -168,7 +168,8 @@ class ViewsPreViewHookTest extends UnitTestCase {
     $url_builder->method('getPrefix')->willReturn('feed');
 
     $paragraph = $this->createMock(AutomatedList::class);
-    $paragraph->method('access')->willReturn($is_viewable ? AccessResult::allowed() : AccessResult::forbidden());
+    $access = $is_viewable ? AccessResult::allowed() : AccessResult::forbidden();
+    $paragraph->method('access')->willReturn($access->setCacheMaxAge(300));
     $paragraph->method('getCacheContexts')->willReturn([]);
     $paragraph->method('getCacheTags')->willReturn(['paragraph:1']);
     $paragraph->method('getCacheMaxAge')->willReturn(-1);
@@ -233,6 +234,7 @@ class ViewsPreViewHookTest extends UnitTestCase {
     $this->assertSame($expected_title, $view->capturedTitle);
     $this->assertSame($expected_description, $style_plugin->options['description']);
     $this->assertContains('paragraph:1', $view->element['#cache']['tags']);
+    $this->assertSame(300, $view->element['#cache']['max-age']);
   }
 
   /**

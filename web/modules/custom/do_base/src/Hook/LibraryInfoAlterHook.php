@@ -56,7 +56,10 @@ final readonly class LibraryInfoAlterHook {
 
     if ($extension === 'highlight_js') {
       foreach (array_intersect_key(self::HIGHLIGHT_INTEGRITY, $libraries['highlight_js.js']['js'] ?? []) as $url => $integrity) {
-        $libraries['highlight_js.js']['js'][$url]['attributes'] = ['integrity' => $integrity, 'crossorigin' => 'anonymous'];
+        $libraries['highlight_js.js']['js'][$url]['attributes'] = [
+          'integrity' => $integrity,
+          'crossorigin' => 'anonymous',
+        ];
       }
     }
 
