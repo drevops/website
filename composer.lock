@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dbe92aacd07bb1c63333d1419ea85e3e",
+    "content-hash": "b90d59f14133455492d4ae675190f3a7",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -1571,17 +1571,17 @@
         },
         {
             "name": "drupal/admin_audit_trail",
-            "version": "1.0.16",
+            "version": "1.0.17",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/admin_audit_trail.git",
-                "reference": "1.0.16"
+                "reference": "1.0.17"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/admin_audit_trail-1.0.16.zip",
-                "reference": "1.0.16",
-                "shasum": "c08e8bbb8c160ca8b9837f2605054f7b6eab5ad9"
+                "url": "https://ftp.drupal.org/files/projects/admin_audit_trail-1.0.17.zip",
+                "reference": "1.0.17",
+                "shasum": "026f49d8eb289f696943f42340863c429de22abb"
             },
             "require": {
                 "drupal/core": "^10.6 || ^11.4 || ^12.0"
@@ -1604,8 +1604,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.0.16",
-                    "datestamp": "1797988189",
+                    "version": "1.0.17",
+                    "datestamp": "1798071831",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -1645,7 +1645,7 @@
                 "source": "http://cgit.drupalcode.org/admin_audit_trail",
                 "issues": "https://www.drupal.org/project/issues/admin_audit_trail"
             },
-            "published-time": "2026-12-23T01:09:28+00:00"
+            "published-time": "2026-12-24T00:23:31+00:00"
         },
         {
             "name": "drupal/ai",
@@ -3148,17 +3148,17 @@
         },
         {
             "name": "drupal/csp",
-            "version": "2.3.0",
+            "version": "2.3.1",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/csp.git",
-                "reference": "2.3.0"
+                "reference": "2.3.1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/csp-2.3.0.zip",
-                "reference": "2.3.0",
-                "shasum": "e66f90d1f7ddfa1b5f8296f81866f9cb457fe92c"
+                "url": "https://ftp.drupal.org/files/projects/csp-2.3.1.zip",
+                "reference": "2.3.1",
+                "shasum": "c28390196f28fd847e7857cf7c8b7115f1704089"
             },
             "require": {
                 "drupal/core": "^11.2 || ^12"
@@ -3166,8 +3166,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "2.3.0",
-                    "datestamp": "1795126727",
+                    "version": "2.3.1",
+                    "datestamp": "1797981847",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -3194,7 +3194,7 @@
                 "source": "https://git.drupalcode.org/project/csp",
                 "issues": "https://www.drupal.org/project/issues/csp"
             },
-            "published-time": "2026-11-17T05:34:43+00:00"
+            "published-time": "2026-12-22T23:23:46+00:00"
         },
         {
             "name": "drupal/ctools",
@@ -4349,17 +4349,17 @@
         },
         {
             "name": "drupal/gin",
-            "version": "5.0.17",
+            "version": "5.0.18",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/gin.git",
-                "reference": "5.0.17"
+                "reference": "5.0.18"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/gin-5.0.17.zip",
-                "reference": "5.0.17",
-                "shasum": "6d9f03e1f0121a99f788442a07fc922102c26688"
+                "url": "https://ftp.drupal.org/files/projects/gin-5.0.18.zip",
+                "reference": "5.0.18",
+                "shasum": "1ac62c6d6048f0fd33452b5aec5e6c4520ff037c"
             },
             "require": {
                 "drupal/core": "^11.2"
@@ -4370,8 +4370,8 @@
             "type": "drupal-theme",
             "extra": {
                 "drupal": {
-                    "version": "5.0.17",
-                    "datestamp": "1797855757",
+                    "version": "5.0.18",
+                    "datestamp": "1798018547",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -4417,7 +4417,7 @@
                     "url": "https://paypal.me/saschaeggi"
                 }
             ],
-            "published-time": "2026-12-21T12:22:16+00:00"
+            "published-time": "2026-12-23T09:35:27+00:00"
         },
         {
             "name": "drupal/google_tag",
@@ -5583,17 +5583,17 @@
         },
         {
             "name": "drupal/photoswipe",
-            "version": "5.0.15",
+            "version": "5.0.16",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/photoswipe.git",
-                "reference": "5.0.15"
+                "reference": "5.0.16"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/photoswipe-5.0.15.zip",
-                "reference": "5.0.15",
-                "shasum": "a9dd479d240fc83c722cd0c3fb5da936503f183f"
+                "url": "https://ftp.drupal.org/files/projects/photoswipe-5.0.16.zip",
+                "reference": "5.0.16",
+                "shasum": "dc335b0de726f9b1484f73fb8a288500305f8502"
             },
             "require": {
                 "drupal/core": "^10.3 || ^11"
@@ -5612,8 +5612,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "5.0.15",
-                    "datestamp": "1795105384",
+                    "version": "5.0.16",
+                    "datestamp": "1797954409",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -5663,7 +5663,7 @@
                 "source": "http://cgit.drupalcode.org/photoswipe",
                 "issues": "https://www.drupal.org/project/issues/photoswipe"
             },
-            "published-time": "2026-11-19T16:22:43+00:00"
+            "published-time": "2026-12-22T15:46:28+00:00"
         },
         {
             "name": "drupal/preview_link",
@@ -7153,17 +7153,17 @@
         },
         {
             "name": "drupal/views_bulk_operations",
-            "version": "4.4.11",
+            "version": "4.4.12",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/views_bulk_operations.git",
-                "reference": "4.4.11"
+                "reference": "4.4.12"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/views_bulk_operations-4.4.11.zip",
-                "reference": "4.4.11",
-                "shasum": "acd93b861d09a0480af6dbc1ff4579ca86810f54"
+                "url": "https://ftp.drupal.org/files/projects/views_bulk_operations-4.4.12.zip",
+                "reference": "4.4.12",
+                "shasum": "74d4d1d3ee58d13b2295e96cbf5afa1d5a97b2ab"
             },
             "require": {
                 "drupal/core": "^10.3 || ^11"
@@ -7183,8 +7183,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "4.4.11",
-                    "datestamp": "1797412418",
+                    "version": "4.4.12",
+                    "datestamp": "1798103095",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -7220,7 +7220,7 @@
                 "issues": "https://www.drupal.org/project/issues/views_bulk_operations?version=any_4.",
                 "docs": "https://www.drupal.org/docs/contributed-modules/views-bulk-operations-vbo"
             },
-            "published-time": "2026-12-16T09:13:18+00:00"
+            "published-time": "2026-12-24T09:04:34+00:00"
         },
         {
             "name": "drupal/webform",
@@ -8645,16 +8645,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.11.1",
+            "version": "2.11.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "8e4f42619bc20a38add5d6b901420d5fea19b98d"
+                "reference": "e1721303431039810a04f0adab57fa1f84524bd7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/8e4f42619bc20a38add5d6b901420d5fea19b98d",
-                "reference": "8e4f42619bc20a38add5d6b901420d5fea19b98d",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/e1721303431039810a04f0adab57fa1f84524bd7",
+                "reference": "e1721303431039810a04f0adab57fa1f84524bd7",
                 "shasum": ""
             },
             "require": {
@@ -8744,8 +8744,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-22T01:44:06+00:00",
-            "published-time": "2026-12-22T01:50:10+00:00"
+            "time": "2026-12-23T22:35:43+00:00",
+            "published-time": "2026-12-23T22:37:23+00:00"
         },
         {
             "name": "league/config",
@@ -10086,20 +10086,20 @@
         },
         {
             "name": "php-http/discovery",
-            "version": "1.21.0",
+            "version": "1.22.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/discovery.git",
-                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6"
+                "reference": "8fdd81fe05de32d28b33391771124a6080f6b8ce"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/discovery/zipball/ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
-                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
+                "url": "https://api.github.com/repos/php-http/discovery/zipball/8fdd81fe05de32d28b33391771124a6080f6b8ce",
+                "reference": "8fdd81fe05de32d28b33391771124a6080f6b8ce",
                 "shasum": ""
             },
             "require": {
-                "composer-plugin-api": "^1.0|^2.0",
+                "composer-plugin-api": "^1.0 || ^2.2",
                 "php": "^7.1 || ^8.0"
             },
             "conflict": {
@@ -10114,11 +10114,9 @@
                 "psr/http-message-implementation": "*"
             },
             "require-dev": {
-                "composer/composer": "^1.0.2|^2.0",
+                "composer/composer": "^2.2.27",
                 "php-http/httplug": "^1.0 || ^2.0",
                 "php-http/message-factory": "^1.0",
-                "phpspec/phpspec": "^5.1 || ^6.1 || ^7.3 || ^8.0",
-                "sebastian/comparator": "^3.0.5 || ^4.0.8",
                 "symfony/phpunit-bridge": "^6.4.4 || ^7.0.1 || ^8.0"
             },
             "type": "composer-plugin",
@@ -10158,10 +10156,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/discovery/issues",
-                "source": "https://github.com/php-http/discovery/tree/1.21.0"
+                "source": "https://github.com/php-http/discovery/tree/1.22.0"
             },
-            "time": "2026-11-29T13:21:59+00:00",
-            "published-time": "2026-11-29T13:22:22+00:00"
+            "time": "2026-12-22T15:19:57+00:00",
+            "published-time": "2026-12-22T15:21:17+00:00"
         },
         {
             "name": "php-http/multipart-stream-builder",
@@ -16242,7 +16240,7 @@
                 "sebastian/diff": "^5 || ^6 || ^7"
             },
             "require-dev": {
-                "drupal/harbour_content": "*",
+                "drupal/harbour_content-harbour_content": "*",
                 "drupal/paragraphs": "^1.18"
             },
             "type": "drupal-module",
