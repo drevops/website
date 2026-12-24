@@ -66,7 +66,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - reached by: P1
 - input: webform and contact form fields, login credentials, password reset requests
 - invariants:
-  - I3 A reCAPTCHA v3 captcha point covers `webform_submission_contact_form`, `contact_message_personal_form`, `user_login_form`, `user_pass` and `user_register_form`. Enforced: `config/default/captcha.captcha_point.*.yml`.
+  - I3 A reCAPTCHA v3 captcha point covers `webform_submission_contact_form`, `user_login_form` and `user_pass`. Drupal rejects a token issued for another hostname. The points for `user_register_form` and `contact_message_personal_form` are disabled, because only accounts with `administer users` reach those forms. Enforced: `config/default/captcha.captcha_point.*.yml`, `config/default/recaptcha_v3.settings.yml` `verify_hostname`, `config/default/user.role.*.yml`, pinned by `CaptchaConfigTest`.
   - I4 Only administrators create accounts. Enforced: `config/default/user.settings.yml` `register: admin_only`.
   - I5 When `DRUPAL_USER_PATH` is set, every `/user` route moves to that prefix and `/user/login` returns 404. Enforced: `web/sites/default/includes/modules/settings.rename_admin_paths.php`.
   - I39 The sample webforms `civictheme_enquiry` and `civictheme_feedback` are closed and have no page. Enforced: `config/default/webform.webform.civictheme_*.yml` `status`, `settings.page`, pinned by `PublicAccessConfigTest`.
