@@ -18,7 +18,7 @@ use Drupal\image\Plugin\Field\FieldType\ImageItem;
 use Drupal\schema_metatag\SchemaMetatagManager;
 
 /**
- * Fills in the image and text a page carries when it is shared.
+ * Sets the image and text of the social tags on a page.
  */
 final class MetatagsAlterHook {
 
@@ -45,9 +45,8 @@ final class MetatagsAlterHook {
   protected function mirrorSocialText(array &$metatags): void {
     // Metatag reads the entity and bundle defaults only on an ordinary entity
     // route: on the front page, 403 and 404 it stops after the global and
-    // special defaults, so a description configured per bundle never reaches
-    // those pages. Deriving the social text from the tags that are always
-    // resolved covers them, and leaves one place to change the wording.
+    // special defaults, so those pages have no per-bundle description. The
+    // social text is derived from the tags that are always resolved.
     $sources = [
       'og_title' => 'title',
       'og_description' => 'description',
@@ -67,8 +66,7 @@ final class MetatagsAlterHook {
    */
   protected function setSocialImage(array &$metatags, ?ContentEntityInterface $entity): void {
     // An image already in the set was chosen by hand on the entity. Its
-    // dimensions and alt text describe a file this code never saw, so neither
-    // is asserted alongside it.
+    // dimensions and alt text are unknown here, so neither tag is set.
     if (empty($metatags['og_image'])) {
       $image = $this->socialImage($entity);
 
@@ -86,10 +84,8 @@ final class MetatagsAlterHook {
       }
     }
 
-    // Structured data takes the same image, so an article that fell back to
-    // the site-wide one is not left describing an image it does not have. The
-    // type guard keeps this to pages already carrying Article markup, which is
-    // the only group the tag belongs to.
+    // Structured data uses the same image, including the site-wide fallback.
+    // The tag belongs to the Article group only, so other pages are skipped.
     if (!empty($metatags['schema_article_type']) && empty($metatags['schema_article_image']) && class_exists(SchemaMetatagManager::class)) {
       $metatags['schema_article_image'] = SchemaMetatagManager::serialize([
         '@type' => 'ImageObject',
@@ -137,8 +133,7 @@ final class MetatagsAlterHook {
 
     $values = $item->getValue();
 
-    // Reading the dimensions back from the style keeps them true to whatever
-    // the effects actually do, so the tags cannot drift from the style config.
+    // Read the dimensions from the style, so the tags match its effects.
     $dimensions = ['width' => $values['width'] ?? NULL, 'height' => $values['height'] ?? NULL];
     $style->transformDimensions($dimensions, $uri);
 
@@ -162,8 +157,7 @@ final class MetatagsAlterHook {
     // Absolute, because the structured data tags render their value verbatim:
     // only the Open Graph and Twitter tags declare 'absolute_url' and get a
     // host prepended for them, and schema.org will not accept a relative URL.
-    // The dimensions are stated rather than measured, so they must be kept in
-    // step with the file itself if it is ever replaced.
+    // The dimensions are hardcoded, so update them when the file is replaced.
     return [
       'url' => Url::fromUri('base:' . $path . '/assets/social-share.jpg', ['absolute' => TRUE])->toString(),
       'alt' => (string) $this->configFactory->get('system.site')->get('name'),

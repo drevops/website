@@ -31,22 +31,12 @@ class TwigValidatorRuleInfoAlterHookTest extends DoBaseKernelTestBase {
   ];
 
   /**
-   * Tests that the function rule allows the image dimensions function.
+   * Tests that the validator accepts the image dimensions function.
    */
-  public function testFunctionRuleAllowsImageDimensions(): void {
-    // Act.
-    $rule = $this->container->get('plugin.manager.twig_validator_rule')->createInstance('function');
-
-    // Assert.
-    $this->assertInstanceOf(TwigValidatorRuleInterface::class, $rule);
-    $this->assertContains(ImageDimensionsExtension::FUNCTION_NAME, $rule->getNameAllow());
-  }
-
-  /**
-   * Tests that a template calling the image dimensions function validates.
-   */
-  public function testTemplateCallingImageDimensionsValidates(): void {
+  public function testImageDimensionsFunctionIsAccepted(): void {
     // Prepare.
+    $rule = $this->container->get('plugin.manager.twig_validator_rule')->createInstance('function');
+    $this->assertInstanceOf(TwigValidatorRuleInterface::class, $rule);
     $validator = $this->container->get('sdc_devel.twig_validator');
     $this->assertInstanceOf(TwigValidator::class, $validator);
 
@@ -54,6 +44,7 @@ class TwigValidatorRuleInfoAlterHookTest extends DoBaseKernelTestBase {
     $validator->validateSource(sprintf("{{ %s('/image.png').width }}", ImageDimensionsExtension::FUNCTION_NAME));
 
     // Assert.
+    $this->assertContains(ImageDimensionsExtension::FUNCTION_NAME, $rule->getNameAllow());
     $messages = array_map(static fn(ValidatorMessage $message): string => (string) $message->message(), $validator->getMessages());
     $this->assertSame([], $messages);
   }

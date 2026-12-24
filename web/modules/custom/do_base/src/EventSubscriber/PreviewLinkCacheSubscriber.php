@@ -14,11 +14,9 @@ use Symfony\Component\Routing\Route;
 /**
  * Keeps preview link responses out of every cache.
  *
- * A preview link shows unpublished content to whoever holds its token, and that
- * token can expire or be regenerated at any moment. Any stored copy outlives
- * it: a shared cache would go on serving the content to whoever asks for that
- * URL, and a browser cache would surface it from history once the token had
- * stopped working.
+ * A preview link shows unpublished content to anyone holding its token, and the
+ * token can expire or be regenerated at any time. A copy in a shared or browser
+ * cache would still show the content after the token stops working.
  */
 final class PreviewLinkCacheSubscriber implements EventSubscriberInterface {
 
@@ -45,9 +43,9 @@ final class PreviewLinkCacheSubscriber implements EventSubscriberInterface {
     // the page.
     $this->killSwitch->trigger();
 
-    // Rendering the page starts a session, which on its own only earns the
-    // response 'private'. That bars shared caches but still lets the
-    // recipient's own browser keep a copy, so ask for no storage at all.
+    // Rendering the page starts a session, which only marks the response as
+    // 'private'. A browser can still store a private response, so 'no-store'
+    // is set as well.
     $event->getResponse()->headers->set('Cache-Control', 'no-store');
   }
 

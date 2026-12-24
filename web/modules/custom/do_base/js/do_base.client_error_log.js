@@ -59,8 +59,7 @@
       url: cut(window.location.href, fieldLength),
     };
 
-    // A failed report is dropped rather than reported, so the logger cannot
-    // feed on its own errors.
+    // Drop a failed report, so the logger never reports its own errors.
     csrfToken()
       .then(function send(token) {
         return fetch(Drupal.url('client-error-log'), {

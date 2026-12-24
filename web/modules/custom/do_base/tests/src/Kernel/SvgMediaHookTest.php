@@ -11,7 +11,6 @@ use Drupal\file\FileInterface;
 use Drupal\media\Entity\Media;
 use Drupal\media\Entity\MediaType;
 use Drupal\media\MediaInterface;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -64,116 +63,68 @@ class SvgMediaHookTest extends DoBaseKernelTestBase {
   }
 
   /**
-   * Tests which files a media item uses as its own thumbnail.
-   *
-   * @param string $extension
-   *   Extension of the source file.
-   * @param bool $is_own_thumbnail
-   *   Whether the source file is expected to be the thumbnail.
+   * Tests which file a media item uses as its thumbnail.
    */
-  #[DataProvider('dataProviderThumbnail')]
-  public function testThumbnail(string $extension, bool $is_own_thumbnail): void {
-    // Prepare.
-    $file = $this->createSourceFile($extension);
+  public function testThumbnail(): void {
+    $cases = [
+      'an SVG is its own thumbnail' => ['svg', TRUE],
+      'a text file gets a placeholder' => ['txt', FALSE],
+    ];
 
-    // Act.
-    $media = $this->createMedia($file);
+    foreach ($cases as $label => [$extension, $is_own_thumbnail]) {
+      $file = $this->createSourceFile($extension);
+      $thumbnail = $this->createMedia($file)->get('thumbnail')->entity;
 
-    // Assert.
-    $thumbnail = $media->get('thumbnail')->entity;
-    $this->assertInstanceOf(FileInterface::class, $thumbnail);
-    $this->assertSame($is_own_thumbnail, $thumbnail->getFileUri() === $file->getFileUri());
-  }
+      $this->assertInstanceOf(FileInterface::class, $thumbnail, $label);
+      $this->assertSame($is_own_thumbnail, $thumbnail->getFileUri() === $file->getFileUri(), $label);
+    }
 
-  /**
-   * Data provider for testThumbnail.
-   */
-  public static function dataProviderThumbnail(): \Iterator {
-    yield 'an SVG' => ['svg', TRUE];
-    yield 'a text file' => ['txt', FALSE];
-  }
-
-  /**
-   * Tests that a placeholder thumbnail is replaced when the item is saved.
-   */
-  public function testPlaceholderThumbnailIsReplacedOnSave(): void {
-    // Prepare.
+    // A placeholder thumbnail is replaced when the item is saved.
     $file = $this->createSourceFile('svg');
     $media = $this->createMedia($file);
-    $placeholder = $this->createSourceFile('png');
-    $media->set('thumbnail', ['target_id' => $placeholder->id()]);
-
-    // Act.
+    $media->set('thumbnail', ['target_id' => $this->createSourceFile('png')->id()]);
     $media->save();
 
-    // Assert.
     $this->assertSame($file->id(), $media->get('thumbnail')->target_id);
   }
 
   /**
    * Tests how a thumbnail renders through an image style.
-   *
-   * @param string $extension
-   *   Extension of the source file.
-   * @param bool $is_styled
-   *   Whether the image is expected to render through the image style.
    */
-  #[DataProvider('dataProviderThumbnailRendering')]
-  public function testThumbnailRendering(string $extension, bool $is_styled): void {
-    // Prepare.
-    $media = $this->createMedia($this->createSourceFile($extension));
-    $build = $media->get('thumbnail')->view(['type' => 'image', 'settings' => ['image_style' => 'thumbnail']]);
+  public function testThumbnailRendering(): void {
+    $cases = [
+      'an SVG renders the original file' => ['svg', FALSE],
+      'a placeholder renders through the style' => ['txt', TRUE],
+    ];
 
-    // Act.
-    $markup = (string) $this->container->get('renderer')->renderInIsolation($build);
+    foreach ($cases as $label => [$extension, $is_styled]) {
+      $markup = $this->renderThumbnail($this->createSourceFile($extension));
 
-    // Assert.
-    $this->assertStringContainsString('<img', $markup);
-    $this->assertSame($is_styled, str_contains($markup, '/styles/thumbnail/'));
+      $this->assertStringContainsString('<img', $markup, $label);
+      $this->assertSame($is_styled, str_contains($markup, '/styles/thumbnail/'), $label);
+    }
+
+    // An SVG rendered without its style is sized by the style.
+    $sizes = [
+      'a wide SVG scales to the style width' => ['0 0 1600 700', 'width="100" height="44"'],
+      'a square SVG scales to the style box' => ['0 0 588 588', 'width="100" height="100"'],
+      'a small SVG is not upscaled' => ['0 0 16 16', 'width="16" height="16"'],
+    ];
+
+    foreach ($sizes as $label => [$viewbox, $expected]) {
+      $this->assertStringContainsString($expected, $this->renderThumbnail($this->createSourceFile('svg', $viewbox)), $label);
+    }
+
+    $this->assertStringNotContainsString('width=', $this->renderThumbnail($this->createSourceFile('svg', '')), 'an SVG without a viewBox gets no size');
   }
 
   /**
-   * Data provider for testThumbnailRendering.
+   * Renders the thumbnail of a new media item through the thumbnail style.
    */
-  public static function dataProviderThumbnailRendering(): \Iterator {
-    yield 'an SVG renders the original file' => ['svg', FALSE];
-    yield 'a placeholder renders through the style' => ['txt', TRUE];
-  }
-
-  /**
-   * Tests that an SVG rendered without its style is sized by the style.
-   *
-   * @param string $viewbox
-   *   The 'viewBox' the SVG declares, or an empty string for none.
-   * @param string|null $expected
-   *   The expected width and height attributes, or NULL for none.
-   */
-  #[DataProvider('dataProviderSvgSize')]
-  public function testSvgSize(string $viewbox, ?string $expected): void {
-    // Prepare.
-    $file = $this->createSourceFile('svg', $viewbox);
+  protected function renderThumbnail(FileInterface $file): string {
     $build = $this->createMedia($file)->get('thumbnail')->view(['type' => 'image', 'settings' => ['image_style' => 'thumbnail']]);
 
-    // Act.
-    $markup = (string) $this->container->get('renderer')->renderInIsolation($build);
-
-    // Assert.
-    if ($expected === NULL) {
-      $this->assertStringNotContainsString('width=', $markup);
-    }
-    else {
-      $this->assertStringContainsString($expected, $markup);
-    }
-  }
-
-  /**
-   * Data provider for testSvgSize.
-   */
-  public static function dataProviderSvgSize(): \Iterator {
-    yield 'a wide SVG scales to the style width' => ['0 0 1600 700', 'width="100" height="44"'];
-    yield 'a square SVG scales to the style box' => ['0 0 588 588', 'width="100" height="100"'];
-    yield 'a small SVG is not upscaled' => ['0 0 16 16', 'width="16" height="16"'];
-    yield 'an SVG without a viewBox gets no size' => ['', NULL];
+    return (string) $this->container->get('renderer')->renderInIsolation($build);
   }
 
   /**

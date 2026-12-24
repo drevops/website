@@ -44,20 +44,17 @@ final class EntityPresaveHook {
       }
     }
 
-    // Slug removed — delete alias.
     if (empty($new_slug) && !empty($old_slug)) {
       $this->deleteAliasForSlug($old_slug);
       return;
     }
 
-    // No slug — nothing to do.
     if (empty($new_slug)) {
       // @codeCoverageIgnoreStart
       return;
       // @codeCoverageIgnoreEnd
     }
 
-    // Check for duplicate slug on another paragraph.
     if ($this->isDuplicateSlug($new_slug, $entity)) {
       $this->messenger->addWarning($this->t('Feed slug "%slug" is already used by another automated list. The feed alias was not created.', ['%slug' => $new_slug]));
       return;
@@ -66,15 +63,14 @@ final class EntityPresaveHook {
     $new_internal = '/' . $this->feedUrlBuilder->buildInternalPath($entity);
     $new_alias = $this->feedUrlBuilder->buildAliasPath($entity);
 
-    // Check if anything changed.
     if (!$entity->isNew() && $new_slug === $old_slug) {
       $old_internal = NULL;
       $original = $entity->getOriginal() ?? NULL;
       if ($original instanceof AutomatedList) {
         $old_internal = '/' . $this->feedUrlBuilder->buildInternalPath($original);
       }
-      // Only skip if the alias already exists — it may be missing if the
-      // module was installed after the paragraph was first saved.
+      // The alias can be missing when the module was installed after the
+      // paragraph was first saved.
       if ($old_internal === $new_internal) {
         $alias_storage = $this->entityTypeManager->getStorage('path_alias');
         $existing = $alias_storage->loadByProperties(['alias' => $new_alias]);
@@ -84,14 +80,12 @@ final class EntityPresaveHook {
       }
     }
 
-    // Slug changed — remove old alias.
     if (!empty($old_slug) && $old_slug !== $new_slug) {
       $this->deleteAliasForSlug($old_slug);
     }
 
     $alias_storage = $this->entityTypeManager->getStorage('path_alias');
 
-    // Look for existing alias with this alias path.
     $existing = $alias_storage->loadByProperties(['alias' => $new_alias]);
 
     if (!empty($existing)) {

@@ -9,7 +9,6 @@ use Drupal\do_base\Hook\SvgFileHook;
 use Drupal\file\Entity\File;
 use Drupal\file\FileInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -44,46 +43,28 @@ class SvgFileHookTest extends DoBaseKernelTestBase {
   }
 
   /**
-   * Tests that a new SVG file is rewritten without its script.
+   * Tests what saving a file does to its content.
    */
-  public function testNewSvgIsSanitized(): void {
-    // Act.
+  public function testSave(): void {
+    // A new SVG file is rewritten without its script.
     $file = $this->saveFile('svg', self::UNSAFE_SVG);
-
-    // Assert.
     $markup = (string) file_get_contents($file->getFileUri());
     $this->assertStringContainsString('<rect', $markup);
     $this->assertStringContainsString('viewBox="0 0 16 16"', $markup);
     $this->assertStringNotContainsString('<script', $markup);
     $this->assertStringNotContainsString('onload', $markup);
     $this->assertSame(strlen($markup), (int) $file->getSize());
-  }
 
-  /**
-   * Tests that an unparseable SVG saved without validation is emptied.
-   */
-  public function testUnparseableSvgIsEmptied(): void {
-    // Act.
+    // An unparseable SVG saved without validation is emptied.
     $file = $this->saveFile('svg', '<svg><script>alert(1)</script');
-
-    // Assert.
     $this->assertSame('', file_get_contents($file->getFileUri()));
     $this->assertSame(0, (int) $file->getSize());
-  }
 
-  /**
-   * Tests that files other than SVG and saved SVG files are left alone.
-   */
-  public function testOtherFilesAreUntouched(): void {
-    // Prepare.
+    // Files other than SVG and saved SVG files are left alone.
     $text = $this->saveFile('txt', '<script>alert(1)</script>');
     $svg = $this->saveFile('svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
     file_put_contents($svg->getFileUri(), self::UNSAFE_SVG);
-
-    // Act.
     $svg->save();
-
-    // Assert.
     $this->assertSame('<script>alert(1)</script>', file_get_contents($text->getFileUri()));
     $this->assertSame(self::UNSAFE_SVG, file_get_contents($svg->getFileUri()));
   }
@@ -91,32 +72,28 @@ class SvgFileHookTest extends DoBaseKernelTestBase {
   /**
    * Tests which uploads the file validator rejects.
    */
-  #[DataProvider('dataProviderValidation')]
-  public function testValidation(string $extension, string $markup, int $expected_violations): void {
-    // Prepare.
-    $uri = 'public://upload.' . $extension;
-    file_put_contents($uri, $markup);
-    $file = File::create(['uri' => $uri, 'filename' => 'upload.' . $extension]);
+  public function testValidation(): void {
+    /** @var array<string, array{string, string, int}> $cases */
+    $cases = [
+      'valid SVG with script' => ['svg', self::UNSAFE_SVG, 0],
+      'broken SVG' => ['svg', '<svg><rect', 1],
+      'text named as SVG' => ['svg', 'not an image', 1],
+      'text file' => ['txt', 'not an image', 0],
+    ];
 
-    // Act.
-    $violations = $this->container->get('file.validator')->validate($file, []);
+    foreach ($cases as $label => [$extension, $markup, $expected_violations]) {
+      $uri = 'public://upload.' . $extension;
+      file_put_contents($uri, $markup);
+      $file = File::create(['uri' => $uri, 'filename' => 'upload.' . $extension]);
 
-    // Assert.
-    $this->assertCount($expected_violations, $violations);
+      $violations = $this->container->get('file.validator')->validate($file, []);
 
-    if ($expected_violations > 0) {
-      $this->assertStringContainsString('is not a valid SVG image', (string) $violations->get(0)->getMessage());
+      $this->assertCount($expected_violations, $violations, $label);
+
+      if ($expected_violations > 0) {
+        $this->assertStringContainsString('is not a valid SVG image', (string) $violations->get(0)->getMessage(), $label);
+      }
     }
-  }
-
-  /**
-   * Data provider for testValidation().
-   */
-  public static function dataProviderValidation(): \Iterator {
-    yield 'valid SVG with script' => ['svg', self::UNSAFE_SVG, 0];
-    yield 'broken SVG' => ['svg', '<svg><rect', 1];
-    yield 'text named as SVG' => ['svg', 'not an image', 1];
-    yield 'text file' => ['txt', 'not an image', 0];
   }
 
   /**

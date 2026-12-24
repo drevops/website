@@ -85,7 +85,6 @@ function _drevops_banner_apply_image_styles(array &$variables, BannerFieldInterf
     return;
   }
 
-  // Style names stay literal arguments, so ImageStyleConfigTest can scan them.
   $variables['featured_image'] = $type === 'card'
     ? civictheme_media_image_get_variables($featured, 'banner_card')
     : civictheme_media_image_get_variables($featured, 'banner_featured');

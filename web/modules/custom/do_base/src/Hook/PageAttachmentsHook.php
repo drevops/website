@@ -23,7 +23,7 @@ use Drupal\image\ImageStyleInterface;
 final class PageAttachmentsHook {
 
   /**
-   * Image style the banner paints its background with.
+   * Image style of the banner background.
    */
   private const string IMAGE_STYLE = 'banner_background';
 
@@ -71,7 +71,7 @@ final class PageAttachmentsHook {
    * Removes the generator meta tag core attaches to every page.
    *
    * The tag names the platform and its major version, which helps automated
-   * scanners pick targets and tells a visitor nothing.
+   * scanners pick targets and has no use for a visitor.
    */
   protected function removeGeneratorTag(array &$attachments): void {
     $head = $attachments['#attached']['html_head'] ?? [];
@@ -86,7 +86,7 @@ final class PageAttachmentsHook {
   /**
    * Preloads the banner background image.
    *
-   * The banner paints its background from CSS, so the browser cannot discover
+   * The banner background is set in CSS, so the browser cannot discover
    * the file until the stylesheet has been fetched and parsed.
    */
   protected function attachBannerPreload(array &$attachments): void {
@@ -224,7 +224,7 @@ final class PageAttachmentsHook {
   }
 
   /**
-   * Attaches a CSP nonce so core's inline scripts survive a strict policy.
+   * Attaches a CSP nonce so a strict policy admits core's inline scripts.
    */
   protected function attachCspNonce(array &$attachments): void {
     // The 'unsafe-inline' fallback is only used by browsers without CSP3 nonce

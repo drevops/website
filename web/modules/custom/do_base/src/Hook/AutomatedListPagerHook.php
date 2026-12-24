@@ -17,18 +17,17 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *
  * Views namespaces the page a pager is on by its element id, and the automated
  * list view carries a single id for every instance placed through the
- * paragraph. Handing each instance its own id puts them in separate slots of
- * the 'page' query parameter, which is what lets one advance without moving
- * the others.
+ * paragraph. An id per instance puts each one in a separate slot of the 'page'
+ * query parameter, so 1 list can advance without changing the others.
  */
 final class AutomatedListPagerHook {
 
   /**
    * Upper bound on the slots restored from the 'page' query parameter.
    *
-   * The parameter is user input and every slot restored from it widens each
-   * pager URL on the page, so a hand-written one cannot be allowed to set the
-   * width. No page carries anywhere near this many lists.
+   * The parameter is user input, and every slot restored from it lengthens each
+   * pager URL on the page, so the number of slots is capped. No page has this
+   * many lists.
    */
   private const int MAX_RESTORED_PAGERS = 64;
 
@@ -62,8 +61,8 @@ final class AutomatedListPagerHook {
 
     $pager = $view->display_handler->getPlugin('pager');
 
-    // A list showing a fixed number of items has no pager to keep apart, and
-    // an id spent on it would leave a dead slot in every URL on the page.
+    // A list showing a fixed number of items has no pager, so an id for it
+    // would add an unused slot to every URL on the page.
     if (!$pager instanceof PagerPluginBase || !$pager->usePager()) {
       return;
     }
@@ -73,8 +72,8 @@ final class AutomatedListPagerHook {
     $id = $this->allocate($this->listKey($view));
 
     // A display builds its pager plugin once and never rebuilds it from its
-    // options, so the id has to reach the instance the view will run with.
-    // The display's own copy is moved with it to keep the two in step.
+    // options, so the id is set on the instance the view runs with. The
+    // display's own copy is set to the same value.
     $pager->options['id'] = $id;
     $options['options']['id'] = $id;
 
@@ -82,13 +81,12 @@ final class AutomatedListPagerHook {
   }
 
   /**
-   * Puts the pages the request already carries back onto the pager manager.
+   * Restores the pages in the current request to the pager manager.
    *
-   * A pager link lists a page for every element the manager knows about at the
-   * moment it is built, and each list registers its element only once its own
-   * turn to run comes around. Without this, the list that runs first would
-   * write links naming only its own element, and following one of them would
-   * send every later list back to its first page.
+   * A pager link lists a page for every element registered when the link is
+   * built, and each list registers its element only when it runs. Without this,
+   * the links of the first list name only its own element, so following one
+   * resets every later list to its first page.
    */
   protected function restoreRequestedPages(): void {
     $parameter = $this->requestStack->getCurrentRequest()?->query->all()['page'] ?? NULL;
@@ -123,8 +121,8 @@ final class AutomatedListPagerHook {
     $request = $this->requestStack->getCurrentRequest();
 
     // Ids only have to be unique among the lists rendered together, and the
-    // service outlives the request that asked for them, so the sequence starts
-    // again whenever the request does.
+    // service can outlive a request, so the sequence restarts with each
+    // request.
     if ($request !== $this->request) {
       $this->request = $request;
       $this->allocated = [];
