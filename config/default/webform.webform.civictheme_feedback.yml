@@ -4,9 +4,9 @@ status: closed
 dependencies: {  }
 _core:
   default_config_hash: pTZpdwYQi0NWM0g4XP2_ZHa_2e-dgVM7bLlk9FM2rgs
+weight: 0
 open: null
 close: null
-weight: 0
 uid: 1
 template: false
 archive: false
