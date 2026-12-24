@@ -125,9 +125,9 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - sinks: the `Content-Security-Policy` header; inline scripts added to pages
 
 ### S8 Runtime settings, containers and dependencies
-- paths: `web/sites/default/**`, `docker-compose.yml`, `.docker/**`, `.lagoon.yml`, `scripts/**`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `patches/**`, `config/default/cloudflare.settings.yml`
+- paths: `web/sites/default/**`, `docker-compose.yml`, `.docker/**`, `.lagoon.yml`, `scripts/**`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `patches/**`, `patches.lock.json`, `config/default/cloudflare.settings.yml`
 - reached by: P6, P7, P9
-- input: environment variables (`DRUPAL_SHIELD_*`, `DRUPAL_TRUSTED_HOSTS`, `DRUPAL_USER_PATH`, `DRUPAL_CLAMAV_*`, `DRUPAL_CLOUDFLARE_API_TOKEN`); the Cloudflare zone IDs under `zones`, set by P6 or P7; the Lagoon base and service images, `drevops/docker-wait-for-dependencies`, `clamav/clamav-debian` and `selenium/standalone-chromium`, each pulled by tag and sha256 digest; Composer and npm packages resolved from lock files
+- input: environment variables (`DRUPAL_SHIELD_*`, `DRUPAL_TRUSTED_HOSTS`, `DRUPAL_USER_PATH`, `DRUPAL_CLAMAV_*`, `DRUPAL_CLOUDFLARE_API_TOKEN`); the Cloudflare zone IDs under `zones`, set by P6 or P7; the Lagoon base and service images, `drevops/docker-wait-for-dependencies`, `clamav/clamav-debian` and `selenium/standalone-chromium`, each pulled by tag and sha256 digest; Composer and npm packages resolved from lock files; Composer patches fetched from drupal.org, each pinned by sha256 in `patches.lock.json`
 - invariants:
   - I23 Shield is forced on in every environment other than production, local and CI. Enforced: `web/sites/default/includes/modules/settings.shield.php`.
   - I24 Each host in `DRUPAL_TRUSTED_HOSTS` becomes an anchored, regex-escaped trusted host pattern. Enforced: `web/sites/default/includes/modules/settings.trusted_hosts.php`.

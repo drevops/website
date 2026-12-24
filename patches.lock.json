@@ -1,5 +1,5 @@
 {
-    "_hash": "8c83c78c343866cb3d67a6ace26d49ed4f940303cf047e7dd5f4f0918a75dccb",
+    "_hash": "51a79888deaadd1588f334053e78d8b2cd1d1348e9b97bdc83c938a1c03e0559",
     "patches": {
         "drupal/civictheme": [
             {
@@ -41,6 +41,18 @@
                 "description": "Add a Navigation integration submodule - https://www.drupal.org/project/environment_indicator/issues/3457688",
                 "url": "patches/environment-indicator-navigation.patch",
                 "sha256": "3dc73539c124b5fc12b324d6ac9900be395f8765c17f3ced7281d9c8d3fcf2b5",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ],
+        "drupal/fast_404": [
+            {
+                "package": "drupal/fast_404",
+                "description": "TypeError when constructing ServiceUnavailableHttpException - https://www.drupal.org/project/fast_404/issues/3194034",
+                "url": "https://www.drupal.org/files/issues/2023-08-24/fast_404_3x-3194034-10.patch",
+                "sha256": "32bdbdc77a9f51fc462ee0267a293d1d894d7d6d0c9bc127c2280549c58dba91",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"

@@ -238,6 +238,9 @@
             "drupal/environment_indicator": {
                 "Add a Navigation integration submodule - https://www.drupal.org/project/environment_indicator/issues/3457688": "patches/environment-indicator-navigation.patch"
             },
+            "drupal/fast_404": {
+                "TypeError when constructing ServiceUnavailableHttpException - https://www.drupal.org/project/fast_404/issues/3194034": "https://www.drupal.org/files/issues/2023-08-24/fast_404_3x-3194034-10.patch"
+            },
             "drupal/preview_link": {
                 "Run the canonical rerouter access check first so Drupal 11.5 access short-circuiting does not skip it": "patches/preview-link-rerouter-first.patch"
             },
