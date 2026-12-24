@@ -10,10 +10,6 @@
 
 declare(strict_types=1);
 
-// The wildcard matches the sites of every amazee.io customer. LAGOON_ROUTES
-// already lists this site's own hosts.
-$settings['trusted_host_patterns'] = array_values(array_diff($settings['trusted_host_patterns'], ['^.+\.amazee\.io$']));
-
 $trusted_hosts_value = getenv('DRUPAL_TRUSTED_HOSTS');
 if (!empty($trusted_hosts_value)) {
   $trusted_hosts_domains = array_map(trim(...), explode(',', $trusted_hosts_value));
