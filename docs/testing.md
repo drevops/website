@@ -31,6 +31,7 @@ All PHPUnit tests must follow this structure:
 
 namespace Drupal\Tests\my_module\Unit;
 
+use Drupal\my_module\MyClass;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -50,7 +51,7 @@ class MyClassTest extends UnitTestCase {
     $input = 'test';
 
     // Act.
-    $result = my_function($input);
+    $result = (new MyClass())->doSomething($input);
 
     // Assert.
     $this->assertEquals('expected', $result);
@@ -80,6 +81,8 @@ class MyClassTest extends UnitTestCase {
 Use data providers for testing multiple input/output combinations in Unit tests. Kernel tests loop over cases instead, as described in [Testing services](#testing-services-kernel-tests).
 
 ```php
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
  * Test my function with various inputs.
  */

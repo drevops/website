@@ -82,7 +82,7 @@ class FeedAliasTest extends KernelTestBase {
 
     // Saving the list again keeps 1 alias.
     $this->updateList($id, 'field_c_p_list_feed_slug', 'blog');
-    $this->assertCount(1, $this->aliasPaths('/feed/blog'));
+    $this->assertSame(['/feed/civictheme_page/all/all'], $this->aliasPaths('/feed/blog'));
 
     // Another content type changes the path behind the alias.
     $this->updateList($id, 'field_c_p_list_content_type', 'civictheme_event');
@@ -95,12 +95,12 @@ class FeedAliasTest extends KernelTestBase {
 
     $this->assertCount(0, $this->aliasPaths('/feed/blog'));
     $this->updateList($id, 'field_c_p_list_feed_slug', 'blog');
-    $this->assertCount(1, $this->aliasPaths('/feed/blog'));
+    $this->assertSame(['/feed/civictheme_event/all/all'], $this->aliasPaths('/feed/blog'));
 
     // Another slug replaces the alias.
     $this->updateList($id, 'field_c_p_list_feed_slug', 'articles');
     $this->assertCount(0, $this->aliasPaths('/feed/blog'));
-    $this->assertCount(1, $this->aliasPaths('/feed/articles'));
+    $this->assertSame(['/feed/civictheme_event/all/all'], $this->aliasPaths('/feed/articles'));
 
     // An empty slug deletes the alias.
     $this->updateList($id, 'field_c_p_list_feed_slug', NULL);
