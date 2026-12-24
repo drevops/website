@@ -47,8 +47,7 @@ pass "Installed Devel module."
 
 # Scenarios tagged "@testmode" restrict lists to test content, so the module has
 # to be installed wherever the test suite runs. It is excluded from the exported
-# configuration, which is why it is installed here rather than shipped as
-# installed.
+# configuration, so it is installed here.
 task "Installing Testmode module."
 drush pm:install testmode
 pass "Installed Testmode module."
