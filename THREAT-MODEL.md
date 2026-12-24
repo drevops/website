@@ -122,7 +122,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
   - I21 The New Relic browser scripts carry the nonce of the response they are injected into. Enforced: `web/modules/custom/do_base/src/StackMiddleware/NewRelicBrowserMiddleware.php`.
   - I22 `frame-ancestors 'none'` and `X-Frame-Options: DENY` refuse framing. Enforced: `config/default/csp.settings.yml` `frame-ancestors`, `config/default/seckit.settings.yml`.
   - I33 `script-src` and `script-src-elem` admit `cdnjs.cloudflare.com`, `cdn.jsdelivr.net` and `unpkg.com` by versioned library path only, never as a whole host. Enforced: `config/default/csp.settings.yml` `enforce.directives.script-src.sources`, `web/modules/custom/do_base/src/EventSubscriber/CdnHostPolicySubscriber.php` `onPolicyAlter`.
-- sinks: the `Content-Security-Policy` header; inline scripts added to pages
+- sinks: the `Content-Security-Policy` header; inline scripts added to pages; requests to the Google Analytics hosts that `connect-src` and `img-src` admit
 
 ### S8 Runtime settings, containers and dependencies
 - paths: `web/sites/default/**`, `docker-compose.yml`, `.docker/**`, `.lagoon.yml`, `scripts/**`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `patches/**`, `patches.lock.json`, `config/default/cloudflare.settings.yml`
