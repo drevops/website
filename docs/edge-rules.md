@@ -57,7 +57,7 @@ Measure the traffic a new pattern matches before you block it:
 
 1. In Cloudflare, open the traffic analytics for the `drevops.com` zone.
 2. Filter by the host and the path pattern, over the longest period available.
-3. Check the requests that returned 200, 206 or 304. The rule would block every one of them.
+3. Check the requests that returned 200, 206, 304 or a redirect. The rule would block every one of them.
 4. Copy the current expression, so you can restore it.
 5. Edit the rule, then run the checks in [Verify the rules](#verify-the-rules).
 
