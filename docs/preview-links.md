@@ -34,6 +34,8 @@ Both act on any route flagged `_preview_link_route`, and both cover gaps the mod
 - `PageAttachmentsHook` attaches a `noindex, nofollow` robots tag under the `do_base_preview_link_robots` key, because a preview URL is meant to be pasted into mail and chat clients that follow links.
 - `PreviewLinkCacheSubscriber` sends `Cache-Control: no-store` and trips the page cache kill switch. Left alone the response is `max-age=900, public`, and merely starting a session would only downgrade it to `private` - enough to bar shared caches, but the recipient's own browser could still surface the content from history once the link had expired or been regenerated.
 
+The Google tag container carries a `request_path` condition that skips `/preview-link/*`, because the tag would send the page URL, and the token in it, to Google.
+
 ## Expiry
 
 Expired links are deleted on cron. Expiry is enforced on access, so a link stops working the moment it lapses rather than when cron next runs.

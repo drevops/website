@@ -113,12 +113,12 @@ final class MetatagsAlterHook {
    * Derives a share image from an entity's thumbnail.
    *
    * @return array{url: string, alt: string, width: int, height: int}|null
-   *   The image, or NULL when the entity has no thumbnail that can be derived
-   *   into one.
+   *   The image, or NULL when the entity has no thumbnail that the visitor may
+   *   view and that can be derived into one.
    */
   protected function socialImageFromThumbnail(ContentEntityInterface $entity): ?array {
     $media = $entity instanceof ThumbnailFieldInterface ? $entity->getThumbnail() : NULL;
-    $item = $media instanceof Image ? $media->getImage() : NULL;
+    $item = $media instanceof Image && $media->access('view') ? $media->getImage() : NULL;
 
     if (!$item instanceof ImageItem || !$item->entity instanceof FileInterface) {
       return NULL;

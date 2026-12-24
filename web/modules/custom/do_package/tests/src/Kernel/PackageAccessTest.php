@@ -223,6 +223,32 @@ class PackageAccessTest extends PackageKernelTestBase {
   }
 
   /**
+   * Tests which media a revision query returns to each audience.
+   */
+  #[DataProvider('dataProviderRevisionQuery')]
+  public function testRevisionQuery(string $audience, string $method, bool $expected_package): void {
+    // Prepare.
+    $this->setCurrentUser($this->accounts[$audience]);
+
+    // Act.
+    $ids = $this->container->get('entity_type.manager')->getStorage('media')->getQuery()->{$method}()->accessCheck(TRUE)->execute();
+
+    // Assert.
+    $this->assertContains((string) $this->document->id(), $ids);
+    $this->assertSame($expected_package, in_array((string) $this->package->id(), $ids, TRUE));
+  }
+
+  /**
+   * Data provider for testRevisionQuery().
+   */
+  public static function dataProviderRevisionQuery(): \Iterator {
+    yield 'content api service, latest revisions' => ['content_api', 'latestRevision', TRUE];
+    yield 'content api service, all revisions' => ['content_api', 'allRevisions', TRUE];
+    yield 'anonymous, latest revisions' => ['anonymous', 'latestRevision', FALSE];
+    yield 'anonymous, all revisions' => ['anonymous', 'allRevisions', FALSE];
+  }
+
+  /**
    * Tests which files an entity query returns to each audience.
    */
   #[DataProvider('dataProviderFileEntityQuery')]

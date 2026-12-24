@@ -21,6 +21,7 @@ use Drupal\media\MediaInterface;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
+use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -36,6 +37,8 @@ use Symfony\Component\Routing\Route;
 #[Group('do_base')]
 #[RunTestsInSeparateProcesses]
 class PageAttachmentsTest extends DoBaseKernelTestBase {
+
+  use UserCreationTrait;
 
   /**
    * Machine name of the media type holding banner backgrounds.
@@ -92,6 +95,7 @@ class PageAttachmentsTest extends DoBaseKernelTestBase {
     $this->createImageMediaType();
     $this->createIconMediaType();
     $this->createBannerBackgroundField();
+    $this->setUpCurrentUser([], ['access content', 'view media']);
   }
 
   /**
@@ -255,6 +259,23 @@ class PageAttachmentsTest extends DoBaseKernelTestBase {
 
     // Assert.
     $this->assertArrayNotHasKey('html_head_link', $attachments['#attached']);
+  }
+
+  /**
+   * Tests that an unpublished background is not disclosed by a preload.
+   */
+  public function testUnpublishedBackgroundPreloadsNothing(): void {
+    // Prepare.
+    $media = $this->createImageMedia();
+    $media->setUnpublished()->save();
+    $this->setRoute('entity.node.canonical', ['node' => $this->createPage($media)]);
+
+    // Act.
+    $attachments = $this->attach();
+
+    // Assert.
+    $this->assertArrayNotHasKey('html_head_link', $attachments['#attached']);
+    $this->assertContains('media:' . $media->id(), $attachments['#cache']['tags']);
   }
 
   /**

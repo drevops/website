@@ -12,8 +12,8 @@ services:
     arguments:
       - '@current_user'
       - '@content_moderation.moderation_information'
-  do_content_api.jsonapi_write_gate:
-    class: Drupal\do_content_api\EventSubscriber\JsonApiWriteGateSubscriber
+  do_content_api.jsonapi_gate:
+    class: Drupal\do_content_api\EventSubscriber\JsonApiGateSubscriber
     arguments:
       - '@current_user'
     tags:

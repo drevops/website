@@ -111,12 +111,14 @@ The `docs/` directory contains **what** applies to this project:
 - `docs/analytics.md` - Axel attributes, the Google Analytics events they send and GA4 set-up
 - `docs/csp.md` - The content security policy, its nonce and its derived script hash
 - `docs/security-headers.md` - Security headers and their sources, the renamed login path and the CAA record
+- `docs/edge-rules.md` - Cloudflare rules that block junk requests before they reach the site
 - `docs/related-content.md` - Related-content lists and topic pages
 - `docs/performance.md` - Image styles, self-hosted fonts and layout stability
 - `docs/image-zoom.md` - Zoomable lightbox for images placed in content
 - `docs/broken-links.md` - Daily link checks, the report and the host cron needs
 - `docs/preview-links.md` - sharing unpublished content by link
 - `docs/browser-errors.md` - Logging uncaught browser and Ajax errors from administration pages
+- `docs/audit-trail.md` - Login emails, login history and the record of changes
 - `docs/faqs.md` - Project-specific FAQs
 
 **Always check these files first** to understand project-specific decisions.

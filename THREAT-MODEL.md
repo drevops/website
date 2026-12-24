@@ -3,13 +3,13 @@
 
 ## System
 The DrevOps company website: a Drupal 11 site on the CivicTheme theme, built from the Vortex template, single-tenant and exposed to the internet at `www.drevops.com` (production, branch `main`) and `dev.drevops.com` (development, branch `develop`).
-It runs as Lagoon containers on amazee.io. Cloudflare holds DNS and sits in front of the origin as a proxy and CDN (proxy role assumed). Every non-production environment is provisioned from a copy of the production database, sanitized by `scripts/sanitize.sql` unless skipped.
+It runs as Lagoon containers on amazee.io. Cloudflare holds DNS and sits in front of the origin as a proxy and CDN (proxy role assumed). Custom rules in the Cloudflare zone, set by P7 and described in `docs/edge-rules.md`, block junk requests before the origin. The repository does not enforce them, so no invariant relies on them, and I10 to I13 remain the only controls on private packages. Every non-production environment is provisioned from a copy of the production database, sanitized during provisioning by `drush sql:sanitize` and `scripts/sanitize.sql` while `VORTEX_PROVISION_SANITIZE_DB_SKIP` is `0` in `.env`.
 The `shield` module puts HTTP basic auth in front of every environment except production, local and CI. Production runs with `shield_enable: false`. The repository is public, so secrets and the renamed login path live only in environment variables.
 Editors and administrators work in the Drupal admin UI. An external agent writes content over a key-authenticated JSON:API surface. The DrevOps maintainers operate the site (assumed).
 Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packages, such as `drupal/bundle_class_generator` (`.docker/cli.dockerfile` installs with `--no-dev`), `web/modules/custom/do_generated_content` (sample content; `scripts/provision-20-generated-content.sh` enables it only in `dev`, `ci` and `local` environments that provision a fresh database) and the modules enabled only by the `dev`, `local` and `ci` config splits, such as `devel` (assumed).
 
 ## Principals
-- P1 Anonymous visitor: anyone on the internet. Controls: URLs, query strings, request headers, submissions of the `contact` webform and contact forms, login, password reset and registration forms. Trusted for: nothing beyond `access content`, `access site-wide contact form` and `view media`.
+- P1 Anonymous visitor: anyone on the internet. Controls: URLs, query strings, request headers, submissions of the `contact` webform, login, password reset and registration forms. Trusted for: nothing beyond `access content` and `view media`.
 - P2 Preview link holder: anyone who received a preview URL, with or without an account. Controls: the preview token and the session it binds to. Trusted for: reading the latest revision of 1 node, with its paragraphs and media, until the token expires or is regenerated.
 - P3 Authenticated user without an editorial role: an account an administrator created (registration is admin-only). Controls: browser error reports posted to `/client-error-log`, deletion of own files. Trusted for: logging browser errors.
 - P4 Content API client: an external agent holding the API key of the `do_content_api_service` account. Controls: the `api-key` header, JSON:API documents, subrequests blueprints and their response tokens, uploaded file bytes and filenames. Trusted for: creating, editing and deleting `blog`, `civictheme_alert`, `civictheme_event`, `civictheme_page` and `project` nodes, every editorial transition including publish, viewing, reverting and deleting past revisions of those 5 types, creating images and allow-listed paragraphs, reading unpublished content and package media.
@@ -27,7 +27,8 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - A5 The content API key: an administrative credential able to publish and delete pages.
 - A6 CI and deployment secrets: `VORTEX_DEPLOY_SSH_PRIVATE_KEY`, `VORTEX_FETCH_DB_SSH_PRIVATE_KEY`, `PACKAGE_TOKEN`, container registry credentials, `CODECOV_TOKEN`.
 - A7 The production database, including webform submissions with the personal details of people who send enquiries (stored submissions assumed).
-- A8 The site log: entries written from browser error and CSP violation reports, read by administrators.
+- A8 The site log: entries written from browser error and CSP violation reports, and a copy of every audit trail record, read by administrators and by site administrators through `access site reports`.
+- A9 The audit trail and login history tables: usernames, IP addresses and user agents, copied with the production database into other environments.
 
 ## Wanted
 - W1 A request without `use content authoring api` writes through JSON:API or subrequests, or an API request creates a node that isn't a draft or a paragraph bundle outside the allow-list. Where: S3. Why: the API is the only write path open to a non-browser client (assumed).
@@ -53,8 +54,11 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - reached by: P1, P2
 - input: URL paths, pager and filter query strings, search terms, request headers
 - invariants:
-  - I1 The anonymous role holds only `access content`, `access site-wide contact form` and `view media`. Enforced: `config/default/user.role.anonymous.yml` `permissions`.
+  - I1 The anonymous role holds only `access content` and `view media`. Enforced: `config/default/user.role.anonymous.yml` `permissions`, pinned by `PublicAccessConfigTest`.
   - I2 The feed settings form requires `administer site configuration`. Enforced: `web/modules/custom/do_feed/do_feed.routing.yml` `do_feed.settings`.
+  - I36 A promo card summary is printed after `Xss::filter()`. Enforced: `web/themes/custom/drevops/includes/cards.inc` `_drevops_preprocess_paragraph__paragraph_field__summary`.
+  - I37 A feed takes its title and description only from a list the visitor may view, and the description never reaches Views with a Twig expression in it. Enforced: `web/modules/custom/do_feed/src/Hook/ViewsPreViewHook.php` `preRender`.
+  - I38 The share image, the banner preload and the analytics title name referenced media or content only when the visitor may view it. Enforced: `web/modules/custom/do_base/src/Hook/MetatagsAlterHook.php` `socialImageFromThumbnail`, `web/modules/custom/do_base/src/Hook/PageAttachmentsHook.php` `bannerBackgroundUrl`, `web/modules/custom/do_analytics/src/Hook/PreprocessHook.php` `referenceTitle`.
 - sinks: Twig rendering of node, paragraph and media fields; Search API Solr queries; RSS output
 
 ### S2 Public forms and login
@@ -65,14 +69,15 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
   - I3 A reCAPTCHA v3 captcha point covers `webform_submission_contact_form`, `contact_message_personal_form`, `user_login_form`, `user_pass` and `user_register_form`. Enforced: `config/default/captcha.captcha_point.*.yml`.
   - I4 Only administrators create accounts. Enforced: `config/default/user.settings.yml` `register: admin_only`.
   - I5 When `DRUPAL_USER_PATH` is set, every `/user` route moves to that prefix and `/user/login` returns 404. Enforced: `web/sites/default/includes/modules/settings.rename_admin_paths.php`.
+  - I39 The sample webforms `civictheme_enquiry` and `civictheme_feedback` are closed and have no page. Enforced: `config/default/webform.webform.civictheme_*.yml` `status`, `settings.page`, pinned by `PublicAccessConfigTest`.
 - sinks: webform submission storage and its handlers, outbound mail
 
 ### S3 Content authoring API
 - paths: `web/modules/custom/do_content_api/**`, `config/default/jsonapi.settings.yml`, `config/default/key_auth.settings.yml`, `config/default/user.role.do_content_api.yml`
-- reached by: P4, and P1 for JSON:API reads
+- reached by: P4
 - input: `api-key` header, JSON:API documents, subrequests blueprints with `{{requestId.body@$.path}}` tokens, binary uploads to `/jsonapi/media/civictheme_image/field_c_m_image` with a client-chosen filename
 - invariants:
-  - I6 Every non-safe request to a `jsonapi.*` route is denied unless the account holds `use content authoring api`. Enforced: `web/modules/custom/do_content_api/src/EventSubscriber/JsonApiWriteGateSubscriber.php` `onRequest`.
+  - I6 Every request to a `jsonapi.*` route is denied unless the account holds `use content authoring api`. Enforced: `web/modules/custom/do_content_api/src/EventSubscriber/JsonApiGateSubscriber.php` `onRequest`.
   - I7 A new moderated node saved by an account holding `use content authoring api`, other than user 1, is forced to `draft`. A new moderated media entity is forced to `published`. Enforced: `web/modules/custom/do_content_api/src/Hook/ModerationPolicyHook.php` `entityPresave`.
   - I8 On a non-HTML request, an account holding `use content authoring api` may create only the paragraph bundles in `ALLOWED_PARAGRAPH_BUNDLES`. Every other bundle is forbidden. Enforced: `web/modules/custom/do_content_api/src/Hook/EntityCreateAccessHook.php` `entityCreateAccess`.
   - I9 The API key is read from the `api-key` header only. Outside JSON:API, key authentication is added only to `subrequests.front-controller`, `system.files` and `system.private_file_download`. Enforced: `config/default/key_auth.settings.yml` `detection_methods`, `web/modules/custom/do_content_api/src/Routing/RouteSubscriber.php` `ROUTES`.
@@ -85,7 +90,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - input: media IDs, private file URLs under `/system/files/packages/`, access-checked media and file queries from views and JSON:API
 - invariants:
   - I10 Every operation on package media, and its creation, is forbidden to an account without `access package media`. Enforced: `web/modules/custom/do_package/src/Hook/PackageAccessHook.php` `mediaAccess`, `mediaCreateAccess`.
-  - I11 For an account without the permission, access-checked queries on `media` or `media_field_data` exclude the `package` bundle, and queries on `file_managed` exclude `private://packages/` URIs. Enforced: `PackageAccessHook` `queryMediaAccessAlter`, `queryFileAccessAlter`.
+  - I11 For an account without the permission, access-checked queries on `media`, `media_field_data`, `media_revision` or `media_field_revision` exclude the `package` bundle, and queries on `file_managed` exclude `private://packages/` URIs. Enforced: `PackageAccessHook` `queryMediaAccessAlter`, `queryFileAccessAlter`.
   - I12 Package files are stored on the private scheme. Enforced: `config/default/field.storage.media.field_do_m_package.yml` `uri_scheme: private`.
   - I13 Responses from `system.files` and `system.private_file_download` are marked `no_cache`. Enforced: `web/modules/custom/do_package/src/Routing/RouteSubscriber.php` `alterRoutes`.
 - sinks: private file download; file deletion in `PackageFileHook`
@@ -98,6 +103,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
   - I14 Every response on a route flagged `_preview_link_route` carries `Cache-Control: no-store` and trips the page cache kill switch. Enforced: `PreviewLinkCacheSubscriber` `onResponse`.
   - I15 Preview routes emit `noindex, nofollow`. Enforced: `PageAttachmentsHook` `do_base_preview_link_robots`.
   - I16 Neither the anonymous nor the authenticated role holds `generate preview links` or `administer preview link settings`. Enforced: `config/default/user.role.anonymous.yml`, `config/default/user.role.authenticated.yml`.
+  - I40 The Google tag never loads on `/preview-link/*`, so no preview token reaches Google. Enforced: `config/default/google_tag.container.*.yml` `conditions.request_path`, pinned by `PublicAccessConfigTest`.
 - sinks: rendering the latest revision of a node with its paragraphs and media
 
 ### S6 Editorial UI, uploads and browser error log
@@ -121,18 +127,20 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
   - I21 The New Relic browser scripts carry the nonce of the response they are injected into. Enforced: `web/modules/custom/do_base/src/StackMiddleware/NewRelicBrowserMiddleware.php`.
   - I22 `frame-ancestors 'none'` and `X-Frame-Options: DENY` refuse framing. Enforced: `config/default/csp.settings.yml` `frame-ancestors`, `config/default/seckit.settings.yml`.
   - I33 `script-src` and `script-src-elem` admit `cdnjs.cloudflare.com`, `cdn.jsdelivr.net` and `unpkg.com` by versioned library path only, never as a whole host. Enforced: `config/default/csp.settings.yml` `enforce.directives.script-src.sources`, `web/modules/custom/do_base/src/EventSubscriber/CdnHostPolicySubscriber.php` `onPolicyAlter`.
-- sinks: the `Content-Security-Policy` header; inline scripts added to pages
+  - I41 Every highlight.js and clipboard.js script loaded from `cdnjs.cloudflare.com` carries a Subresource Integrity hash. Enforced: `web/modules/custom/do_base/do_base.libraries.yml`, `web/modules/custom/do_base/src/Hook/LibraryInfoAlterHook.php` `alter`.
+- sinks: the `Content-Security-Policy` header; inline scripts added to pages; requests to the Google Analytics hosts that `connect-src` and `img-src` admit
 
 ### S8 Runtime settings, containers and dependencies
-- paths: `web/sites/default/**`, `docker-compose.yml`, `.docker/**`, `.lagoon.yml`, `scripts/**`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `patches/**`
-- reached by: P7, P9
-- input: environment variables (`DRUPAL_SHIELD_*`, `DRUPAL_TRUSTED_HOSTS`, `DRUPAL_USER_PATH`, `DRUPAL_CLAMAV_*`); the Lagoon base and service images, `drevops/docker-wait-for-dependencies`, `clamav/clamav-debian` and `selenium/standalone-chromium`, each pulled by tag and sha256 digest; Composer and npm packages resolved from lock files
+- paths: `web/sites/default/**`, `docker-compose.yml`, `.docker/**`, `.lagoon.yml`, `scripts/**`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `patches/**`, `patches.lock.json`, `config/default/cloudflare.settings.yml`
+- reached by: P6, P7, P9
+- input: environment variables (`DRUPAL_SHIELD_*`, `DRUPAL_TRUSTED_HOSTS`, `DRUPAL_USER_PATH`, `DRUPAL_CLAMAV_*`, `DRUPAL_CLOUDFLARE_API_TOKEN`); the Cloudflare zone IDs under `zones`, set by P6 or P7; the Lagoon base and service images, `drevops/docker-wait-for-dependencies`, `clamav/clamav-debian` and `selenium/standalone-chromium`, each pulled by tag; Composer and npm packages resolved from lock files; Composer patches fetched from drupal.org, each pinned by sha256 in `patches.lock.json`
 - invariants:
   - I23 Shield is forced on in every environment other than production, local and CI. Enforced: `web/sites/default/includes/modules/settings.shield.php`.
-  - I24 Each host in `DRUPAL_TRUSTED_HOSTS` becomes an anchored, regex-escaped trusted host pattern. Enforced: `web/sites/default/includes/modules/settings.trusted_hosts.php`.
+  - I24 Each host in `DRUPAL_TRUSTED_HOSTS` and `LAGOON_ROUTES` becomes an anchored, regex-escaped trusted host pattern. No pattern matches every `amazee.io` host. Enforced: `web/sites/default/includes/modules/settings.trusted_hosts.php`, `web/sites/default/includes/providers/settings.lagoon.php`.
+  - I44 An environment other than local and CI does not start without `DRUPAL_HASH_SALT`. Enforced: `web/sites/default/settings.php`.
   - I25 A production deployment backs the database up first, never overrides the database and never unblocks the admin user. Enforced: `.lagoon.yml` tasks `Backup DB before deployment in production`, `Provision site`.
-  - I34 Every third-party image in `.docker/*.dockerfile` and `docker-compose.yml` is pinned by sha256 digest, and Renovate moves the tag and the digest together. The `VORTEX_DB_IMAGE` override comes from the environment and carries no digest. Enforced: the `FROM`, `ARG IMAGE` and `image:` lines, `renovate.json` `pinDigests` and the `currentDigest` group of the `docker-compose.yml` custom manager.
-- sinks: configuration overrides in settings files; provisioning and sanitization scripts; container builds
+  - I34 (retired)
+- sinks: configuration overrides in settings files; provisioning and sanitization scripts; container builds; cache purge requests to the Cloudflare API
 
 ### S9 CI and deployment pipeline
 - paths: `.github/workflows/**`, `renovate.json`, `.gitleaks.toml`, `package-audit.jsonc`
@@ -143,7 +151,17 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
   - I27 The `drevops/ci-runner` image is pinned by sha256 digest in every job of `audit.yml` and `build-test-deploy.yml`. Enforced: `jobs.*.container.image` in both files.
   - I28 Every third-party action in `audit.yml` and `build-test-deploy.yml` is pinned by commit SHA. Enforced: the `uses:` lines in both files.
   - I29 Both workflows trigger on `pull_request` and never on `pull_request_target`, so fork pull requests run without repository secrets. Enforced: the `on:` block of both files.
+  - I42 The database dump that CI saves in the Actions cache is sanitized before the export: no account emails, password hashes, API keys, login history, audit trail or preview tokens. Enforced: `.github/workflows/build-test-deploy.yml` `Export DB`, `scripts/sanitize.sql`.
+  - I43 The Diffy CLI runs only when it matches a committed sha256 checksum. Enforced: `.github/workflows/test-vr.yml` `Install Diffy CLI`.
 - sinks: deploy and database-fetch SSH keys; `PACKAGE_TOKEN` and registry credentials in job environments; the tmate debug session; the Lagoon deployment
+
+### S10 Audit trail, login history and login email
+- paths: `config/default/admin_audit_trail*.yml`, `config/default/login_history.settings.yml`, `config/default/views.view.admin_audit_trail.yml`, `config/default/views.view.login_history.yml`, `web/modules/custom/do_base/src/Hook/LoginEmailHook.php`
+- reached by: P1, P3, P4, P5, P6
+- input: usernames typed into failed logins, `User-Agent` headers, entity titles, filenames and redirect paths
+- invariants:
+  - I35 Only the `administrator` role holds `access admin audit trail`, `configure admin audit trail`, `view all login histories` and `administer login history`. Enforced: `config/default/user.role.*.yml`, pinned by `AuditTrailConfigTest`.
+- sinks: the reports at `/admin/reports/audit-trail`, `/admin/reports/audit-trail/legacy`, `/admin/reports/login-history` and `/user/%/login-history`; the site log; an email to the site address on every login
 
 ## Global invariants
 - G1 No credential, API key or renamed login path is committed. Each comes from the environment or the database. Enforced: `web/sites/default/includes/modules/settings.shield.php`, `web/sites/default/includes/modules/settings.rename_admin_paths.php`, `.gitleaks.toml`.

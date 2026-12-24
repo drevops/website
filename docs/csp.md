@@ -60,6 +60,8 @@ To find where a blocked script comes from, search `web/` for its sample:
 
 The `csp` module adds the host of every external library an enabled extension declares. `CdnHostPolicySubscriber` in `do_base` removes those 3 hosts from `script-src` and `script-src-elem` after the module adds them. `style-src` keeps them, because it already carries `'unsafe-inline'`.
 
+Each highlight.js and clipboard.js script also carries a Subresource Integrity hash. `do_base.libraries.yml` holds the hashes of the 3 extra languages, and `LibraryInfoAlterHook` in `do_base` adds the hashes of the 2 scripts the `highlight_js` module declares. When the module moves to another version, `LibraryInfoAlterHookTest` fails until you replace the hashes.
+
 A library that moves to a new version or a new path is blocked until its path is listed. The browser console reports the blocked URL, and a `seckit` log entry records it.
 
 ## Adding an external source

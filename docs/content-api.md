@@ -23,6 +23,8 @@ Send the API key in the `api-key` request header on every request:
 api-key: <key>
 ```
 
+Every JSON:API request needs the `use content authoring api` permission, reads included. A request without the key gets a `403`.
+
 The key belongs to a dedicated service account (`do_content_api_service`) that fully manages content. It may create, edit and delete `blog`, `civictheme_alert`, `civictheme_event`, `civictheme_page` and `project` nodes regardless of who authored them, move them through every state of the editorial workflow, and read unpublished content and pending revisions. It may also view, revert and delete past revisions of those 5 content types. It can create, edit or delete another content type only after the role grants that bundle explicitly. Reading isn't limited this way: the account can read published and unpublished nodes of every content type.
 
 The account can't set a node's `uid`, `created`, `promote`, `sticky` or `status`, so omit those attributes from every request. A request that sends one gets a `403`. The server records the service account as the author, and `moderation_state` sets the published status.

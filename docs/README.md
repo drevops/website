@@ -13,6 +13,8 @@ applies to this project. For **how** to perform operations, see
 - [Releasing](releasing.md) - Release process and versioning
 - [Sitemap](sitemap.md) - XML sitemap module, coverage and generation
 - [SEO](seo.md) - Meta tags, social share cards and structured data
+- [Edge rules](edge-rules.md) - Cloudflare rules that block junk requests before they reach the site
 - [Image zoom](image-zoom.md) - Zoomable lightbox for images placed in content
 - [Broken links](broken-links.md) - Daily link checks, the report and the host cron needs
+- [Audit trail](audit-trail.md) - Login emails, login history and the record of changes
 - [FAQs](faqs.md) - Project-specific FAQs

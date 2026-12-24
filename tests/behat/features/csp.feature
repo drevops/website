@@ -30,9 +30,18 @@ Feature: Content Security Policy
     And the response header "Content-Security-Policy" should contain "https://www.googletagmanager.com"
     And the response header "Content-Security-Policy" should contain "https://www.recaptcha.net"
     And the response header "Content-Security-Policy" should contain "https://www.youtube.com"
-    And the response header "Content-Security-Policy" should contain "https://www.google-analytics.com"
     And the response header "Content-Security-Policy" should contain "https://js-agent.newrelic.com"
     And the response header "Content-Security-Policy" should contain "https://bam.nr-data.net"
+
+  Scenario: CSP admits the regional Google Analytics hosts
+    Given I am an anonymous user
+    When I go to the homepage
+    Then the response status code should be 200
+    And the content security policy directive "connect-src" should list the source "https://*.google-analytics.com"
+    And the content security policy directive "connect-src" should list the source "https://analytics.google.com"
+    And the content security policy directive "connect-src" should list the source "https://*.analytics.google.com"
+    And the content security policy directive "connect-src" should not list the source "https://*.google.com"
+    And the content security policy directive "img-src" should list the source "https://*.google-analytics.com"
 
   Scenario: CSP asks anonymous pages for a sample of every blocked script
     Given I am an anonymous user

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\do_analytics\Unit\Hook;
 
 use Drupal\block\BlockInterface;
+use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\ct_entity\Entity\Paragraph\Content;
@@ -67,12 +68,18 @@ class PreprocessHookTest extends UnitTestCase {
    *
    * @param bool $has_referenced
    *   Whether the reference field holds a node.
+   * @param bool $is_viewable
+   *   Whether the visitor may view the node.
    * @param array<string, string> $expected
    *   The expected attributes.
    */
   #[DataProvider('dataProviderReferenceParagraph')]
-  public function testReferenceParagraph(bool $has_referenced, array $expected): void {
+  public function testReferenceParagraph(bool $has_referenced, bool $is_viewable, array $expected): void {
     $node = $this->createMock(NodeInterface::class);
+    $node->method('access')->willReturn($is_viewable ? AccessResult::allowed() : AccessResult::forbidden());
+    $node->method('getCacheContexts')->willReturn([]);
+    $node->method('getCacheTags')->willReturn(['node:171']);
+    $node->method('getCacheMaxAge')->willReturn(-1);
     $node->method('label')->willReturn('Website Development');
 
     $paragraph = $this->createMock(PromoCardRef::class);
@@ -86,6 +93,7 @@ class PreprocessHookTest extends UnitTestCase {
     $this->hook()->paragraph($variables);
 
     $this->assertSame($expected, $variables['attributes']);
+    $this->assertSame($has_referenced ? ['node:171'] : [], $variables['#cache']['tags'] ?? []);
   }
 
   /**
@@ -94,6 +102,7 @@ class PreprocessHookTest extends UnitTestCase {
   public static function dataProviderReferenceParagraph(): \Iterator {
     yield 'referenced content' => [
       TRUE,
+      TRUE,
       [
         'data-axel-event' => 'component_click',
         'data-axel-param-component' => 'promo_card_ref',
@@ -101,7 +110,17 @@ class PreprocessHookTest extends UnitTestCase {
         'data-axel-param-component-title' => 'Website Development',
       ],
     ];
+    yield 'referenced content the visitor may not view' => [
+      TRUE,
+      FALSE,
+      [
+        'data-axel-event' => 'component_click',
+        'data-axel-param-component' => 'promo_card_ref',
+        'data-axel-param-component-id' => 'paragraph:1303',
+      ],
+    ];
     yield 'reference removed' => [
+      FALSE,
       FALSE,
       [
         'data-axel-event' => 'component_click',

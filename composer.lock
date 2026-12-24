@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a2dc113757bee6a1f3d771f78e1bae19",
+    "content-hash": "dbe92aacd07bb1c63333d1419ea85e3e",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -1568,6 +1568,84 @@
             },
             "time": "2026-10-21T16:18:11+00:00",
             "published-time": "2026-10-21T16:37:05+00:00"
+        },
+        {
+            "name": "drupal/admin_audit_trail",
+            "version": "1.0.16",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/admin_audit_trail.git",
+                "reference": "1.0.16"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/admin_audit_trail-1.0.16.zip",
+                "reference": "1.0.16",
+                "shasum": "c08e8bbb8c160ca8b9837f2605054f7b6eab5ad9"
+            },
+            "require": {
+                "drupal/core": "^10.6 || ^11.4 || ^12.0"
+            },
+            "require-dev": {
+                "drupal/admin_audit_trail_auth": "*",
+                "drupal/entityqueue": "^1.7",
+                "drupal/group": "^3.3",
+                "drupal/openid_connect_windows_aad": "^2.0",
+                "drupal/paragraphs": "^1.19",
+                "drupal/redirect": "^1.11"
+            },
+            "suggest": {
+                "drupal/entityqueue": "Enable admin_audit_trail_entityqueue to log entity queue and subqueue events.",
+                "drupal/group": "Enable admin_audit_trail_group to log group events.",
+                "drupal/openid_connect_windows_aad": "Enable admin_audit_trail_openid_connect to log Active Directory (Windows AAD) logins.",
+                "drupal/paragraphs": "Enable admin_audit_trail_paragraphs to log paragraph events.",
+                "drupal/redirect": "Enable admin_audit_trail_redirect to log URL redirect events."
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "1.0.16",
+                    "datestamp": "1797988189",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Vardot",
+                    "homepage": "https://www.drupal.org/vardot",
+                    "role": "Maintenance for D8 and D9 versions"
+                },
+                {
+                    "name": "mohammed j. razem",
+                    "homepage": "https://www.drupal.org/user/255384"
+                },
+                {
+                    "name": "omar alahmed",
+                    "homepage": "https://www.drupal.org/user/308031"
+                },
+                {
+                    "name": "rajab natshah",
+                    "homepage": "https://www.drupal.org/user/1414312"
+                }
+            ],
+            "description": "This module track logs of specific events that you'd like to review.",
+            "homepage": "https://www.drupal.org/project/admin_audit_trail",
+            "keywords": [
+                "Actively maintained",
+                "Administration tools"
+            ],
+            "support": {
+                "source": "http://cgit.drupalcode.org/admin_audit_trail",
+                "issues": "https://www.drupal.org/project/issues/admin_audit_trail"
+            },
+            "published-time": "2026-12-23T01:09:28+00:00"
         },
         {
             "name": "drupal/ai",
@@ -4949,6 +5027,72 @@
                 "issues": "http://drupal.org/project/linkit"
             },
             "published-time": "2026-12-18T22:10:11+00:00"
+        },
+        {
+            "name": "drupal/login_history",
+            "version": "2.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/login_history.git",
+                "reference": "2.0.1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/login_history-2.0.1.zip",
+                "reference": "2.0.1",
+                "shasum": "a4359a0067f217ae02b0d7bd0c48602bf48f784b"
+            },
+            "require": {
+                "drupal/core": "^9.3 || ^10 || ^11"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "2.0.1",
+                    "datestamp": "1796235764",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "bocaj",
+                    "homepage": "https://www.drupal.org/user/582042"
+                },
+                {
+                    "name": "greggles",
+                    "homepage": "https://www.drupal.org/user/36762"
+                },
+                {
+                    "name": "jcnventura",
+                    "homepage": "https://www.drupal.org/user/122464"
+                },
+                {
+                    "name": "norman.lol",
+                    "homepage": "https://www.drupal.org/user/2482808"
+                },
+                {
+                    "name": "star-szr",
+                    "homepage": "https://www.drupal.org/user/1167326"
+                }
+            ],
+            "description": "Provides information about individual user logins",
+            "homepage": "https://www.drupal.org/project/login_history",
+            "keywords": [
+                "Actively maintained",
+                "Integrations"
+            ],
+            "support": {
+                "source": "https://git.drupalcode.org/project/login_history",
+                "issues": "https://www.drupal.org/project/issues/login_history"
+            },
+            "published-time": "2026-12-02T17:46:54+00:00"
         },
         {
             "name": "drupal/menu_block",
@@ -9500,7 +9644,7 @@
             "version": "5.4.4",
             "dist": {
                 "type": "zip",
-                "url": "https://github.com/dimsemenov/PhotoSwipe/archive/v5.4.4.zip"
+                "url": "https://github.com/dimsemenov/PhotoSwipe/archive/fd85184b450f451bc4aa2697f6d0a79304d13473.zip"
             },
             "type": "drupal-library"
         },
