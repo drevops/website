@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\civictheme\CivicthemeConstants;
 use Drupal\Component\Utility\Unicode;
+use Drupal\Component\Utility\Xss;
 use Drupal\Core\Render\Markup;
 use Drupal\ct_entity\Entity\SummaryFieldInterface;
 use Drupal\paragraphs\ParagraphInterface;
@@ -51,5 +52,6 @@ function _drevops_preprocess_paragraph__paragraph_field__summary(array &$variabl
     $summary_trimmed = Unicode::truncate($summary_trimmed, $length, TRUE, TRUE);
   }
 
-  $variables['summary'] = Markup::create($summary_trimmed);
+  // Truncation can cut a tag in half, so the filter runs on the final text.
+  $variables['summary'] = Markup::create(Xss::filter($summary_trimmed));
 }
