@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\do_feed\Hook;
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\do_entity\Entity\Paragraph\AutomatedList;
@@ -70,6 +71,17 @@ final readonly class ViewsPreViewHook {
       return;
     }
 
+    $access = $paragraph->access('view', NULL, TRUE);
+
+    CacheableMetadata::createFromRenderArray($view->element)
+      ->addCacheableDependency($paragraph)
+      ->addCacheableDependency($access)
+      ->applyTo($view->element);
+
+    if (!$access->isAllowed()) {
+      return;
+    }
+
     $title = $paragraph->getFeedTitle();
     if (!empty($title)) {
       $view->setTitle($title);
@@ -77,7 +89,8 @@ final readonly class ViewsPreViewHook {
 
     $description = $paragraph->getFeedDescription();
     if (!empty($description)) {
-      $view->style_plugin->options['description'] = $description;
+      // Views renders a description containing '{{' as a Twig template.
+      $view->style_plugin->options['description'] = preg_replace('/\{(?=\{)/', '{ ', $description);
     }
   }
 

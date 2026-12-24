@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\do_feed\Unit\Hook;
 
+use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\do_entity\Entity\Paragraph\AutomatedList;
@@ -155,7 +156,7 @@ class ViewsPreViewHookTest extends UnitTestCase {
    * Tests title and description override from paragraph fields.
    */
   #[DataProvider('dataProviderTitleAndDescriptionOverride')]
-  public function testTitleAndDescriptionOverride(string $title, string $description, bool $expect_title_set, bool $expect_description_set): void {
+  public function testTitleAndDescriptionOverride(string $title, string $description, bool $is_viewable, ?string $expected_title, string $expected_description): void {
     $request = Request::create('/feed/civictheme_page/1/all');
     $request_stack = $this->createMock(RequestStack::class);
     $request_stack->method('getCurrentRequest')->willReturn($request);
@@ -167,6 +168,10 @@ class ViewsPreViewHookTest extends UnitTestCase {
     $url_builder->method('getPrefix')->willReturn('feed');
 
     $paragraph = $this->createMock(AutomatedList::class);
+    $paragraph->method('access')->willReturn($is_viewable ? AccessResult::allowed() : AccessResult::forbidden());
+    $paragraph->method('getCacheContexts')->willReturn([]);
+    $paragraph->method('getCacheTags')->willReturn(['paragraph:1']);
+    $paragraph->method('getCacheMaxAge')->willReturn(-1);
     $paragraph->method('getFeedTitle')->willReturn($title ?: NULL);
     $paragraph->method('getFeedDescription')->willReturn($description ?: NULL);
 
@@ -225,32 +230,26 @@ class ViewsPreViewHookTest extends UnitTestCase {
 
     $hook->preRender($view);
 
-    if ($expect_title_set) {
-      $this->assertEquals($title, $view->capturedTitle);
-    }
-    else {
-      $this->assertNull($view->capturedTitle);
-    }
-
-    if ($expect_description_set) {
-      $this->assertEquals($description, $style_plugin->options['description']);
-    }
-    else {
-      $this->assertEquals('', $style_plugin->options['description']);
-    }
+    $this->assertSame($expected_title, $view->capturedTitle);
+    $this->assertSame($expected_description, $style_plugin->options['description']);
+    $this->assertContains('paragraph:1', $view->element['#cache']['tags']);
   }
 
   /**
    * Data provider for `testTitleAndDescriptionOverride()`.
    *
-   * @return \Iterator<string, array{string, string, bool, bool}>
-   *   Test cases: title, description, expect_title_set, expect_description_set.
+   * @return \Iterator<string, array{string, string, bool, string|null, string}>
+   *   Test cases: title, description, is_viewable, expected_title,
+   *   expected_description.
    */
   public static function dataProviderTitleAndDescriptionOverride(): \Iterator {
-    yield 'both title and description' => ['My Feed', 'Feed description', TRUE, TRUE];
-    yield 'title only' => ['My Feed', '', TRUE, FALSE];
-    yield 'description only' => ['', 'Feed description', FALSE, TRUE];
-    yield 'neither' => ['', '', FALSE, FALSE];
+    yield 'both title and description' => ['My Feed', 'Feed description', TRUE, 'My Feed', 'Feed description'];
+    yield 'title only' => ['My Feed', '', TRUE, 'My Feed', ''];
+    yield 'description only' => ['', 'Feed description', TRUE, NULL, 'Feed description'];
+    yield 'neither' => ['', '', TRUE, NULL, ''];
+    yield 'list the visitor may not view' => ['My Feed', 'Feed description', FALSE, NULL, ''];
+    yield 'description with a Twig expression' => ['', 'Total: {{ 7 * 7 }}', TRUE, NULL, 'Total: { { 7 * 7 }}'];
+    yield 'description with repeated braces' => ['', '{{{ x }}}', TRUE, NULL, '{ { { x }}}'];
   }
 
 }
