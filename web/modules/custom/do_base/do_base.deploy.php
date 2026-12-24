@@ -65,6 +65,26 @@ function do_base_deploy_set_banner_background(): string {
 }
 
 /**
+ * Creates permanent redirects from old and guessable addresses to their pages.
+ */
+function do_base_deploy_create_legacy_redirects(): string {
+  Helper::redirect()->createMultiple([
+    ['source' => 'about', 'target' => '/about-us'],
+    ['source' => 'contact-us', 'target' => '/contact'],
+    ['source' => 'contact-0', 'target' => '/contact'],
+    ['source' => 'home', 'target' => '/'],
+    ['source' => 'privacy', 'target' => '/privacy-policy'],
+    ['source' => 'vortex-1390-photon-whats-release', 'target' => '/blog/vortex-1390-photon-whats-release'],
+    [
+      'source' => 'blog/becoming-maintainers-drupal-driver-and-drupal-extension',
+      'target' => '/blog/becoming-maintainers-drupal-driver-and-drupal-extension-projects',
+    ],
+  ]);
+
+  return Helper::report();
+}
+
+/**
  * Loads or creates a media entity around a file in the module's assets.
  *
  * @param string $uuid
