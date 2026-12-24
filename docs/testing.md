@@ -11,6 +11,17 @@ See [documentation](https://www.vortextemplate.com/docs/development/testing/phpu
 on how to run tests, configure environment variables and code coverage, and use
 test reports in continuous integration pipeline.
 
+### What not to test
+
+A test earns its run time by failing when code in this repository breaks. Don't add these tests to any suite, and delete the ones you come across:
+
+- **Tests of exported configuration.** A test that reads `config/default/*.yml` and asserts its values repeats the file, so every deliberate change has to be made twice. Roles and permissions count as configuration. A test may load configuration as input when the subject is code in this repository.
+- **Tests of deploy and update hooks.** A `hook_deploy_NAME()` or `hook_update_N()` implementation runs once per environment. When a hook needs logic worth testing, move the logic to a helper function and test that function.
+- **Tests of library definitions and other static YAML.** Test the code that reads or alters the definition instead.
+- **Scaffold examples.** Vortex ships an `ExampleTest` for each test type. Delete the files if a Vortex update restores them.
+
+Check behavior that depends on configuration, such as who can open a page, with a Behat scenario against the built site. See [Behat conventions](#behat-conventions).
+
 ### Test class structure
 
 All PHPUnit tests must follow this structure:
@@ -21,12 +32,14 @@ All PHPUnit tests must follow this structure:
 namespace Drupal\Tests\my_module\Unit;
 
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests for MyClass.
- *
- * @group my_module
  */
+#[CoversClass(MyClass::class)]
+#[Group('my_module')]
 class MyClassTest extends UnitTestCase {
 
   /**
@@ -56,7 +69,7 @@ class MyClassTest extends UnitTestCase {
 ### Test data conventions
 
 - **Always prefix test content**: `[TEST] Node Title`
-- **Use data providers**: For testing multiple input/output combinations
+- **Use data providers**: For testing multiple input/output combinations in Unit tests
   - Must be a public static method
   - Must follow naming convention `dataProvider<MethodName>`
   - Must be placed after the test method it provides data for.
@@ -64,14 +77,13 @@ class MyClassTest extends UnitTestCase {
 
 ### Data providers
 
-Always use data providers for testing multiple input/output combinations:
+Use data providers for testing multiple input/output combinations in Unit tests. Kernel tests loop over cases instead, as described in [Testing services](#testing-services-kernel-tests).
 
 ```php
 /**
  * Test my function with various inputs.
- *
- * @dataProvider dataProviderMyFunction
  */
+#[DataProvider('dataProviderMyFunction')]
 public function testMyFunction(string $input, string $expected): void {
   $this->assertEquals($expected, my_function($input));
 }
@@ -90,7 +102,18 @@ public static function dataProviderMyFunction(): array {
 
 ### Testing services (Kernel tests)
 
-For Kernel tests that need Drupal services:
+Each Kernel test case installs Drupal again in a process of its own, which takes several seconds. A method without a data provider is 1 case, and a method with one is 1 case per row. Keep the number of methods low without dropping assertions:
+
+- Write 1 method per behavior, usually 1 to 5 per class.
+- Put input and output combinations in a `$cases` array and loop over it. Don't use a data provider.
+- Pass the case label as the message of every assertion, so a failure names its case.
+- Reset whatever a case changes before the next case runs, such as messages, logs, the current user and static caches. Give fixtures a name of their own in each case.
+- Put a case that can't be undone at the end of its method, such as one that deletes a shared fixture or rebuilds the container. Give a second such case its own method.
+- Test an exception with `try` and `catch`. Catch the exact exception class, and make `$this->fail()` the next line of the `try` block after the call. With `expectException()`, the method stops at the exception and later cases never run.
+- Merge classes that install the same modules and test the same behavior.
+- Move logic that needs no container to a Unit test.
+
+The following test covers 2 cases in 1 method:
 
 ```php
 <?php
@@ -98,12 +121,17 @@ For Kernel tests that need Drupal services:
 namespace Drupal\Tests\my_module\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\my_module\MyService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests for MyService.
- *
- * @group my_module
  */
+#[CoversClass(MyService::class)]
+#[Group('my_module')]
+#[RunTestsInSeparateProcesses]
 class MyServiceTest extends KernelTestBase {
 
   /**
@@ -112,26 +140,28 @@ class MyServiceTest extends KernelTestBase {
   protected static $modules = ['my_module', 'node', 'user'];
 
   /**
-   * The service under test.
-   */
-  protected $myService;
-
-  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
     $this->installEntitySchema('node');
     $this->installEntitySchema('user');
-    $this->myService = $this->container->get('my_module.my_service');
   }
 
   /**
    * Test service method.
    */
   public function testServiceMethod(): void {
-    $result = $this->myService->doSomething();
-    $this->assertNotNull($result);
+    $cases = [
+      'published' => [TRUE, 'visible'],
+      'unpublished' => [FALSE, 'hidden'],
+    ];
+
+    foreach ($cases as $label => [$status, $expected]) {
+      $result = $this->container->get('my_module.my_service')->doSomething($status);
+
+      $this->assertSame($expected, $result, $label);
+    }
   }
 
 }

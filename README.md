@@ -39,6 +39,7 @@ Drupal 11 implementation of DrevOps Website for DrevOps
 - [Testing](docs/testing.md)
 - [CI](docs/ci.md)
 - [Deployment](docs/deployment.md)
+- [All project documentation](docs/README.md)
 
 ---
 _This repository was created using the [Vortex](https://github.com/drevops/vortex) Drupal project template_
