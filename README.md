@@ -42,7 +42,7 @@ Drupal 11 implementation of DrevOps Website for DrevOps
 
 ## License
 
-You can copy, change and reuse the DrevOps code in this repository without crediting DrevOps. It comes with no warranty, under the [MIT No Attribution license](LICENSE).
+You can copy, change and reuse the DrevOps code in this repository under the [MIT license](LICENSE). It comes with no warranty.
 
 The license doesn't cover:
 

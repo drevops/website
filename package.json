@@ -1,7 +1,7 @@
 {
   "name": "website",
   "description": "Drupal 11 implementation of DrevOps Website for DrevOps",
-  "license": "MIT-0",
+  "license": "MIT",
   "private": true,
   "engines": {
     "npm": ">= 10.8.0",

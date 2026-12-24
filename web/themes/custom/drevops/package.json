@@ -2,7 +2,7 @@
   "name": "drevops-theme",
   "private": true,
   "description": "DrevOps consumer Drupal sub-theme of CivicTheme Drupal theme",
-  "license": "(MIT-0 AND GPL-2.0-or-later)",
+  "license": "(MIT AND GPL-2.0-or-later)",
   "type": "module",
   "engines": {
     "node": ">=22.22.0"
