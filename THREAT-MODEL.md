@@ -139,6 +139,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
   - I24 Each host in `DRUPAL_TRUSTED_HOSTS` and `LAGOON_ROUTES` becomes an anchored, regex-escaped trusted host pattern. No pattern matches every `amazee.io` host. Enforced: `web/sites/default/includes/modules/settings.trusted_hosts.php`, `web/sites/default/includes/providers/settings.lagoon.php`.
   - I44 An environment other than local and CI does not start without `DRUPAL_HASH_SALT`. Enforced: `web/sites/default/settings.php`.
   - I25 A production deployment backs the database up first, never overrides the database and never unblocks the admin user. Enforced: `.lagoon.yml` tasks `Backup DB before deployment in production`, `Provision site`.
+  - I45 The Cloudflare cache is purged from production only. Enforced: `web/sites/default/includes/modules/settings.purge_control.php`, pinned by `SwitchableSettingsTest`.
   - I34 (retired)
 - sinks: configuration overrides in settings files; provisioning and sanitization scripts; container builds; cache purge requests to the Cloudflare API
 

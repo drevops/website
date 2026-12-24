@@ -1,5 +1,5 @@
 {
-    "_hash": "51a79888deaadd1588f334053e78d8b2cd1d1348e9b97bdc83c938a1c03e0559",
+    "_hash": "336b75b499d135944aaf6c9fab81634f81dc48107f4dc3fb84c04fdd11061f79",
     "patches": {
         "drupal/civictheme": [
             {
@@ -77,6 +77,18 @@
                 "description": "Breaks sitemap.xml when JS +CSS + Noscript protection is enabled - https://www.drupal.org/project/seckit/issues/3219252",
                 "url": "https://www.drupal.org/files/issues/2025-05-28/3219252-10.patch",
                 "sha256": "92f6d7b758b539fb45d3a9485040c3d5cd84219cf7d66858008e2d684fd48176",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ],
+        "drupal/subrequests": [
+            {
+                "package": "drupal/subrequests",
+                "description": "PHP 8.4 deprecation: Implicitly marking parameter as nullable - https://www.drupal.org/project/subrequests/issues/3524429",
+                "url": "patches/subrequests-implicit-nullable-3524429.patch",
+                "sha256": "692df14936dfe94689814b1b40b1585f829a7ea90d6dd1edc4fd4667a143dd7c",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"

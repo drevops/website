@@ -263,6 +263,10 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = TRUE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
@@ -354,6 +358,10 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = TRUE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     // Verify settings overrides.
@@ -502,14 +510,16 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['system.logging']['error_level'] = 'all';
     $config['system.performance']['cache']['page']['max_age'] = 900;
     $config['csp.settings']['enforce']['directives']['upgrade-insecure-requests'] = FALSE;
-    $config['purge_control.settings']['disable_purge'] = TRUE;
-    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['checkbox'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['upgrade-req'] = FALSE;
     $config['testmode.settings']['views_node'] = ['content', 'civictheme_automated_list'];
     $config['reroute_email.settings']['enable'] = FALSE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
@@ -573,14 +583,16 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['system.logging']['error_level'] = 'all';
     $config['system.performance']['cache']['page']['max_age'] = 900;
     $config['csp.settings']['enforce']['directives']['upgrade-insecure-requests'] = FALSE;
-    $config['purge_control.settings']['disable_purge'] = TRUE;
-    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['checkbox'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['upgrade-req'] = FALSE;
     $config['testmode.settings']['views_node'] = ['content', 'civictheme_automated_list'];
     $config['reroute_email.settings']['enable'] = FALSE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
@@ -667,14 +679,16 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['system.mail']['interface']['default'] = 'test_mail_collector';
     $config['system.performance']['cache']['page']['max_age'] = 900;
     $config['csp.settings']['enforce']['directives']['upgrade-insecure-requests'] = FALSE;
-    $config['purge_control.settings']['disable_purge'] = TRUE;
-    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['checkbox'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['upgrade-req'] = FALSE;
     $config['testmode.settings']['views_node'] = ['content', 'civictheme_automated_list'];
     $config['reroute_email.settings']['enable'] = FALSE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
@@ -763,6 +777,10 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = TRUE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
@@ -835,6 +853,10 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = TRUE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
@@ -907,6 +929,10 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['reroute_email.settings']['enable'] = TRUE;
     $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
     $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;

@@ -370,6 +370,39 @@ class SwitchableSettingsTest extends SettingsTestCase {
   }
 
   /**
+   * Test that cache purging is switched off outside production.
+   */
+  #[DataProvider('dataProviderPurgeControl')]
+  public function testPurgeControl(string $env, array $expected_present, array $expected_absent): void {
+    $this->setEnvVars(['ENVIRONMENT_TYPE' => $env]);
+
+    $this->requireSettingsFile();
+
+    $this->assertConfigContains($expected_present);
+    $this->assertConfigNotContains($expected_absent);
+  }
+
+  /**
+   * Data provider for testPurgeControl().
+   */
+  public static function dataProviderPurgeControl(): \Iterator {
+    $disabled = [
+      'purge.plugins' => [
+        'queuers' => [['plugin_id' => 'coretags', 'status' => FALSE]],
+        'processors' => [['plugin_id' => 'cron', 'status' => FALSE]],
+      ],
+      'purge_control.settings' => ['disable_purge' => TRUE, 'purge_auto_control' => FALSE],
+    ];
+
+    yield 'local' => [self::ENVIRONMENT_LOCAL, $disabled, []];
+    yield 'ci' => [self::ENVIRONMENT_CI, $disabled, []];
+    yield 'dev' => [self::ENVIRONMENT_DEV, $disabled, []];
+    yield 'stage' => [self::ENVIRONMENT_STAGE, $disabled, []];
+    yield 'unknown environment' => [self::ENVIRONMENT_SUT, $disabled, []];
+    yield 'prod' => [self::ENVIRONMENT_PROD, [], ['purge.plugins' => NULL, 'purge_control.settings' => NULL]];
+  }
+
+  /**
    * Test Redis settings.
    */
   #[DataProvider('dataProviderRedis')]
