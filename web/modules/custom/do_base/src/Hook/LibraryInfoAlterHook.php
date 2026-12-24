@@ -30,6 +30,14 @@ final readonly class LibraryInfoAlterHook {
    */
   private const array HIGHLIGHT_LANGUAGES = ['apache', 'gherkin', 'nginx'];
 
+  /**
+   * Integrity hashes of the CDN scripts highlight_js declares without one.
+   */
+  private const array HIGHLIGHT_INTEGRITY = [
+    'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js' => 'sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp',
+    'https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.8/clipboard.min.js' => 'sha384-CUdYwYFu8WmBI8h257c5rCd1GQX0KL+zSYV6kyRNY2thW7QqQymKGfTCI1WHwzvy',
+  ];
+
   public function __construct(
     protected ThemeExtensionList $themeExtensionList,
   ) {
@@ -43,6 +51,12 @@ final readonly class LibraryInfoAlterHook {
     if ($extension === 'highlight_js' && isset($libraries['highlight_js.custom'])) {
       foreach (self::HIGHLIGHT_LANGUAGES as $language) {
         $libraries['highlight_js.custom']['dependencies'][] = 'do_base/highlight_js.' . $language;
+      }
+    }
+
+    if ($extension === 'highlight_js') {
+      foreach (array_intersect_key(self::HIGHLIGHT_INTEGRITY, $libraries['highlight_js.js']['js'] ?? []) as $url => $integrity) {
+        $libraries['highlight_js.js']['js'][$url]['attributes'] = ['integrity' => $integrity, 'crossorigin' => 'anonymous'];
       }
     }
 

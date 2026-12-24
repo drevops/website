@@ -187,9 +187,11 @@ class LibraryInfoAlterHookTest extends DoBaseUnitTestBase {
 
     // Assert.
     $this->assertArrayHasKey('highlight_js.' . $language, $libraries);
-    $this->assertSame([
-      'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/' . $language . '.min.js' => ['type' => 'external', 'minified' => TRUE],
-    ], $libraries['highlight_js.' . $language]['js']);
+    $url = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/' . $language . '.min.js';
+    $this->assertSame([$url], array_keys($libraries['highlight_js.' . $language]['js']));
+    $this->assertSame('external', $libraries['highlight_js.' . $language]['js'][$url]['type']);
+    $this->assertStringStartsWith('sha384-', $libraries['highlight_js.' . $language]['js'][$url]['attributes']['integrity']);
+    $this->assertSame('anonymous', $libraries['highlight_js.' . $language]['js'][$url]['attributes']['crossorigin']);
     $this->assertSame(['highlight_js/highlight_js.js'], $libraries['highlight_js.' . $language]['dependencies']);
   }
 
@@ -200,6 +202,29 @@ class LibraryInfoAlterHookTest extends DoBaseUnitTestBase {
     yield 'apache' => ['apache'];
     yield 'gherkin' => ['gherkin'];
     yield 'nginx' => ['nginx'];
+  }
+
+  /**
+   * Tests that every CDN script highlight_js loads carries an integrity hash.
+   *
+   * The definitions are read from the module, so a release that moves a script
+   * to another version fails here instead of loading it unchecked.
+   */
+  public function testHighlighterScriptsCarryIntegrity(): void {
+    // Prepare.
+    $libraries = Yaml::parseFile(dirname(__DIR__, 5) . '/contrib/highlight_js/highlight_js.libraries.yml');
+
+    // Act.
+    $this->hook()->alter($libraries, 'highlight_js');
+
+    // Assert.
+    $scripts = $libraries['highlight_js.js']['js'];
+    $this->assertNotEmpty($scripts);
+
+    foreach ($scripts as $url => $options) {
+      $this->assertStringStartsWith('sha384-', $options['attributes']['integrity'] ?? '', $url);
+      $this->assertSame('anonymous', $options['attributes']['crossorigin'], $url);
+    }
   }
 
   /**
