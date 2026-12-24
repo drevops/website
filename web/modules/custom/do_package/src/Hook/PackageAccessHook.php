@@ -29,6 +29,11 @@ final class PackageAccessHook {
   public const array BASE_TABLES = ['media', 'media_field_data'];
 
   /**
+   * Media revision tables, which hold no bundle column.
+   */
+  public const array REVISION_TABLES = ['media_revision', 'media_field_revision'];
+
+  /**
    * The directory every package file is uploaded into.
    */
   public const string DIRECTORY = 'private://packages/';
@@ -70,11 +75,17 @@ final class PackageAccessHook {
       return;
     }
 
-    $alias = $this->restrictedBaseTableAlias($query, self::BASE_TABLES);
+    $alias = $this->restrictedBaseTableAlias($query, [...self::BASE_TABLES, ...self::REVISION_TABLES]);
 
-    if ($alias !== NULL) {
-      $query->condition($alias . '.bundle', Package::BUNDLE, '<>');
+    if ($alias === NULL) {
+      return;
     }
+
+    if (in_array($query->getTables()[$alias]['table'], self::REVISION_TABLES, TRUE)) {
+      $alias = $query->innerJoin('media', 'package_media', '%alias.mid = ' . $alias . '.mid');
+    }
+
+    $query->condition($alias . '.bundle', Package::BUNDLE, '<>');
   }
 
   /**

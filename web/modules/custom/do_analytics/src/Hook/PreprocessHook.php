@@ -6,6 +6,7 @@ namespace Drupal\do_analytics\Hook;
 
 use Drupal\block\BlockInterface;
 use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -42,7 +43,7 @@ final class PreprocessHook {
       return;
     }
 
-    AnalyticsAttributes::merge($variables, AnalyticsAttributes::component($paragraph->bundle(), $this->entityId($paragraph), $this->paragraphTitle($paragraph)));
+    AnalyticsAttributes::merge($variables, AnalyticsAttributes::component($paragraph->bundle(), $this->entityId($paragraph), $this->paragraphTitle($paragraph, $variables)));
   }
 
   /**
@@ -52,10 +53,15 @@ final class PreprocessHook {
    * the content it references. A paragraph whose title field is empty displays
    * the first heading of its rich text instead.
    *
+   * @param \Drupal\paragraphs\ParagraphInterface $paragraph
+   *   The paragraph.
+   * @param array $variables
+   *   The template variables, which receive the cacheability of the title.
+   *
    * @return string
    *   The title, or an empty string when the paragraph has none.
    */
-  protected function paragraphTitle(ParagraphInterface $paragraph): string {
+  protected function paragraphTitle(ParagraphInterface $paragraph, array &$variables): string {
     $title = $paragraph instanceof TitleFieldInterface ? (string) $paragraph->getTitle() : '';
 
     if ($title !== '') {
@@ -63,10 +69,31 @@ final class PreprocessHook {
     }
 
     if ($paragraph instanceof ReferenceFieldInterface) {
-      return (string) $paragraph->getReference()?->label();
+      return $this->referenceTitle($paragraph->getReference(), $variables);
     }
 
     return $paragraph instanceof TitleFieldInterface ? $this->contentHeading($paragraph) : '';
+  }
+
+  /**
+   * Returns the title of referenced content the visitor may view.
+   *
+   * @return string
+   *   The title, or an empty string when there is no content to name.
+   */
+  protected function referenceTitle(?EntityInterface $reference, array &$variables): string {
+    if (!$reference instanceof EntityInterface) {
+      return '';
+    }
+
+    $access = $reference->access('view', NULL, TRUE);
+
+    CacheableMetadata::createFromRenderArray($variables)
+      ->addCacheableDependency($reference)
+      ->addCacheableDependency($access)
+      ->applyTo($variables);
+
+    return $access->isAllowed() ? (string) $reference->label() : '';
   }
 
   /**

@@ -40,7 +40,7 @@ Change them at `/admin/config/media/photoswipe`, then export the configuration.
 
 ## The library
 
-The PhotoSwipe JavaScript library is not on Packagist. `composer.json` declares it as a `package` repository pinned to the version the module expects, which Composer installs into `web/libraries/photoswipe`. That directory is not committed. Updating the library means changing the version in the repository entry and the `require` constraint together. The status report shows the installed version as "Photoswipe plugin".
+The PhotoSwipe JavaScript library is not on Packagist. `composer.json` declares it as a `package` repository pinned to the version the module expects, which Composer installs into `web/libraries/photoswipe`. That directory is not committed. The archive URL names the commit of the release tag, so a moved tag can't change the code. Updating the library means changing the version and the commit in the repository entry and the `require` constraint together. The status report shows the installed version as "Photoswipe plugin".
 
 The library is served from this origin, so the [content security policy](csp.md) needs no change. Keep the module's `enable_cdn` option off, so the lightbox does not depend on a third-party host.
 

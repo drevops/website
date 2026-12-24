@@ -97,6 +97,7 @@ class PackageAccessHookTest extends UnitTestCase {
       $query->expects($this->never())->method('condition');
     }
     else {
+      $query->method('innerJoin')->willReturn('package_media');
       $query->expects($this->once())->method('condition')->with($expected_alias . '.bundle', Package::BUNDLE, '<>');
     }
 
@@ -118,7 +119,9 @@ class PackageAccessHookTest extends UnitTestCase {
     yield 'entity query with permission' => [$entity_query, NULL, TRUE, NULL];
     yield 'query account with permission' => [$entity_query, TRUE, FALSE, NULL];
     yield 'query account without permission' => [$entity_query, FALSE, TRUE, 'base_table'];
-    yield 'revision base table' => [['base_table' => ['table' => 'media_revision', 'join type' => NULL]], NULL, FALSE, NULL];
+    yield 'revision query without permission' => [['base_table' => ['table' => 'media_revision', 'join type' => NULL]], NULL, FALSE, 'package_media'];
+    yield 'revision query with permission' => [['base_table' => ['table' => 'media_revision', 'join type' => NULL]], NULL, TRUE, NULL];
+    yield 'revision data query without permission' => [['media_field_revision' => ['table' => 'media_field_revision', 'join type' => NULL]], NULL, FALSE, 'package_media'];
     yield 'media joined to another base table' => [
       [
         'node_field_data' => ['table' => 'node_field_data', 'join type' => NULL],

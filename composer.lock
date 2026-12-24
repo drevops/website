@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4abc3b179b662082e9ca6e5e8c3132a5",
+    "content-hash": "dbe92aacd07bb1c63333d1419ea85e3e",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -9644,7 +9644,7 @@
             "version": "5.4.4",
             "dist": {
                 "type": "zip",
-                "url": "https://github.com/dimsemenov/PhotoSwipe/archive/v5.4.4.zip"
+                "url": "https://github.com/dimsemenov/PhotoSwipe/archive/fd85184b450f451bc4aa2697f6d0a79304d13473.zip"
             },
             "type": "drupal-library"
         },

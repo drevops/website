@@ -20,18 +20,33 @@ media_library:
 
 highlight_js.apache:
   js:
-    https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/apache.min.js: { type: external, minified: true }
+    https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/apache.min.js:
+      type: external
+      minified: true
+      attributes:
+        integrity: sha384-bvrESIqIr21pkx86VgiN+Vfq8sRk/6xTxMfbo0PDENLfqYr123El7PUCzqJmir4P
+        crossorigin: anonymous
   dependencies:
     - highlight_js/highlight_js.js
 
 highlight_js.gherkin:
   js:
-    https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/gherkin.min.js: { type: external, minified: true }
+    https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/gherkin.min.js:
+      type: external
+      minified: true
+      attributes:
+        integrity: sha384-Xc0i+mMsiuTC4gGqr36cSIjIizpELF0WcTmluioQHobSn2zQo8+LdD5dPujiGDlf
+        crossorigin: anonymous
   dependencies:
     - highlight_js/highlight_js.js
 
 highlight_js.nginx:
   js:
-    https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/nginx.min.js: { type: external, minified: true }
+    https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/nginx.min.js:
+      type: external
+      minified: true
+      attributes:
+        integrity: sha384-p6UV3HZc7zs9wUF6j4Knk3bpx1/JnhlwDoFnKJAOogB1cUi32u31NlnZ2s2dW8IR
+        crossorigin: anonymous
   dependencies:
     - highlight_js/highlight_js.js

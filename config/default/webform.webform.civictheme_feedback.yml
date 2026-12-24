@@ -1,6 +1,6 @@
 uuid: 9029f318-5727-41ec-96a4-116da03ee8d6
 langcode: en
-status: open
+status: closed
 dependencies: {  }
 _core:
   default_config_hash: pTZpdwYQi0NWM0g4XP2_ZHa_2e-dgVM7bLlk9FM2rgs
@@ -83,7 +83,8 @@ elements: |-
     '#submit__label': Submit
 css: ''
 javascript: ''
-settings: {  }
+settings:
+  page: false
 access: {  }
 handlers: {  }
 variants: {  }
