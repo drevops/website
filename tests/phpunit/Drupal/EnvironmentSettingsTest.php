@@ -799,7 +799,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['trusted_host_patterns'] = [
       '^localhost$',
       '^nginx\-php$',
-      '^.+\.amazee\.io$',
       '^example1\.com$',
       '^example2$',
     ];
@@ -872,7 +871,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['trusted_host_patterns'] = [
       '^localhost$',
       '^nginx\-php$',
-      '^.+\.amazee\.io$',
       '^example1\.com$',
       '^example2$',
     ];
@@ -945,7 +943,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['trusted_host_patterns'] = [
       '^localhost$',
       '^nginx\-php$',
-      '^.+\.amazee\.io$',
       '^example1\.com$',
       '^example2$',
     ];
@@ -1018,7 +1015,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['trusted_host_patterns'] = [
       '^localhost$',
       '^nginx\-php$',
-      '^.+\.amazee\.io$',
       '^example1\.com$',
       '^example2$',
     ];
@@ -1033,7 +1029,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $this->setEnvVars([
       'LAGOON_KUBERNETES' => 1,
       'LAGOON_ENVIRONMENT_TYPE' => 'development',
-      'LAGOON_ROUTES' => 'Example1.com:8443 , example2.com/subpath',
+      'LAGOON_ROUTES' => 'Example1.com:8443 , example2.com/subpath, https://nginx-php.main.example.au2.amazee.io',
     ]);
 
     $this->requireSettingsFile();
@@ -1042,9 +1038,9 @@ class EnvironmentSettingsTest extends SettingsTestCase {
       'trusted_host_patterns' => [
         '^localhost$',
         '^nginx\-php$',
-        '^.+\.amazee\.io$',
         '^example1\.com$',
         '^example2\.com$',
+        '^nginx\-php\.main\.example\.au2\.amazee\.io$',
       ],
     ]);
   }
