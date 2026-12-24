@@ -266,7 +266,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;
     $settings['environment'] = self::ENVIRONMENT_SUT;
@@ -358,7 +358,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
 
     // Verify settings overrides.
     $settings['auto_create_htaccess'] = FALSE;
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['config_sync_directory'] = 'custom_config';
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;
@@ -502,8 +502,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['system.logging']['error_level'] = 'all';
     $config['system.performance']['cache']['page']['max_age'] = 900;
     $config['csp.settings']['enforce']['directives']['upgrade-insecure-requests'] = FALSE;
-    $config['purge_control.settings']['disable_purge'] = TRUE;
-    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['checkbox'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['upgrade-req'] = FALSE;
     $config['testmode.settings']['views_node'] = ['content', 'civictheme_automated_list'];
@@ -513,7 +511,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['disable_captcha'] = TRUE;
     $settings['entity_update_batch_size'] = 50;
@@ -573,8 +571,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['system.logging']['error_level'] = 'all';
     $config['system.performance']['cache']['page']['max_age'] = 900;
     $config['csp.settings']['enforce']['directives']['upgrade-insecure-requests'] = FALSE;
-    $config['purge_control.settings']['disable_purge'] = TRUE;
-    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['checkbox'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['upgrade-req'] = FALSE;
     $config['testmode.settings']['views_node'] = ['content', 'civictheme_automated_list'];
@@ -584,7 +580,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['disable_captcha'] = TRUE;
     $settings['entity_update_batch_size'] = 50;
@@ -667,8 +663,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $config['system.mail']['interface']['default'] = 'test_mail_collector';
     $config['system.performance']['cache']['page']['max_age'] = 900;
     $config['csp.settings']['enforce']['directives']['upgrade-insecure-requests'] = FALSE;
-    $config['purge_control.settings']['disable_purge'] = TRUE;
-    $config['purge_control.settings']['purge_auto_control'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['checkbox'] = FALSE;
     $config['seckit.settings']['seckit_xss']['csp']['upgrade-req'] = FALSE;
     $config['testmode.settings']['views_node'] = ['content', 'civictheme_automated_list'];
@@ -678,7 +672,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $this->assertConfig($config);
 
     $settings['auto_create_htaccess'] = FALSE;
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['disable_captcha'] = TRUE;
     $settings['entity_update_batch_size'] = 50;
@@ -767,7 +761,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
 
     $settings['auto_create_htaccess'] = FALSE;
     $settings['cache_prefix']['default'] = 'test_project_test_branch';
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['config_sync_directory'] = '../config/default';
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;
@@ -839,7 +833,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
 
     $settings['auto_create_htaccess'] = FALSE;
     $settings['cache_prefix']['default'] = 'test_project_develop';
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['config_sync_directory'] = '../config/default';
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;
@@ -911,7 +905,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
 
     $settings['auto_create_htaccess'] = FALSE;
     $settings['cache_prefix']['default'] = 'test_project_master';
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['config_sync_directory'] = '../config/default';
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;
@@ -967,6 +961,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $this->requireSettingsFile();
 
     $config['cloudflare.settings']['valid_credentials'] = FALSE;
+    $config['config_split.config_split.prod']['status'] = TRUE;
     $config['environment_indicator.indicator']['bg_color'] = '#ef5350';
     $config['environment_indicator.indicator']['fg_color'] = '#000000';
     $config['environment_indicator.indicator']['name'] = self::ENVIRONMENT_PROD;
@@ -983,7 +978,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
 
     $settings['auto_create_htaccess'] = FALSE;
     $settings['cache_prefix']['default'] = 'test_project_production';
-    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'reroute_email', 'sdc_devel', 'testmode'];
     $settings['config_sync_directory'] = '../config/default';
     $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
     $settings['entity_update_batch_size'] = 50;

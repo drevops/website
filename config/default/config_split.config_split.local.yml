@@ -12,9 +12,7 @@ storage: folder
 folder: ../config/local
 module:
   bundle_class_generator: 0
-  purge_control: 0
 theme: {  }
-complete_list:
-  - purge_control.settings
+complete_list: {  }
 partial_list:
   - google_tag.container.G-LCQ5CZ3H3W.680a169398dd50.88125398

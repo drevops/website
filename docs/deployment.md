@@ -39,3 +39,17 @@ Drupal answers only on the hosts in `LAGOON_ROUTES`, which Lagoon sets for each 
 ## Project-specific configuration
 
 <!-- Add project-specific deployment configuration below -->
+
+### Cloudflare cache purging
+
+Only production purges the Cloudflare cache. Every environment shares the production zone ID, so a purge from another environment would clear production's cache.
+
+The `prod` config split in `config/prod/` holds the Purge modules and their settings. `settings.config_split.php` turns the split on in production. Importing config anywhere else uninstalls the modules and deletes their queue.
+
+To change a Purge setting, edit its file in `config/prod/`. A config export from another environment doesn't include these files.
+
+### Redis in Drush commands
+
+Lagoon doesn't load `.env` in SSH sessions, so `.docker/cli.dockerfile` sets `DRUPAL_REDIS_ENABLED=1` in the CLI image. Drush commands run over SSH then use the same cache as the website.
+
+To turn Redis off in an environment, set `DRUPAL_REDIS_ENABLED=0` as a Lagoon variable with the `global` scope and redeploy.

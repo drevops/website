@@ -26,7 +26,6 @@ module:
   ckeditor5: 0
   clamav: 0
   cloudflare: 0
-  cloudflarepurger: 0
   coffee: 0
   config: 0
   config_split: 0
@@ -108,11 +107,6 @@ module:
   path_alias: 0
   photoswipe: 0
   preview_link: 0
-  purge: 0
-  purge_drush: 0
-  purge_processor_cron: 0
-  purge_queuer_coretags: 0
-  purge_ui: 0
   recaptcha_v3: 0
   redirect: 0
   redirect_404: 0

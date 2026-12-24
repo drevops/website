@@ -10,10 +10,8 @@ stackable: false
 no_patching: false
 storage: folder
 folder: ../config/ci
-module:
-  purge_control: 0
+module: {  }
 theme: {  }
-complete_list:
-  - purge_control.settings
+complete_list: {  }
 partial_list:
   - google_tag.container.G-LCQ5CZ3H3W.680a169398dd50.88125398
