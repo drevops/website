@@ -25,4 +25,4 @@ The audit trail records these areas:
 
 Command-line changes, such as deployments, stay out of the audit trail.
 
-Each audit record also goes to the Drupal log under the `audit_trail` type. `lagoon_logs` forwards that log to Lagoon.
+Each audit record also goes to the Drupal log under the `audit_trail` type. `lagoon_logs` forwards that log to Lagoon. Site Administrators can read these copies at **Reports > Recent log messages**.
