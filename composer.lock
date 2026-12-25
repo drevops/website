@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a471f2f3c3dcf3841c804ae0f89e4bfd",
+    "content-hash": "b9c972cc25720896f901cd70d5bdf2f6",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -1940,27 +1940,27 @@
         },
         {
             "name": "drupal/ai_image_alt_text",
-            "version": "1.0.4",
+            "version": "1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/ai_image_alt_text.git",
-                "reference": "1.0.4"
+                "reference": "1.1.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/ai_image_alt_text-1.0.4.zip",
-                "reference": "1.0.4",
-                "shasum": "e2938be265f2b66c14724d05b6d62b39a63fa7c1"
+                "url": "https://ftp.drupal.org/files/projects/ai_image_alt_text-1.1.0.zip",
+                "reference": "1.1.0",
+                "shasum": "f6d26cf0a421d7387c6c0f9f6c1b1d32fcafc14d"
             },
             "require": {
-                "drupal/ai": "^1.0.0",
-                "drupal/core": "^10.2 || ^11"
+                "drupal/ai": "^1.4",
+                "drupal/core": "^10.2 || ^11 || ^12"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.0.4",
-                    "datestamp": "1794823263",
+                    "version": "1.1.0",
+                    "datestamp": "1798149444",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -1999,7 +1999,7 @@
                 }
             ],
             "description": "Allows the possibility to set an alt text using AI.",
-            "homepage": "https://www.drupal.org/project/ai_image_alt_text",
+            "homepage": "https://classic.drupal.org/project/ai_image_alt_text",
             "keywords": [
                 "Accessibility",
                 "Drupal"
@@ -2007,7 +2007,7 @@
             "support": {
                 "source": "https://git.drupalcode.org/project/ai_image_alt_text"
             },
-            "published-time": "2026-11-16T10:00:42+00:00"
+            "published-time": "2026-12-24T21:56:03+00:00"
         },
         {
             "name": "drupal/ai_logging",
@@ -8325,16 +8325,16 @@
         },
         {
             "name": "halaxa/json-machine",
-            "version": "1.2.7",
+            "version": "1.2.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/halaxa/json-machine.git",
-                "reference": "2c53c1f1a028989afb43c5f413c9fedfe564eae4"
+                "reference": "4cf5b50dfbf21e7a9503add7ef593a139c366fd0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/halaxa/json-machine/zipball/2c53c1f1a028989afb43c5f413c9fedfe564eae4",
-                "reference": "2c53c1f1a028989afb43c5f413c9fedfe564eae4",
+                "url": "https://api.github.com/repos/halaxa/json-machine/zipball/4cf5b50dfbf21e7a9503add7ef593a139c366fd0",
+                "reference": "4cf5b50dfbf21e7a9503add7ef593a139c366fd0",
                 "shasum": ""
             },
             "require": {
@@ -8375,7 +8375,7 @@
             "description": "Efficient, easy-to-use and fast JSON pull parser",
             "support": {
                 "issues": "https://github.com/halaxa/json-machine/issues",
-                "source": "https://github.com/halaxa/json-machine/tree/1.2.7"
+                "source": "https://github.com/halaxa/json-machine/tree/1.2.8"
             },
             "funding": [
                 {
@@ -8383,8 +8383,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-11-21T15:26:54+00:00",
-            "published-time": "2026-11-21T15:27:01+00:00"
+            "time": "2026-12-24T19:52:51+00:00",
+            "published-time": "2026-12-24T19:53:07+00:00"
         },
         {
             "name": "justinrainbow/json-schema",
@@ -8573,16 +8573,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.11.2",
+            "version": "2.11.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "e1721303431039810a04f0adab57fa1f84524bd7"
+                "reference": "40183ae4b7f5c89f504adce530d2f3925faff961"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/e1721303431039810a04f0adab57fa1f84524bd7",
-                "reference": "e1721303431039810a04f0adab57fa1f84524bd7",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/40183ae4b7f5c89f504adce530d2f3925faff961",
+                "reference": "40183ae4b7f5c89f504adce530d2f3925faff961",
                 "shasum": ""
             },
             "require": {
@@ -8672,8 +8672,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-23T22:35:43+00:00",
-            "published-time": "2026-12-23T22:37:23+00:00"
+            "time": "2026-12-24T17:52:04+00:00",
+            "published-time": "2026-12-24T17:59:10+00:00"
         },
         {
             "name": "league/config",
