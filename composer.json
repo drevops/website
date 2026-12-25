@@ -10,7 +10,7 @@
         "drevops/test-private-package": "^1.0",
         "drevops/vortex-tooling": "~1.5.1",
         "drupal/admin_audit_trail": "^1.0.17",
-        "drupal/ai_image_alt_text": "^1.0.4",
+        "drupal/ai_image_alt_text": "^1.1.0",
         "drupal/civictheme": "~1.13.0",
         "drupal/clamav": "^2.1",
         "drupal/cloudflare": "^2@beta",
