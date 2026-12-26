@@ -8,7 +8,7 @@
 # @see https://hub.docker.com/r/uselagoon/php-8.4-cli-drupal/tags
 # @see https://github.com/uselagoon/lagoon-images/tree/main/images/php-cli-drupal
 
-FROM uselagoon/php-8.4-cli-drupal:26.12.2
+FROM uselagoon/php-8.4-cli-drupal:26.12.3
 
 # Add missing variables.
 # @todo Remove once https://github.com/uselagoon/lagoon/issues/3121 is resolved.
@@ -38,6 +38,11 @@ ENV DRUPAL_TEMPORARY_FILES=${DRUPAL_TEMPORARY_FILES}
 
 ARG DRUPAL_THEME="drevops"
 ENV DRUPAL_THEME=${DRUPAL_THEME}
+
+# SSH sessions do not load .env, so Drush needs the flag in the image to use the
+# same cache backend as web requests.
+ARG DRUPAL_REDIS_ENABLED="1"
+ENV DRUPAL_REDIS_ENABLED=${DRUPAL_REDIS_ENABLED}
 
 ARG VORTEX_FRONTEND_BUILD_SKIP="0"
 ENV VORTEX_FRONTEND_BUILD_SKIP=${VORTEX_FRONTEND_BUILD_SKIP}

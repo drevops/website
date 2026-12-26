@@ -22,7 +22,6 @@ use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\Tests\user\Traits\UserCreationTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
@@ -99,11 +98,13 @@ class PageAttachmentsTest extends DoBaseKernelTestBase {
   }
 
   /**
-   * Tests that a nonce is asked for so core's inline scripts survive.
+   * Tests the content security policy sources attached to a page.
    */
-  public function testNonceIsAskedFor(): void {
+  public function testPolicySources(): void {
     // Prepare.
-    $this->setRoute('entity.node.canonical');
+    $this->setRoute('entity.node.canonical', ['node' => $this->createPage($this->createImageMedia())]);
+    $template = file_get_contents($this->root . '/core/modules/navigation/layouts/navigation.html.twig');
+    $found = preg_match('#<script>(.*?)</script>#s', (string) $template, $matches);
 
     // Act.
     $attachments = $this->attach();
@@ -111,235 +112,105 @@ class PageAttachmentsTest extends DoBaseKernelTestBase {
     // Assert.
     $this->assertSame([Csp::POLICY_UNSAFE_INLINE], $attachments['#attached']['csp_nonce']['script']);
     $this->assertContains('csp/nonce', $attachments['#attached']['library']);
-  }
-
-  /**
-   * Tests that exactly one script hash is allowed, with a fallback source.
-   */
-  public function testInlineScriptIsAllowedByHash(): void {
-    // Prepare.
-    $this->setRoute('entity.node.canonical');
-
-    // Act.
-    $attachments = $this->attach();
-
-    // Assert.
+    // Exactly 1 script hash is allowed, with a fallback source.
     $this->assertSame([[Csp::POLICY_UNSAFE_INLINE]], array_values($attachments['#attached']['csp_hash']['script-src-elem']));
-  }
-
-  /**
-   * Tests that the hash allowed is the one for the script core renders.
-   *
-   * The hashes are derived from the shipped template, so this asserts that the
-   * template core currently ships is still one the derivation can read. A core
-   * release that restructures it fails here rather than only logging a warning.
-   */
-  public function testAllowedHashMatchesTheTemplate(): void {
-    // Prepare.
-    $this->setRoute('entity.node.canonical');
-    $template = file_get_contents($this->root . '/core/modules/navigation/layouts/navigation.html.twig');
-
-    // Act.
-    $attachments = $this->attach();
-    $found = preg_match('#<script>(.*?)</script>#s', (string) $template, $matches);
-
-    // Assert.
+    // The template is the one core ships, so a core release that restructures
+    // it fails here instead of only logging a warning.
     $this->assertSame(1, $found, 'The navigation layout is expected to render one inline script.');
-    $this->assertSame(
-      'sha256-' . base64_encode(hash('sha256', $matches[1], TRUE)),
-      array_key_first($attachments['#attached']['csp_hash']['script-src-elem']),
-    );
-  }
+    $this->assertSame('sha256-' . base64_encode(hash('sha256', $matches[1], TRUE)), array_key_first($attachments['#attached']['csp_hash']['script-src-elem']));
 
-  /**
-   * Tests that a site without the policy module gets no policy attachments.
-   */
-  public function testSiteWithoutThePolicyModuleGetsNoPolicySources(): void {
-    // Prepare.
-    $this->setRoute('entity.node.canonical', ['node' => $this->createPage($this->createImageMedia())]);
+    // A site without the policy module gets no policy attachments.
     $modules = $this->createMock(ModuleHandlerInterface::class);
     $modules->method('moduleExists')->willReturn(FALSE);
-
     $hook = new PageAttachmentsHook(
       $this->container->get('current_route_match'),
       $this->container->get('entity_type.manager'),
       $modules,
       $this->container->get(NavigationScriptHash::class),
     );
-
-    // Act.
     $attachments = [];
     $hook->attach($attachments);
 
-    // Assert.
     $this->assertArrayHasKey('html_head_link', $attachments['#attached'], 'The rest of the hook is expected to run without the policy module.');
     $this->assertArrayNotHasKey('csp_nonce', $attachments['#attached']);
     $this->assertArrayNotHasKey('csp_hash', $attachments['#attached']);
   }
 
   /**
-   * Tests that the banner background is preloaded on the pages showing it.
-   *
-   * @param string $route_name
-   *   Name of the route being visited.
-   * @param string $parameter
-   *   Name of the route parameter holding the node.
-   * @param array<string, mixed> $options
-   *   Options the route carries.
+   * Tests which pages preload the banner background.
    */
-  #[DataProvider('dataProviderBannerBackgroundIsPreloaded')]
-  public function testBannerBackgroundIsPreloaded(string $route_name, string $parameter, array $options = []): void {
-    // Prepare.
-    $this->setRoute($route_name, [$parameter => $this->createPage($this->createImageMedia())], $options);
+  public function testBannerBackgroundPreload(): void {
+    /** @var array<string, array{0: string, 1: string, 2?: array<string, mixed>}> $preloaded */
+    $preloaded = [
+      'the node page' => ['entity.node.canonical', 'node'],
+      'an older revision' => ['entity.node.revision', 'node_revision'],
+      'the latest draft' => ['entity.node.latest_version', 'node'],
+      'a preview link' => ['entity.node.preview_link', 'node', ['_preview_link_route' => TRUE]],
+    ];
+    $page = $this->createPage($this->createImageMedia());
 
-    // Act.
+    foreach ($preloaded as $label => $case) {
+      $this->setRoute($case[0], [$case[1] => $page], $case[2] ?? []);
+
+      $link = $this->attach()['#attached']['html_head_link'][0][0];
+
+      $this->assertSame(['rel' => 'preload', 'as' => 'image', 'fetchpriority' => 'high'], array_diff_key($link, ['href' => NULL]), $label);
+      $this->assertStringContainsString('/styles/' . static::IMAGE_STYLE . '/', $link['href'], $label);
+    }
+
+    /** @var array<string, array{string, array<string, \Drupal\node\NodeInterface>}> $not_preloaded */
+    $not_preloaded = [
+      'the edit form' => ['entity.node.edit_form', ['node' => $page]],
+      'the delete form' => ['entity.node.delete_form', ['node' => $page]],
+      'the revision list' => ['entity.node.version_history', ['node' => $page]],
+      'a devel tab' => ['entity.node.devel_load', ['node' => $page]],
+      'a page with no node behind it' => ['system.admin_content', []],
+      'a page without a background' => ['entity.node.canonical', ['node' => $this->createPage()]],
+      // An SVG has no image style derivative, so the banner draws the original.
+      'an SVG background' => ['entity.node.canonical', ['node' => $this->createPage($this->createIconMedia())]],
+    ];
+
+    foreach ($not_preloaded as $label => [$route_name, $parameters]) {
+      $this->setRoute($route_name, $parameters);
+
+      $this->assertArrayNotHasKey('html_head_link', $this->attach()['#attached'], $label);
+    }
+
+    $unpublished = $this->createImageMedia();
+    $unpublished->setUnpublished()->save();
+    $this->setRoute('entity.node.canonical', ['node' => $this->createPage($unpublished)]);
     $attachments = $this->attach();
 
-    // Assert.
-    $this->assertSame([
-      'rel' => 'preload',
-      'as' => 'image',
-      'fetchpriority' => 'high',
-    ], array_diff_key($attachments['#attached']['html_head_link'][0][0], ['href' => NULL]));
-    $this->assertStringContainsString('/styles/' . static::IMAGE_STYLE . '/', $attachments['#attached']['html_head_link'][0][0]['href']);
+    $this->assertArrayNotHasKey('html_head_link', $attachments['#attached'], 'an unpublished background');
+    $this->assertContains('media:' . $unpublished->id(), $attachments['#cache']['tags'], 'Publishing the background invalidates the page.');
   }
 
   /**
-   * Data provider for testBannerBackgroundIsPreloaded.
+   * Tests that the alter removes the generator tag and nothing else.
    */
-  public static function dataProviderBannerBackgroundIsPreloaded(): \Iterator {
-    yield 'the node page' => ['entity.node.canonical', 'node'];
-    yield 'an older revision' => ['entity.node.revision', 'node_revision'];
-    yield 'the latest draft' => ['entity.node.latest_version', 'node'];
-    yield 'a preview link' => ['entity.node.preview_link', 'node', ['_preview_link_route' => TRUE]];
-  }
-
-  /**
-   * Tests that no preload is emitted on pages that draw no banner.
-   *
-   * @param string $route_name
-   *   Name of the route being visited.
-   * @param string|null $parameter
-   *   Name of the route parameter holding the node, or NULL for a route
-   *   carrying no node at all.
-   */
-  #[DataProvider('dataProviderBannerBackgroundIsNotPreloaded')]
-  public function testBannerBackgroundIsNotPreloaded(string $route_name, ?string $parameter): void {
-    // Prepare.
-    $parameters = $parameter === NULL ? [] : [$parameter => $this->createPage($this->createImageMedia())];
-    $this->setRoute($route_name, $parameters);
-
-    // Act.
-    $attachments = $this->attach();
-
-    // Assert.
-    $this->assertArrayNotHasKey('html_head_link', $attachments['#attached']);
-  }
-
-  /**
-   * Data provider for testBannerBackgroundIsNotPreloaded.
-   */
-  public static function dataProviderBannerBackgroundIsNotPreloaded(): \Iterator {
-    yield 'the edit form' => ['entity.node.edit_form', 'node'];
-    yield 'the delete form' => ['entity.node.delete_form', 'node'];
-    yield 'the revision list' => ['entity.node.version_history', 'node'];
-    yield 'a devel tab' => ['entity.node.devel_load', 'node'];
-    yield 'a page with no node behind it' => ['system.admin_content', NULL];
-  }
-
-  /**
-   * Tests that a page with no background of its own preloads nothing.
-   */
-  public function testPageWithoutBackgroundPreloadsNothing(): void {
-    // Prepare.
-    $this->setRoute('entity.node.canonical', ['node' => $this->createPage()]);
-
-    // Act.
-    $attachments = $this->attach();
-
-    // Assert.
-    $this->assertArrayNotHasKey('html_head_link', $attachments['#attached']);
-  }
-
-  /**
-   * Tests that an unpublished background is not disclosed by a preload.
-   */
-  public function testUnpublishedBackgroundPreloadsNothing(): void {
-    // Prepare.
-    $media = $this->createImageMedia();
-    $media->setUnpublished()->save();
-    $this->setRoute('entity.node.canonical', ['node' => $this->createPage($media)]);
-
-    // Act.
-    $attachments = $this->attach();
-
-    // Assert.
-    $this->assertArrayNotHasKey('html_head_link', $attachments['#attached']);
-    $this->assertContains('media:' . $media->id(), $attachments['#cache']['tags']);
-  }
-
-  /**
-   * Tests that an SVG background preloads nothing.
-   *
-   * An SVG has no image style derivative, so the banner draws the original.
-   */
-  public function testSvgBackgroundPreloadsNothing(): void {
-    // Prepare.
-    $this->setRoute('entity.node.canonical', ['node' => $this->createPage($this->createIconMedia())]);
-
-    // Act.
-    $attachments = $this->attach();
-
-    // Assert.
-    $this->assertArrayNotHasKey('html_head_link', $attachments['#attached']);
-  }
-
-  /**
-   * Tests that the generator tag is removed and other head elements are kept.
-   *
-   * @param array<int, array{0: array<string, mixed>, 1: string}> $head
-   *   Head elements attached before the alter runs.
-   * @param array<int, string> $expected
-   *   Keys of the head elements expected to remain.
-   */
-  #[DataProvider('dataProviderGeneratorTagIsRemoved')]
-  public function testGeneratorTagIsRemoved(array $head, array $expected): void {
-    // Prepare.
-    $attachments = ['#attached' => ['html_head' => $head]];
-
-    // Act.
-    $this->alter($attachments);
-
-    // Assert.
-    $this->assertSame($expected, array_values(array_map(static fn(array $element): string => $element[1], $attachments['#attached']['html_head'])));
-  }
-
-  /**
-   * Data provider for testGeneratorTagIsRemoved.
-   */
-  public static function dataProviderGeneratorTagIsRemoved(): \Iterator {
+  public function testGeneratorTagIsRemoved(): void {
     $generator = [['#tag' => 'meta', '#attributes' => ['name' => 'Generator', 'content' => 'Drupal 11 (https://www.drupal.org)']], 'system_meta_generator'];
     $viewport = [['#tag' => 'meta', '#attributes' => ['name' => 'viewport', 'content' => 'width=device-width']], 'viewport'];
     $charset = [['#tag' => 'meta', '#attributes' => ['charset' => 'utf-8']], 'system_meta_content_type'];
 
-    yield 'generator among other tags' => [[$charset, $generator, $viewport], ['system_meta_content_type', 'viewport']];
-    yield 'generator alone' => [[$generator], []];
-    yield 'no generator' => [[$charset, $viewport], ['system_meta_content_type', 'viewport']];
-    yield 'nothing attached' => [[], []];
-  }
+    $cases = [
+      'generator among other tags' => [[$charset, $generator, $viewport], ['system_meta_content_type', 'viewport']],
+      'generator alone' => [[$generator], []],
+      'no generator' => [[$charset, $viewport], ['system_meta_content_type', 'viewport']],
+      'nothing attached' => [[], []],
+    ];
 
-  /**
-   * Tests that the alter leaves attachments without a head untouched.
-   */
-  public function testAlterWithoutHeadAddsNothing(): void {
-    // Prepare.
+    foreach ($cases as $label => [$head, $expected]) {
+      $attachments = ['#attached' => ['html_head' => $head]];
+
+      $this->alter($attachments);
+
+      $this->assertSame($expected, array_values(array_map(static fn(array $element): string => $element[1], $attachments['#attached']['html_head'])), $label);
+    }
+
     $attachments = ['#attached' => ['library' => ['core/drupal']]];
-
-    // Act.
     $this->alter($attachments);
-
-    // Assert.
-    $this->assertSame(['#attached' => ['library' => ['core/drupal']]], $attachments);
+    $this->assertSame(['#attached' => ['library' => ['core/drupal']]], $attachments, 'attachments without a head');
   }
 
   /**

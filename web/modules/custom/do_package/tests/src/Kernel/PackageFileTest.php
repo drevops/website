@@ -12,7 +12,6 @@ use Drupal\file\FileInterface;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -25,93 +24,38 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 class PackageFileTest extends PackageKernelTestBase {
 
   /**
-   * Tests that deleting a package deletes the files of all its revisions.
+   * Tests which files deleting a package or a revision deletes.
    */
-  public function testDeleteRemovesFilesOfEveryRevision(): void {
-    // Prepare.
-    $first = $this->createFile(PackageAccessHook::DIRECTORY . 'first.zip');
-    $second = $this->createFile(PackageAccessHook::DIRECTORY . 'second.zip');
+  public function testDelete(): void {
+    // Deleting a package deletes the files of all its revisions.
+    $first = $this->createFile(PackageAccessHook::DIRECTORY . 'package-first.zip');
+    $second = $this->createFile(PackageAccessHook::DIRECTORY . 'package-second.zip');
     $package = $this->createPackage($first);
     $this->replaceFile($package, $second, TRUE);
-
-    // Act.
     $package->delete();
 
-    // Assert.
     $this->assertFileRemoved($first);
     $this->assertFileRemoved($second);
-  }
 
-  /**
-   * Tests that deleting a package keeps a file something else still uses.
-   */
-  #[DataProvider('dataProviderDeleteKeepsFileInUse')]
-  public function testDeleteKeepsFileInUse(string $other_use): void {
-    // Prepare.
-    $file = $this->createFile(PackageAccessHook::DIRECTORY . 'shared.zip');
+    // A file another package uses is kept.
+    $file = $this->createFile(PackageAccessHook::DIRECTORY . 'shared-package.zip');
     $package = $this->createPackage($file);
-
-    if ($other_use === 'package') {
-      $this->createPackage($file);
-    }
-    else {
-      $this->container->get('file.usage')->add($file, 'editor', 'node', '1');
-    }
-
-    // Act.
+    $this->createPackage($file);
     $package->delete();
 
-    // Assert.
     $this->assertFileKept($file);
-  }
 
-  /**
-   * Data provider for testDeleteKeepsFileInUse().
-   */
-  public static function dataProviderDeleteKeepsFileInUse(): \Iterator {
-    yield 'another package' => ['package'];
-    yield 'another module' => ['module'];
-  }
+    // A file another module uses is kept.
+    $file = $this->createFile(PackageAccessHook::DIRECTORY . 'shared-module.zip');
+    $package = $this->createPackage($file);
+    $this->container->get('file.usage')->add($file, 'editor', 'node', '1');
+    $package->delete();
 
-  /**
-   * Tests replacing the file of a package.
-   */
-  #[DataProvider('dataProviderReplaceFile')]
-  public function testReplaceFile(bool $new_revision, bool $expected_kept): void {
-    // Prepare.
-    $original = $this->createFile(PackageAccessHook::DIRECTORY . 'original.zip');
-    $replacement = $this->createFile(PackageAccessHook::DIRECTORY . 'replacement.zip');
-    $package = $this->createPackage($original);
+    $this->assertFileKept($file);
 
-    // Act.
-    $this->replaceFile($package, $replacement, $new_revision);
-
-    // Assert.
-    $this->assertFileKept($replacement);
-
-    if ($expected_kept) {
-      $this->assertFileKept($original);
-    }
-    else {
-      $this->assertFileRemoved($original);
-    }
-  }
-
-  /**
-   * Data provider for testReplaceFile().
-   */
-  public static function dataProviderReplaceFile(): \Iterator {
-    yield 'new revision keeps the file of the previous revision' => [TRUE, TRUE];
-    yield 'same revision deletes the replaced file' => [FALSE, FALSE];
-  }
-
-  /**
-   * Tests that deleting a revision deletes a file no other revision holds.
-   */
-  public function testRevisionDelete(): void {
-    // Prepare.
-    $first = $this->createFile(PackageAccessHook::DIRECTORY . 'first.zip');
-    $second = $this->createFile(PackageAccessHook::DIRECTORY . 'second.zip');
+    // Deleting a revision deletes a file no other revision holds.
+    $first = $this->createFile(PackageAccessHook::DIRECTORY . 'revision-first.zip');
+    $second = $this->createFile(PackageAccessHook::DIRECTORY . 'revision-second.zip');
     $package = $this->createPackage($first);
     $first_revision_id = $package->getRevisionId();
     $package->setNewRevision();
@@ -121,18 +65,33 @@ class PackageFileTest extends PackageKernelTestBase {
     $storage = $this->container->get('entity_type.manager')->getStorage('media');
     $this->assertInstanceOf(RevisionableStorageInterface::class, $storage);
 
-    // Act.
     $storage->deleteRevision($first_revision_id);
-
-    // Assert.
     $this->assertFileKept($first);
 
-    // Act.
     $storage->deleteRevision($second_revision_id);
-
-    // Assert.
     $this->assertFileRemoved($first);
     $this->assertFileKept($second);
+  }
+
+  /**
+   * Tests that a replaced file is kept only for a previous revision.
+   */
+  public function testReplaceFile(): void {
+    // A new revision keeps the file of the previous revision.
+    $original = $this->createFile(PackageAccessHook::DIRECTORY . 'revision-original.zip');
+    $replacement = $this->createFile(PackageAccessHook::DIRECTORY . 'revision-replacement.zip');
+    $this->replaceFile($this->createPackage($original), $replacement, TRUE);
+
+    $this->assertFileKept($replacement);
+    $this->assertFileKept($original);
+
+    // The same revision deletes the replaced file.
+    $original = $this->createFile(PackageAccessHook::DIRECTORY . 'same-original.zip');
+    $replacement = $this->createFile(PackageAccessHook::DIRECTORY . 'same-replacement.zip');
+    $this->replaceFile($this->createPackage($original), $replacement, FALSE);
+
+    $this->assertFileKept($replacement);
+    $this->assertFileRemoved($original);
   }
 
   /**

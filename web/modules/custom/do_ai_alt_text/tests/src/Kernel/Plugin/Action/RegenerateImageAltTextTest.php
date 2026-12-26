@@ -14,7 +14,6 @@ use Drupal\Tests\do_ai_alt_text\Traits\ImageMediaCreationTrait;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -98,124 +97,71 @@ class RegenerateImageAltTextTest extends KernelTestBase {
   }
 
   /**
-   * Tests that the action hands a media item to the generator.
+   * Tests running the action on a single item.
    */
-  public function testExecuteRegeneratesAltText(): void {
-    // Prepare.
+  public function testExecute(): void {
+    // A media item is handed to the generator.
     $media = $this->createTestMedia();
     $this->generator->expects($this->once())->method('regenerateForMedia')->with($media)->willReturn(1);
-
-    // Act.
     $this->action()->execute($media);
-  }
 
-  /**
-   * Tests that an unauthorised caller never reaches the provider.
-   */
-  public function testExecuteRefusesUnauthorisedUser(): void {
-    // Prepare.
+    // An unauthorised caller never reaches the provider.
+    $this->resetState();
     $this->setCurrentUser($this->createUser(['update any media']));
-    $media = $this->createTestMedia();
     $this->generator->expects($this->never())->method('regenerateForMedia');
+    $this->action()->execute($this->createTestMedia());
 
-    // Act.
-    $this->action()->execute($media);
-  }
-
-  /**
-   * Tests that anything other than a media item is ignored.
-   */
-  public function testExecuteIgnoresNonMedia(): void {
-    // Prepare.
+    // Anything other than a media item is ignored.
+    $this->resetState();
     $this->generator->expects($this->never())->method('regenerateForMedia');
-
-    // Act.
     $this->action()->execute();
     $this->action()->execute(File::create(['uri' => 'public://ignored.png']));
-  }
 
-  /**
-   * Tests that a generator failure is logged instead of aborting the run.
-   */
-  public function testExecuteLogsGeneratorFailure(): void {
-    // Prepare.
-    $media = $this->createTestMedia();
+    // A generator failure is logged instead of aborting the run.
+    $this->resetState();
     $this->generator->method('regenerateForMedia')->willThrowException(new AltTextGenerationException('Quota exceeded.'));
+    $this->action()->execute($this->createTestMedia());
 
-    // Act.
-    $this->action()->execute($media);
-
-    // Assert.
     $this->assertContains('Could not re-generate alt text for media @id: @message', array_column($this->logRecords, 'message'));
     $this->assertSame('Quota exceeded.', end($this->logRecords)['context']['@message']);
   }
 
   /**
-   * Tests who is allowed to run the action.
+   * Tests who is allowed to run the action, and on what.
    */
-  #[DataProvider('dataProviderAccess')]
-  public function testAccess(array $permissions, bool $expected): void {
-    // Prepare.
-    $account = $this->createUser($permissions);
+  public function testAccess(): void {
+    /** @var array<string, array{string[], bool}> $cases */
+    $cases = [
+      'no permissions' => [[], FALSE],
+      'can generate but cannot edit media' => [['generate ai alt tags'], FALSE],
+      'can edit media but cannot generate' => [['update any media'], FALSE],
+      'can generate and can edit media' => [['generate ai alt tags', 'update any media'], TRUE],
+    ];
     $media = $this->createTestMedia();
 
-    // Act.
-    $result = $this->action()->access($media, $account);
+    foreach ($cases as $label => [$permissions, $expected]) {
+      $this->assertSame($expected, $this->action()->access($media, $this->createUser($permissions)), $label);
+    }
 
-    // Assert.
-    $this->assertSame($expected, $result);
-  }
+    $this->assertTrue($this->action()->access($media), 'The current user is used when no account is given.');
 
-  /**
-   * Data provider for testAccess().
-   */
-  public static function dataProviderAccess(): \Iterator {
-    yield 'no permissions' => [[], FALSE];
-    yield 'can generate but cannot edit media' => [['generate ai alt tags'], FALSE];
-    yield 'can edit media but cannot generate' => [['update any media'], FALSE];
-    yield 'can generate and can edit media' => [['generate ai alt tags', 'update any media'], TRUE];
-  }
-
-  /**
-   * Tests that the action refuses anything other than a media item.
-   */
-  public function testAccessRefusesNonMedia(): void {
-    // Prepare.
     $account = $this->createUser(['generate ai alt tags', 'update any media']);
-
-    // Act.
     $result = $this->action()->access(File::create(['uri' => 'public://ignored.png']), $account, TRUE);
-
-    // Assert.
-    $this->assertTrue($result->isForbidden());
+    $this->assertTrue($result->isForbidden(), 'Anything other than a media item is refused.');
   }
 
   /**
-   * Tests that the current user is used when no account is given.
+   * Tests that a selection is turned into one batch operation per media item.
    */
-  public function testAccessFallsBackToCurrentUser(): void {
-    // Prepare.
-    $media = $this->createTestMedia();
+  public function testExecuteMultiple(): void {
+    $this->action()->executeMultiple([File::create(['uri' => 'public://ignored.png'])]);
+    $empty_batch = batch_get();
+    $this->assertSame([], $empty_batch, 'A selection without media queues nothing.');
 
-    // Act.
-    $result = $this->action()->access($media);
-
-    // Assert.
-    $this->assertTrue($result);
-  }
-
-  /**
-   * Tests that a selection is turned into one batch operation per item.
-   */
-  public function testExecuteMultipleQueuesOneOperationPerItem(): void {
-    // Prepare.
     $first = $this->createTestMedia();
     $second = $this->createTestMedia();
-
-    // Act.
     $this->action()->executeMultiple([$first, $second]);
 
-    // Assert.
     $batch = batch_get();
     $this->assertCount(1, $batch['sets']);
     $this->assertSame([
@@ -225,117 +171,91 @@ class RegenerateImageAltTextTest extends KernelTestBase {
   }
 
   /**
-   * Tests that a selection holding no media item queues nothing.
-   */
-  public function testExecuteMultipleQueuesNothingWithoutMedia(): void {
-    // Act.
-    $this->action()->executeMultiple([File::create(['uri' => 'public://ignored.png'])]);
-
-    // Assert.
-    $this->assertSame([], batch_get());
-  }
-
-  /**
    * Tests the outcome a batch operation records for each media item.
    */
-  #[DataProvider('dataProviderBatchRegenerateTalliesOutcome')]
-  public function testBatchRegenerateTalliesOutcome(int $regenerated, bool $fails, string $expected): void {
-    // Prepare.
-    $media = $this->createTestMedia();
+  public function testBatchRegenerate(): void {
+    /** @var array<string, array{int, bool, string}> $outcomes */
+    $outcomes = [
+      'image described' => [1, FALSE, RegenerateImageAltText::RESULT_UPDATED],
+      'nothing to describe' => [0, FALSE, RegenerateImageAltText::RESULT_SKIPPED],
+      'provider failed' => [0, TRUE, RegenerateImageAltText::RESULT_FAILED],
+    ];
 
-    if ($fails) {
-      $this->generator->method('regenerateForMedia')->willThrowException(new AltTextGenerationException('Quota exceeded.'));
+    foreach ($outcomes as $label => [$regenerated, $fails, $expected]) {
+      $this->resetState();
+
+      if ($fails) {
+        $this->generator->method('regenerateForMedia')->willThrowException(new AltTextGenerationException('Quota exceeded.'));
+      }
+      else {
+        $this->generator->method('regenerateForMedia')->willReturn($regenerated);
+      }
+
+      $context = ['results' => []];
+      RegenerateImageAltText::batchRegenerate((int) $this->createTestMedia()->id(), $context);
+      $this->assertSame(1, $context['results'][$expected], $label);
     }
-    else {
-      $this->generator->method('regenerateForMedia')->willReturn($regenerated);
+
+    // Access is checked again before an image is described.
+    $inaccessible = [
+      'no permissions' => [],
+      'cannot edit media' => ['generate ai alt tags'],
+      'cannot generate' => ['update any media'],
+    ];
+
+    foreach ($inaccessible as $label => $permissions) {
+      $this->resetState();
+      $this->setCurrentUser($this->createUser($permissions));
+      $this->generator->expects($this->never())->method('regenerateForMedia');
+
+      $context = ['results' => []];
+      RegenerateImageAltText::batchRegenerate((int) $this->createTestMedia()->id(), $context);
+      $this->assertSame(1, $context['results'][RegenerateImageAltText::RESULT_INACCESSIBLE], $label);
     }
 
-    $context = ['results' => []];
-
-    // Act.
-    RegenerateImageAltText::batchRegenerate((int) $media->id(), $context);
-
-    // Assert.
-    $this->assertSame(1, $context['results'][$expected]);
-  }
-
-  /**
-   * Data provider for testBatchRegenerateTalliesOutcome().
-   */
-  public static function dataProviderBatchRegenerateTalliesOutcome(): \Iterator {
-    yield 'image described' => [1, FALSE, RegenerateImageAltText::RESULT_UPDATED];
-    yield 'nothing to describe' => [0, FALSE, RegenerateImageAltText::RESULT_SKIPPED];
-    yield 'provider failed' => [0, TRUE, RegenerateImageAltText::RESULT_FAILED];
-  }
-
-  /**
-   * Tests that a batch operation re-checks access before describing an image.
-   */
-  #[DataProvider('dataProviderBatchRegenerateSkipsInaccessibleMedia')]
-  public function testBatchRegenerateSkipsInaccessibleMedia(array $permissions): void {
-    // Prepare.
-    $this->setCurrentUser($this->createUser($permissions));
-    $media = $this->createTestMedia();
+    $this->resetState();
     $this->generator->expects($this->never())->method('regenerateForMedia');
     $context = ['results' => []];
-
-    // Act.
-    RegenerateImageAltText::batchRegenerate((int) $media->id(), $context);
-
-    // Assert.
-    $this->assertSame(1, $context['results'][RegenerateImageAltText::RESULT_INACCESSIBLE]);
-  }
-
-  /**
-   * Data provider for testBatchRegenerateSkipsInaccessibleMedia().
-   */
-  public static function dataProviderBatchRegenerateSkipsInaccessibleMedia(): \Iterator {
-    yield 'no permissions' => [[]];
-    yield 'cannot edit media' => [['generate ai alt tags']];
-    yield 'cannot generate' => [['update any media']];
-  }
-
-  /**
-   * Tests that a media item deleted before the batch reached it is reported.
-   */
-  public function testBatchRegenerateSkipsDeletedMedia(): void {
-    // Prepare.
-    $this->generator->expects($this->never())->method('regenerateForMedia');
-    $context = ['results' => []];
-
-    // Act.
     RegenerateImageAltText::batchRegenerate(404, $context);
-
-    // Assert.
-    $this->assertSame(1, $context['results'][RegenerateImageAltText::RESULT_INACCESSIBLE]);
+    $this->assertSame(1, $context['results'][RegenerateImageAltText::RESULT_INACCESSIBLE], 'deleted media');
   }
 
   /**
    * Tests the summary reported once the batch has run.
    */
-  #[DataProvider('dataProviderBatchFinished')]
-  public function testBatchFinished(bool $success, array $results, string $type, string $expected): void {
-    // Act.
-    RegenerateImageAltText::batchFinished($success, $results);
+  public function testBatchFinished(): void {
+    /** @var array<string, array{bool, array<string, int>, string, string}> $cases */
+    $cases = [
+      'interrupted batch' => [FALSE, [], 'error', 'Re-generating image alt text did not finish.'],
+      'one item described' => [TRUE, ['updated' => 1], 'status', 'Re-generated the alt text of 1 media item.'],
+      'several items described' => [TRUE, ['updated' => 4], 'status', 'Re-generated the alt text of 4 media items.'],
+      'nothing described' => [TRUE, [], 'status', 'Re-generated the alt text of 0 media items.'],
+      'items skipped' => [TRUE, ['skipped' => 2], 'warning', '2 media items had no image to describe.'],
+      'one item skipped' => [TRUE, ['skipped' => 1], 'warning', '1 media item had no image to describe.'],
+      'items inaccessible' => [TRUE, ['inaccessible' => 2], 'warning', '2 media items were deleted or are no longer yours to edit.'],
+      'one item inaccessible' => [TRUE, ['inaccessible' => 1], 'warning', '1 media item was deleted or is no longer yours to edit.'],
+      'items failed' => [TRUE, ['failed' => 3], 'error', 'The alt text of 3 media items could not be re-generated. Check the logs for details.'],
+    ];
 
-    // Assert.
-    $messages = \Drupal::messenger()->messagesByType($type);
-    $this->assertSame($expected, (string) reset($messages));
+    foreach ($cases as $label => [$success, $results, $type, $expected]) {
+      $this->resetState();
+
+      RegenerateImageAltText::batchFinished($success, $results);
+
+      $messages = \Drupal::messenger()->messagesByType($type);
+      $this->assertSame($expected, (string) reset($messages), $label);
+    }
   }
 
   /**
-   * Data provider for testBatchFinished().
+   * Restores the generator, log, messages and user a case starts from.
    */
-  public static function dataProviderBatchFinished(): \Iterator {
-    yield 'interrupted batch' => [FALSE, [], 'error', 'Re-generating image alt text did not finish.'];
-    yield 'one item described' => [TRUE, ['updated' => 1], 'status', 'Re-generated the alt text of 1 media item.'];
-    yield 'several items described' => [TRUE, ['updated' => 4], 'status', 'Re-generated the alt text of 4 media items.'];
-    yield 'nothing described' => [TRUE, [], 'status', 'Re-generated the alt text of 0 media items.'];
-    yield 'items skipped' => [TRUE, ['skipped' => 2], 'warning', '2 media items had no image to describe.'];
-    yield 'one item skipped' => [TRUE, ['skipped' => 1], 'warning', '1 media item had no image to describe.'];
-    yield 'items inaccessible' => [TRUE, ['inaccessible' => 2], 'warning', '2 media items were deleted or are no longer yours to edit.'];
-    yield 'one item inaccessible' => [TRUE, ['inaccessible' => 1], 'warning', '1 media item was deleted or is no longer yours to edit.'];
-    yield 'items failed' => [TRUE, ['failed' => 3], 'error', 'The alt text of 3 media items could not be re-generated. Check the logs for details.'];
+  protected function resetState(): void {
+    $this->generator = $this->createMock(AltTextGenerator::class);
+    $this->container->set('do_ai_alt_text.generator', $this->generator);
+    $this->logRecords = [];
+    \Drupal::messenger()->deleteAll();
+    $this->setCurrentUser($this->createUser(['generate ai alt tags', 'update any media']));
   }
 
   /**

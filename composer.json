@@ -1,7 +1,7 @@
 {
     "name": "drevops/website",
     "description": "Drupal 11 implementation of DrevOps Website for DrevOps",
-    "license": "proprietary",
+    "license": "MIT",
     "type": "project",
     "require": {
         "php": ">=8.4",
@@ -10,7 +10,7 @@
         "drevops/test-private-package": "^1.0",
         "drevops/vortex-tooling": "~1.5.1",
         "drupal/admin_audit_trail": "^1.0.17",
-        "drupal/ai_image_alt_text": "^1.0.4",
+        "drupal/ai_image_alt_text": "^1.1.0",
         "drupal/civictheme": "~1.13.0",
         "drupal/clamav": "^2.1",
         "drupal/cloudflare": "^2@beta",
@@ -245,6 +245,9 @@
             },
             "drupal/seckit": {
                 "Breaks sitemap.xml when JS +CSS + Noscript protection is enabled - https://www.drupal.org/project/seckit/issues/3219252": "https://www.drupal.org/files/issues/2025-05-28/3219252-10.patch"
+            },
+            "drupal/subrequests": {
+                "PHP 8.4 deprecation: Implicitly marking parameter as nullable - https://www.drupal.org/project/subrequests/issues/3524429": "patches/subrequests-implicit-nullable-3524429.patch"
             },
             "drupal/xmlsitemap": {
                 "Sort broken in Drupal 11 / jQuery 4 - https://www.drupal.org/project/xmlsitemap/issues/3562043": "patches/xmlsitemap-sort-jquery4-3562043.patch"

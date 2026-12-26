@@ -17,7 +17,7 @@ function do_base_deploy_set_banner_background(): string { ... }
 function _do_base_asset_media(string $uuid, string $filename, string $bundle, string $directory, string $name, array $source_values = []): ?MediaInterface { ... }
 ```
 
-Beyond signalling intent, the underscore keeps helpers clear of the naming patterns Drupal and Drush scan for, so a helper can never be mistaken for a hook and run on its own.
+Beyond signaling intent, the underscore keeps helpers clear of the naming patterns Drupal and Drush scan for, so a helper can never be mistaken for a hook and run on its own.
 
 ## Reach for `drupal_helpers` before hand-rolling
 
@@ -67,6 +67,10 @@ The one exception is installing or uninstalling a module: that rebuilds the cont
 `drush deploy` runs `updatedb` before `cim`, so a module enabled only through exported configuration is not yet available to `hook_update_N()`. An update hook that needs the helpers must install the module first with `\Drupal::service('module_installer')->install(['drupal_helpers'])`, which is the only place the core installer is preferred over `Helper::module()`.
 
 Deploy hooks (`hook_deploy_NAME()`) run after `cim` and need no such bootstrap. They also see configuration the same deployment just imported, so a deploy hook never needs to import configuration itself.
+
+### Test the helper instead of the hook
+
+Deploy and update hooks have no tests of their own. See [What not to test](testing.md#what-not-to-test).
 
 ## Images a deploy hook needs
 

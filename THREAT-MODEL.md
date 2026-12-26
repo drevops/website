@@ -46,7 +46,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - V2 An access-control finding states the permissions the principal holds in `config/default/user.role.*.yml` and the access result each hook on the path returns.
 - V3 A header or policy finding shows the response header from a local build (`curl -sI`), because settings files under `web/sites/default/includes/modules/` override configuration per environment.
 - V4 Check behavior with `ahoy test-unit`, `ahoy test-kernel` and `ahoy test-bdd`. The security-relevant Behat features are `tests/behat/features/preview_link.feature`, `package_media.feature`, `csp.feature`, `seckit.feature` and `security_headers.feature`. `ahoy test-bdd -- --tags=@seckit` and `--tags=@csp` run the header checks.
-- V5 The unit and kernel tests in `web/modules/custom/do_content_api/tests/` cover content API behavior, including `ServiceRolePermissionsTest` for the service role.
+- V5 The unit and kernel tests in `web/modules/custom/do_content_api/tests/` cover content API behavior. No test covers the permissions of the service role, so check them in `config/default/user.role.do_content_api.yml`.
 
 ## Surfaces
 ### S1 Public pages and feeds
@@ -54,7 +54,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - reached by: P1, P2
 - input: URL paths, pager and filter query strings, search terms, request headers
 - invariants:
-  - I1 The anonymous role holds only `access content` and `view media`. Enforced: `config/default/user.role.anonymous.yml` `permissions`, pinned by `PublicAccessConfigTest`.
+  - I1 The anonymous role holds only `access content` and `view media`. Enforced: `config/default/user.role.anonymous.yml` `permissions`.
   - I2 The feed settings form requires `administer site configuration`. Enforced: `web/modules/custom/do_feed/do_feed.routing.yml` `do_feed.settings`.
   - I36 A promo card summary is printed after `Xss::filter()`. Enforced: `web/themes/custom/drevops/includes/cards.inc` `_drevops_preprocess_paragraph__paragraph_field__summary`.
   - I37 A feed takes its title and description only from a list the visitor may view, and the description never reaches Views with a Twig expression in it. Enforced: `web/modules/custom/do_feed/src/Hook/ViewsPreViewHook.php` `preRender`.
@@ -66,10 +66,10 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - reached by: P1
 - input: webform and contact form fields, login credentials, password reset requests
 - invariants:
-  - I3 A reCAPTCHA v3 captcha point covers `webform_submission_contact_form`, `user_login_form` and `user_pass`. Drupal rejects a token issued for a hostname other than the request host, which I24 limits. The points for `user_register_form` and `contact_message_personal_form` are disabled, because only accounts with `administer users` reach those forms. Enforced: `config/default/captcha.captcha_point.*.yml`, `config/default/recaptcha_v3.settings.yml` `verify_hostname`, `config/default/user.role.*.yml`, pinned by `CaptchaConfigTest`.
+  - I3 A reCAPTCHA v3 captcha point covers `webform_submission_contact_form`, `user_login_form` and `user_pass`. Drupal rejects a token issued for a hostname other than the request host, which I24 limits. The points for `user_register_form` and `contact_message_personal_form` are disabled, because only accounts with `administer users` reach those forms. Enforced: `config/default/captcha.captcha_point.*.yml`, `config/default/recaptcha_v3.settings.yml` `verify_hostname`, `config/default/user.role.*.yml`.
   - I4 Only administrators create accounts. Enforced: `config/default/user.settings.yml` `register: admin_only`.
   - I5 When `DRUPAL_USER_PATH` is set, every `/user` route moves to that prefix and `/user/login` returns 404. Enforced: `web/sites/default/includes/modules/settings.rename_admin_paths.php`.
-  - I39 The sample webforms `civictheme_enquiry` and `civictheme_feedback` are closed and have no page. Enforced: `config/default/webform.webform.civictheme_*.yml` `status`, `settings.page`, pinned by `PublicAccessConfigTest`.
+  - I39 The sample webforms `civictheme_enquiry` and `civictheme_feedback` are closed and have no page. Enforced: `config/default/webform.webform.civictheme_*.yml` `status`, `settings.page`.
 - sinks: webform submission storage and its handlers, outbound mail
 
 ### S3 Content authoring API
@@ -81,7 +81,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
   - I7 A new moderated node saved by an account holding `use content authoring api`, other than user 1, is forced to `draft`. A new moderated media entity is forced to `published`. Enforced: `web/modules/custom/do_content_api/src/Hook/ModerationPolicyHook.php` `entityPresave`.
   - I8 On a non-HTML request, an account holding `use content authoring api` may create only the paragraph bundles in `ALLOWED_PARAGRAPH_BUNDLES`. Every other bundle is forbidden. Enforced: `web/modules/custom/do_content_api/src/Hook/EntityCreateAccessHook.php` `entityCreateAccess`.
   - I9 The API key is read from the `api-key` header only. Outside JSON:API, key authentication is added only to `subrequests.front-controller`, `system.files` and `system.private_file_download`. Enforced: `config/default/key_auth.settings.yml` `detection_methods`, `web/modules/custom/do_content_api/src/Routing/RouteSubscriber.php` `ROUTES`.
-  - I30 The service role holds no node permission that spans every content type: no `administer nodes`, no `bypass node access` and no `* all revisions`. It cannot set a node's author, created date, promote, sticky or status fields. Enforced: `config/default/user.role.do_content_api.yml` `permissions`, pinned by `ServiceRolePermissionsTest` and `ServiceRoleAccessTest`.
+  - I30 The service role holds no node permission that spans every content type: no `administer nodes`, no `bypass node access` and no `* all revisions`. It cannot set a node's author, created date, promote, sticky or status fields. Enforced: `config/default/user.role.do_content_api.yml` `permissions`.
 - sinks: node, paragraph and media save and delete; moderation transitions; file writes to `public://images/` (the field accepts `svg`, sanitized by I31); URL alias and redirect creation
 
 ### S4 Private packages
@@ -103,7 +103,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
   - I14 Every response on a route flagged `_preview_link_route` carries `Cache-Control: no-store` and trips the page cache kill switch. Enforced: `PreviewLinkCacheSubscriber` `onResponse`.
   - I15 Preview routes emit `noindex, nofollow`. Enforced: `PageAttachmentsHook` `do_base_preview_link_robots`.
   - I16 Neither the anonymous nor the authenticated role holds `generate preview links` or `administer preview link settings`. Enforced: `config/default/user.role.anonymous.yml`, `config/default/user.role.authenticated.yml`.
-  - I40 The Google tag never loads on `/preview-link/*`, so no preview token reaches Google. Enforced: `config/default/google_tag.container.*.yml` `conditions.request_path`, pinned by `PublicAccessConfigTest`.
+  - I40 The Google tag never loads on `/preview-link/*`, so no preview token reaches Google. Enforced: `config/default/google_tag.container.*.yml` `conditions.request_path`.
 - sinks: rendering the latest revision of a node with its paragraphs and media
 
 ### S6 Editorial UI, uploads and browser error log
@@ -139,6 +139,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
   - I24 Each host in `DRUPAL_TRUSTED_HOSTS` and `LAGOON_ROUTES` becomes an anchored, regex-escaped trusted host pattern. No pattern matches every `amazee.io` host. Enforced: `web/sites/default/includes/modules/settings.trusted_hosts.php`, `web/sites/default/includes/providers/settings.lagoon.php`.
   - I44 An environment other than local and CI does not start without `DRUPAL_HASH_SALT`. Enforced: `web/sites/default/settings.php`.
   - I25 A production deployment backs the database up first, never overrides the database and never unblocks the admin user. Enforced: `.lagoon.yml` tasks `Backup DB before deployment in production`, `Provision site`.
+  - I45 The Cloudflare cache is purged from production only. Enforced: `web/sites/default/includes/modules/settings.purge_control.php`, pinned by `SwitchableSettingsTest`.
   - I34 (retired)
 - sinks: configuration overrides in settings files; provisioning and sanitization scripts; container builds; cache purge requests to the Cloudflare API
 
@@ -160,7 +161,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - reached by: P1, P3, P4, P5, P6
 - input: usernames typed into failed logins, `User-Agent` headers, entity titles, filenames and redirect paths
 - invariants:
-  - I35 Only the `administrator` role holds `access admin audit trail`, `configure admin audit trail`, `view all login histories` and `administer login history`. Enforced: `config/default/user.role.*.yml`, pinned by `AuditTrailConfigTest`.
+  - I35 Only the `administrator` role holds `access admin audit trail`, `configure admin audit trail`, `view all login histories` and `administer login history`. Enforced: `config/default/user.role.*.yml`.
 - sinks: the reports at `/admin/reports/audit-trail`, `/admin/reports/audit-trail/legacy`, `/admin/reports/login-history` and `/user/%/login-history`; the site log; an email to the site address on every login
 
 ## Global invariants

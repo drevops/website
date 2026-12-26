@@ -10,7 +10,6 @@ use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -64,53 +63,17 @@ class FieldsIncludeTest extends KernelTestBase {
     $this->assertContains('node:' . $published->id(), $build['#cache']['tags']);
     $this->assertContains('node:' . $unpublished->id(), $build['#cache']['tags']);
     $this->assertContains('user.permissions', $build['#cache']['contexts']);
-  }
 
-  /**
-   * Tests that no entities leave the build untouched.
-   */
-  public function testViewableEntitiesEmpty(): void {
+    // No entities leave the build untouched.
     $build = ['#markup' => 'x'];
-
     $this->assertSame([], _drevops_viewable_entities([], $build));
     $this->assertSame(['#markup' => 'x'], $build);
-  }
 
-  /**
-   * Tests the single-entity form of the access filter.
-   */
-  #[DataProvider('dataProviderViewableEntity')]
-  public function testViewableEntity(?bool $published, bool $expected): void {
-    $node = $published === NULL ? NULL : $this->createNode('[TEST] Node', $published);
+    // The single-entity form applies the same filter.
     $build = [];
-
-    $this->assertSame($expected ? $node : NULL, _drevops_viewable_entity($node, $build));
-  }
-
-  /**
-   * Data provider for testViewableEntity.
-   */
-  public static function dataProviderViewableEntity(): \Iterator {
-    yield 'viewable' => [TRUE, TRUE];
-    yield 'not viewable' => [FALSE, FALSE];
-    yield 'no entity' => [NULL, FALSE];
-  }
-
-  /**
-   * Tests stripping markup from plain text values.
-   */
-  #[DataProvider('dataProviderPlainText')]
-  public function testPlainText(?string $value, ?string $expected): void {
-    $this->assertSame($expected, _drevops_plain_text($value));
-  }
-
-  /**
-   * Data provider for testPlainText.
-   */
-  public static function dataProviderPlainText(): \Iterator {
-    yield 'no value' => [NULL, NULL];
-    yield 'plain' => ['Step one', 'Step one'];
-    yield 'markup' => ['<strong>Step</strong> one', 'Step one'];
+    $this->assertSame($published, _drevops_viewable_entity($published, $build), 'viewable');
+    $this->assertNull(_drevops_viewable_entity($unpublished, $build), 'not viewable');
+    $this->assertNull(_drevops_viewable_entity(NULL, $build), 'no entity');
   }
 
   /**

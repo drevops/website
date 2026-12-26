@@ -19,6 +19,7 @@ import fs from 'fs'
 import path from 'path'
 import { globSync } from 'glob'
 import { execSync, spawn } from 'child_process'
+// Use only the async API: the sync API corrupts compiler output on Node 24.22+.
 import * as sass from 'sass-embedded'
 
 // ----------------------------------------------------------------------------- CONFIG AND START
@@ -86,6 +87,7 @@ if (['cli', 'lintex'].indexOf(flags[0]) >= 0) {
 
 let startTime = new Date().getTime()
 let lastTime = null
+let building = false
 
 const PATH = import.meta.dirname
 
@@ -188,7 +190,7 @@ function buildCombineDirectories() {
   }
 }
 
-function buildStyles() {
+async function buildStyles() {
   if (config.styles) {
     const stylecss = [
       VAR_CT_ASSETS_DIRECTORY,
@@ -201,7 +203,7 @@ function buildStyles() {
       ].join('\n') : '',
     ].join('\n')
 
-    const compiled = sass.compileString(stylecss, { loadPaths: [COMPONENT_DIR, PATH] })
+    const compiled = await sass.compileStringAsync(stylecss, { loadPaths: [COMPONENT_DIR, PATH] })
     const compiledImportAtTop = sortCssLines(compiled.css)
     fs.writeFileSync(STYLE_FILE_OUT, compiledImportAtTop, 'utf-8')
     successReporter(`Saved: Component styles ${time()}`)
@@ -218,81 +220,81 @@ function buildStylesStorybook() {
   }
 }
 
-function buildStylesEditor() {
+async function buildStylesEditor() {
   if (config.styles_editor) {
     const editorcss = [
       VAR_CT_ASSETS_DIRECTORY,
       loadStyleFile(STYLE_EDITOR_FILE_IN, PATH),
     ].join('\n')
 
-    const compiled = sass.compileString(editorcss, { loadPaths: [PATH] })
+    const compiled = await sass.compileStringAsync(editorcss, { loadPaths: [PATH] })
     fs.writeFileSync(STYLE_EDITOR_FILE_OUT, compiled.css, 'utf-8')
     successReporter(`Saved: Editor styles ${time()}`)
   }
 }
 
-function buildStylesAdmin() {
+async function buildStylesAdmin() {
   if (config.styles_admin) {
-    const compiled = sass.compile(STYLE_ADMIN_FILE_IN, { loadPaths: [PATH] })
+    const compiled = await sass.compileAsync(STYLE_ADMIN_FILE_IN, { loadPaths: [PATH] })
     fs.writeFileSync(STYLE_ADMIN_FILE_OUT, compiled.css, 'utf-8')
     successReporter(`Saved: Admin styles ${time()}`)
   }
 }
 
-function buildStylesLayout() {
+async function buildStylesLayout() {
   if (config.styles_layout) {
     const layoutcss = [
       VAR_CT_ASSETS_DIRECTORY,
       loadStyleFile(STYLE_LAYOUT_FILE_IN, PATH),
     ].join('\n')
 
-    const compiled = sass.compileString(layoutcss, { loadPaths: [PATH] })
+    const compiled = await sass.compileStringAsync(layoutcss, { loadPaths: [PATH] })
     fs.writeFileSync(STYLE_LAYOUT_FILE_OUT, compiled.css, 'utf-8')
     successReporter(`Saved: Layout styles ${time()}`)
   }
 }
 
-function buildStylesVariables() {
+async function buildStylesVariables() {
   if (config.styles_variables) {
-    const compiled = sass.compile(STYLE_VARIABLE_FILE_IN, { loadPaths: [COMPONENT_DIR] })
+    const compiled = await sass.compileAsync(STYLE_VARIABLE_FILE_IN, { loadPaths: [COMPONENT_DIR] })
     fs.writeFileSync(STYLE_VARIABLE_FILE_OUT, compiled.css, 'utf-8')
     successReporter(`Saved: Variable styles ${time()}`)
   }
 }
 
-function buildStylesStories() {
+async function buildStylesStories() {
   if (config.styles_stories) {
     const storybookcss = [
       VAR_SB_ASSETS_DIRECTORY,
       loadStyleFile(STYLE_STORIES_FILE_IN, COMPONENT_DIR),
     ].join('\n')
 
-    const compiled = sass.compileString(storybookcss, { loadPaths: [COMPONENT_DIR, PATH] })
+    const compiled = await sass.compileStringAsync(storybookcss, { loadPaths: [COMPONENT_DIR, PATH] })
     fs.writeFileSync(STYLE_STORIES_FILE_OUT, compiled.css, 'utf-8')
     successReporter(`Saved: Stories styles ${time()}`)
   }
 }
 
-function buildStylesTheme() {
+async function buildStylesTheme() {
   if (config.styles_theme) {
     const themecss = [
       VAR_CT_ASSETS_DIRECTORY,
       getImportsFromGlob(STYLE_THEME_FILE_IN, PATH),
     ].join('\n')
 
-    const compiled = sass.compileString(themecss, { loadPaths: [COMPONENT_DIR, PATH] })
+    const compiled = await sass.compileStringAsync(themecss, { loadPaths: [COMPONENT_DIR, PATH] })
     fs.writeFileSync(STYLE_THEME_FILE_OUT, sortCssLines(compiled.css), 'utf-8')
     successReporter(`Saved: Component styles (theme) ${time()}`)
   }
 }
 
-function buildStylesSdcBase() {
+async function buildStylesSdcBase() {
   if (config.sdc_base) {
     const baseCss = [
       ...STYLE_SDC_COMMON_INCLUDES,
       getImportsFromGlob(STYLE_SDC_BASE_IMPORTS, COMPONENT_DIR),
     ].join('\n')
-    const compiled = sass.compileString(baseCss, { loadPaths: [COMPONENT_DIR] })
+    const compiled = await sass.compileStringAsync(baseCss, { loadPaths: [COMPONENT_DIR] })
     fs.writeFileSync(STYLE_SDC_BASE_FILE_OUT, SDC_HEADER + sortCssLines(compiled.css))
     successReporter(`Saved: SDC styles (base) ${time()}`)
   }
@@ -429,20 +431,21 @@ async function buildConstants() {
 // ----------------------------------------------------------------------------- CORE FEATURES
 
 async function build() {
+  building = true
   startTime = new Date().getTime()
   lastTime = startTime
   try {
     buildOutDirectory()
     buildCombineDirectories()
-    buildStyles()
+    await buildStyles()
     buildStylesStorybook()
-    buildStylesEditor()
-    buildStylesAdmin()
-    buildStylesLayout()
-    buildStylesVariables()
-    buildStylesStories()
-    buildStylesTheme()
-    buildStylesSdcBase()
+    await buildStylesEditor()
+    await buildStylesAdmin()
+    await buildStylesLayout()
+    await buildStylesVariables()
+    await buildStylesStories()
+    await buildStylesTheme()
+    await buildStylesSdcBase()
     await buildStylesSdcComponents()
     buildStylesSdcCopyBack()
     buildJavascript()
@@ -454,6 +457,7 @@ async function build() {
   }
 
   console.log(`Time taken: ${time(true)}`)
+  building = false
 }
 
 function watch() {
@@ -464,6 +468,26 @@ function watch() {
   const supportedExtensions = ['scss', 'js', 'twig'];
   let timeout = null;
 
+  const rebuild = async () => {
+    // Builds write to the same files, so wait for the running build to finish.
+    if (building) {
+      timeout = setTimeout(rebuild, 300);
+      return;
+    }
+
+    await build();
+
+    if (watchCustomCommand) {
+      console.log(`Running custom command: ${watchCustomCommand}`);
+      try {
+        execSync(watchCustomCommand, { stdio: 'inherit' });
+        successReporter(`Custom command executed ${time()}`);
+      } catch (err) {
+        errorReporter(err);
+      }
+    }
+  };
+
   dirsToWatch.forEach((dir) => {
     console.log(`Watching: ${path.relative(PATH, dir)}/`);
 
@@ -473,19 +497,7 @@ function watch() {
       const ext = filename.split('.').pop();
       if (supportedExtensions.includes(ext)) {
         clearTimeout(timeout);
-        timeout = setTimeout(async () => {
-          await build();
-
-          if (watchCustomCommand) {
-            console.log(`Running custom command: ${watchCustomCommand}`);
-            try {
-              execSync(watchCustomCommand, { stdio: 'inherit' });
-              successReporter(`Custom command executed ${time()}`);
-            } catch (err) {
-              errorReporter(err);
-            }
-          }
-        }, 300);
+        timeout = setTimeout(rebuild, 300);
       }
     });
   });

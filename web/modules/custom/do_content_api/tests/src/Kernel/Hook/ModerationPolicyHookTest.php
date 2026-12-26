@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\do_content_api\Kernel\Hook;
 
+use Drupal\Core\Session\AccountInterface;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\media\Entity\Media;
+use Drupal\media\MediaInterface;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
+use Drupal\node\NodeInterface;
 use Drupal\user\Entity\User;
 use Drupal\Tests\content_moderation\Traits\ContentModerationTestTrait;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
@@ -83,185 +86,98 @@ class ModerationPolicyHookTest extends KernelTestBase {
   }
 
   /**
-   * Tests that an API actor's page is forced to draft.
+   * Tests the state of content an API actor creates.
    */
-  public function testApiPageForcedToDraft(): void {
-    // Prepare.
-    $api_user = $this->createUser(['use content authoring api']);
-    $this->assertNotFalse($api_user);
-    $this->setCurrentUser($api_user);
+  public function testApiAuthoring(): void {
+    $this->setCurrentUser($this->createAccount(['use content authoring api']));
 
-    // Act.
-    $node = Node::create([
-      'type' => 'civictheme_page',
-      'title' => '[TEST] Page',
-      'moderation_state' => 'published',
-    ]);
-    $node->save();
+    foreach (['published', 'needs_review', 'draft'] as $state) {
+      $node = $this->createPage($state);
 
-    // Assert.
-    $this->assertSame('draft', $node->get('moderation_state')->value);
-    $this->assertFalse($node->isPublished());
-  }
+      $this->assertSame('draft', $node->get('moderation_state')->value, $state);
+      $this->assertFalse($node->isPublished(), $state);
+    }
 
-  /**
-   * Tests that any non-draft state authored through the API is forced to draft.
-   */
-  public function testApiPageNonDraftForcedToDraft(): void {
-    $api_user = $this->createUser(['use content authoring api']);
-    $this->assertNotFalse($api_user);
-    $this->setCurrentUser($api_user);
-
-    $node = Node::create([
-      'type' => 'civictheme_page',
-      'title' => '[TEST] Review page',
-      'moderation_state' => 'needs_review',
-    ]);
-    $node->save();
-
-    $this->assertSame('draft', $node->get('moderation_state')->value);
-    $this->assertFalse($node->isPublished());
-  }
-
-  /**
-   * Tests that an API actor's draft page is left as a draft.
-   */
-  public function testApiPageDraftUnchanged(): void {
-    $api_user = $this->createUser(['use content authoring api']);
-    $this->assertNotFalse($api_user);
-    $this->setCurrentUser($api_user);
-
-    $node = Node::create([
-      'type' => 'civictheme_page',
-      'title' => '[TEST] Draft page',
-      'moderation_state' => 'draft',
-    ]);
-    $node->save();
-
-    $this->assertSame('draft', $node->get('moderation_state')->value);
-  }
-
-  /**
-   * Tests that an API actor's image is forced to published.
-   */
-  public function testApiMediaForcedToPublished(): void {
-    $api_user = $this->createUser(['use content authoring api']);
-    $this->assertNotFalse($api_user);
-    $this->setCurrentUser($api_user);
-
-    $media = Media::create([
-      'bundle' => 'civictheme_image',
-      'name' => '[TEST] Image',
-      'moderation_state' => 'draft',
-    ]);
-    $media->save();
-
+    $media = $this->createImage('draft');
     $this->assertSame('published', $media->get('moderation_state')->value);
     $this->assertTrue($media->isPublished());
-  }
 
-  /**
-   * Tests that a non-API actor's page is left untouched.
-   */
-  public function testNonApiPageUnaffected(): void {
-    $editor_user = $this->createUser(['administer nodes']);
-    $this->assertNotFalse($editor_user);
-    $this->setCurrentUser($editor_user);
-
-    $node = Node::create([
-      'type' => 'civictheme_page',
-      'title' => '[TEST] Editor page',
-      'moderation_state' => 'published',
-    ]);
-    $node->save();
-
-    $this->assertSame('published', $node->get('moderation_state')->value);
-    $this->assertTrue($node->isPublished());
-  }
-
-  /**
-   * Tests that an API actor can publish a page it previously authored.
-   */
-  public function testApiPagePublishAfterAuthoringIsHonoured(): void {
-    $api_user = $this->createUser(['use content authoring api']);
-    $this->assertNotFalse($api_user);
-    $this->setCurrentUser($api_user);
-
-    // Authoring (create) is forced to draft by the policy.
-    $node = Node::create([
-      'type' => 'civictheme_page',
-      'title' => '[TEST] Authored then published',
-      'moderation_state' => 'draft',
-    ]);
-    $node->save();
-    $this->assertSame('draft', $node->get('moderation_state')->value);
-
-    // A later publish is an update, not authoring, so it must be honoured.
-    $node->set('moderation_state', 'published');
-    $node->save();
-
-    $this->assertSame('published', $node->get('moderation_state')->value);
-    $this->assertTrue($node->isPublished());
-  }
-
-  /**
-   * Tests that a later moderation change to an API-authored media is honoured.
-   */
-  public function testApiMediaUpdateAfterAuthoringIsHonoured(): void {
-    $api_user = $this->createUser(['use content authoring api']);
-    $this->assertNotFalse($api_user);
-    $this->setCurrentUser($api_user);
-
-    // Authoring (create) forces media to published.
-    $media = Media::create([
-      'bundle' => 'civictheme_image',
-      'name' => '[TEST] Authored then updated',
-      'moderation_state' => 'draft',
-    ]);
-    $media->save();
-    $this->assertSame('published', $media->get('moderation_state')->value);
-
-    // A later state change is an update, not authoring, so it is honoured.
-    $media->set('moderation_state', 'draft');
-    $media->save();
-
-    $this->assertSame('draft', $media->get('moderation_state')->value);
-  }
-
-  /**
-   * Tests that an API actor saving a config entity is left alone.
-   */
-  public function testApiConfigEntityUnaffected(): void {
-    $api_user = $this->createUser(['use content authoring api']);
-    $this->assertNotFalse($api_user);
-    $this->setCurrentUser($api_user);
-
-    $node_type = NodeType::create(['type' => 'test_config', 'name' => '[TEST] Config']);
-    $node_type->save();
-
+    // A config entity has no moderation state to change.
+    NodeType::create(['type' => 'test_config', 'name' => '[TEST] Config'])->save();
     $this->assertSame('[TEST] Config', NodeType::load('test_config')?->label());
   }
 
   /**
-   * Tests that the superuser is treated as an ordinary administrator.
+   * Tests that a later state change by an API actor is honoured.
    */
-  public function testSuperuserPageUnaffected(): void {
-    // User 1 holds no authoring permission but bypasses every permission
-    // check, so without an explicit guard the policy would force its content
-    // to draft and silently block an administrator from publishing.
-    $superuser = User::load(1);
-    $this->assertInstanceOf(User::class, $superuser);
-    $this->setCurrentUser($superuser);
+  public function testApiUpdateAfterAuthoring(): void {
+    $this->setCurrentUser($this->createAccount(['use content authoring api']));
 
-    $node = Node::create([
-      'type' => 'civictheme_page',
-      'title' => '[TEST] Superuser page',
-      'moderation_state' => 'published',
-    ]);
+    $node = $this->createPage('draft');
+    $this->assertSame('draft', $node->get('moderation_state')->value);
+    $node->set('moderation_state', 'published');
     $node->save();
-
     $this->assertSame('published', $node->get('moderation_state')->value);
     $this->assertTrue($node->isPublished());
+
+    $media = $this->createImage('draft');
+    $this->assertSame('published', $media->get('moderation_state')->value);
+    $media->set('moderation_state', 'draft');
+    $media->save();
+    $this->assertSame('draft', $media->get('moderation_state')->value);
+  }
+
+  /**
+   * Tests that pages created by other accounts keep their state.
+   */
+  public function testOtherAccountsAreUnaffected(): void {
+    // User 1 bypasses every permission check, so it passes the API permission
+    // check without holding the permission.
+    $superuser = User::load(1);
+    $this->assertInstanceOf(User::class, $superuser);
+
+    $accounts = [
+      'editor' => $this->createAccount(['administer nodes']),
+      'superuser' => $superuser,
+    ];
+
+    foreach ($accounts as $label => $account) {
+      $this->setCurrentUser($account);
+      $node = $this->createPage('published');
+
+      $this->assertSame('published', $node->get('moderation_state')->value, $label);
+      $this->assertTrue($node->isPublished(), $label);
+    }
+  }
+
+  /**
+   * Creates a regular account holding the given permissions.
+   */
+  protected function createAccount(array $permissions): AccountInterface {
+    $account = $this->createUser($permissions);
+    $this->assertInstanceOf(AccountInterface::class, $account);
+
+    return $account;
+  }
+
+  /**
+   * Creates a page in the given moderation state.
+   */
+  protected function createPage(string $state): NodeInterface {
+    $node = Node::create(['type' => 'civictheme_page', 'title' => '[TEST] Page', 'moderation_state' => $state]);
+    $node->save();
+
+    return $node;
+  }
+
+  /**
+   * Creates an image media item in the given moderation state.
+   */
+  protected function createImage(string $state): MediaInterface {
+    $media = Media::create(['bundle' => 'civictheme_image', 'name' => '[TEST] Image', 'moderation_state' => $state]);
+    $media->save();
+
+    return $media;
   }
 
 }

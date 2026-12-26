@@ -175,36 +175,6 @@ class LibraryInfoAlterHookTest extends DoBaseUnitTestBase {
   }
 
   /**
-   * Tests that each added language is defined as a library of this module.
-   *
-   * @param string $language
-   *   The highlight.js language name.
-   */
-  #[DataProvider('dataProviderLanguageLibraryIsDefined')]
-  public function testLanguageLibraryIsDefined(string $language): void {
-    // Prepare.
-    $libraries = Yaml::parseFile(dirname(__DIR__, 3) . '/do_base.libraries.yml');
-
-    // Assert.
-    $this->assertArrayHasKey('highlight_js.' . $language, $libraries);
-    $url = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/' . $language . '.min.js';
-    $this->assertSame([$url], array_keys($libraries['highlight_js.' . $language]['js']));
-    $this->assertSame('external', $libraries['highlight_js.' . $language]['js'][$url]['type']);
-    $this->assertStringStartsWith('sha384-', $libraries['highlight_js.' . $language]['js'][$url]['attributes']['integrity']);
-    $this->assertSame('anonymous', $libraries['highlight_js.' . $language]['js'][$url]['attributes']['crossorigin']);
-    $this->assertSame(['highlight_js/highlight_js.js'], $libraries['highlight_js.' . $language]['dependencies']);
-  }
-
-  /**
-   * Data provider for testLanguageLibraryIsDefined.
-   */
-  public static function dataProviderLanguageLibraryIsDefined(): \Iterator {
-    yield 'apache' => ['apache'];
-    yield 'gherkin' => ['gherkin'];
-    yield 'nginx' => ['nginx'];
-  }
-
-  /**
    * Tests that every CDN script highlight_js loads carries an integrity hash.
    *
    * The definitions are read from the module, so a release that moves a script

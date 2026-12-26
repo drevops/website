@@ -10,6 +10,7 @@ use Drupal\field\Entity\FieldConfig;
 use Drupal\file\Entity\File;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\media\Entity\Media;
+use Drupal\media\MediaInterface;
 use Drupal\Tests\do_ai_alt_text\Traits\AiProviderStubTrait;
 use Drupal\Tests\do_ai_alt_text\Traits\ImageMediaCreationTrait;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
@@ -66,176 +67,86 @@ class AltTextGeneratorTest extends KernelTestBase {
   }
 
   /**
-   * Tests that the alt text of a media item's image is replaced and saved.
+   * Tests which alt texts are replaced and saved.
    */
-  public function testRegenerateForMediaReplacesAltText(): void {
-    // Prepare.
-    $media_type = $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
-    $field_name = $this->getSourceFieldName((string) $media_type->id());
-    $media = $this->createImageMedia('test_image', $field_name, 'Hand written alt text.');
-
-    // Act.
-    $updated = $this->generator()->regenerateForMedia($media);
-
-    // Assert.
-    $this->assertSame(1, $updated);
-    $this->assertSame(self::GENERATED_ALT, Media::load($media->id())->get($field_name)->alt);
-    // The read-only thumbnail base field must never reach the provider.
-    $this->assertSame(1, $this->chatCalls);
-  }
-
-  /**
-   * Tests that the thumbnail's copy of the alt text is kept in step.
-   */
-  public function testRegenerateForMediaSyncsThumbnailAltText(): void {
-    // Prepare.
-    $media_type = $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
-    $field_name = $this->getSourceFieldName((string) $media_type->id());
-    $media = $this->createImageMedia('test_image', $field_name, 'Hand written alt text.');
+  public function testRegenerateForMedia(): void {
+    // The alt text of the image and the thumbnail's copy of it are replaced.
+    $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
+    $image_field = $this->getSourceFieldName('test_image');
+    $media = $this->createImageMedia('test_image', $image_field, 'Hand written alt text.');
     $this->assertSame('Hand written alt text.', $media->get('thumbnail')->alt);
 
-    // Act.
-    $this->generator()->regenerateForMedia($media);
-
-    // Assert.
+    $this->assertSame(1, $this->generator()->regenerateForMedia($media));
+    $this->assertSame(self::GENERATED_ALT, Media::load($media->id())->get($image_field)->alt);
     $this->assertSame(self::GENERATED_ALT, Media::load($media->id())->get('thumbnail')->alt);
-  }
+    // The read-only thumbnail base field must never reach the provider.
+    $this->assertSame(1, $this->chatCalls);
 
-  /**
-   * Tests that only the source field's text reaches the thumbnail.
-   */
-  public function testRegenerateForMediaLeavesThumbnailAloneForOtherFields(): void {
-    // Prepare.
-    $media_type = $this->createMediaType('file', ['id' => 'test_file', 'label' => 'File']);
-    $this->addImageField('test_file', 'field_extra_images', 1);
-    $file = File::create(['uri' => 'public://document.txt']);
-    file_put_contents($file->getFileUri(), 'Text.');
-    $file->save();
-    $media = Media::create([
-      'bundle' => 'test_file',
-      'name' => 'Document',
-      $this->getSourceFieldName((string) $media_type->id()) => ['target_id' => $file->id()],
-      'field_extra_images' => ['target_id' => $this->createImageFile()->id(), 'alt' => 'Hand written alt text.'],
-    ]);
-    $media->save();
-    $thumbnail_alt = $media->get('thumbnail')->alt;
-
-    // Act.
-    $updated = $this->generator()->regenerateForMedia($media);
-
-    // Assert.
-    $this->assertSame(1, $updated);
-    $this->assertSame($thumbnail_alt, Media::load($media->id())->get('thumbnail')->alt);
-  }
-
-  /**
-   * Tests that every value of a multi-value image field is described.
-   */
-  public function testRegenerateForMediaDescribesEveryDelta(): void {
-    // Prepare.
-    $media_type = $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
-    $field_name = $this->getSourceFieldName((string) $media_type->id());
+    // Every value of a multi-value image field is described.
     $this->addImageField('test_image', 'field_extra_images', 2);
-    $media = $this->createImageMedia('test_image', $field_name, 'Hand written alt text.');
+    $media = $this->createImageMedia('test_image', $image_field, 'Hand written alt text.');
     $media->set('field_extra_images', [
       ['target_id' => $this->createImageFile()->id(), 'alt' => 'First.'],
       ['target_id' => $this->createImageFile()->id(), 'alt' => 'Second.'],
     ]);
     $media->save();
 
-    // Act.
-    $updated = $this->generator()->regenerateForMedia($media);
-
-    // Assert.
-    $this->assertSame(3, $updated);
+    $this->assertSame(3, $this->generator()->regenerateForMedia($media));
     $reloaded = Media::load($media->id());
     $this->assertSame(self::GENERATED_ALT, $reloaded->get('field_extra_images')->get(0)->get('alt')->getValue());
     $this->assertSame(self::GENERATED_ALT, $reloaded->get('field_extra_images')->get(1)->get('alt')->getValue());
+
+    // Only the source field's text reaches the thumbnail.
+    $this->createMediaType('file', ['id' => 'test_file', 'label' => 'File']);
+    $this->addImageField('test_file', 'field_file_images', 1);
+    $media = $this->createFileMedia(['field_file_images' => ['target_id' => $this->createImageFile()->id(), 'alt' => 'Hand written alt text.']]);
+    $thumbnail_alt = $media->get('thumbnail')->alt;
+
+    $this->assertSame(1, $this->generator()->regenerateForMedia($media));
+    $this->assertSame($thumbnail_alt, Media::load($media->id())->get('thumbnail')->alt);
   }
 
   /**
-   * Tests that a field configured without an alt text is left alone.
+   * Tests that media with nothing to describe never reach the provider.
    */
-  public function testRegenerateForMediaSkipsFieldsWithoutAltText(): void {
-    // Prepare.
-    $media_type = $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
-    $field_name = $this->getSourceFieldName((string) $media_type->id());
-    $field = FieldConfig::loadByName('media', 'test_image', $field_name);
-    $this->assertInstanceOf(FieldConfig::class, $field);
-    $field->setSetting('alt_field', FALSE)->save();
-    $media = $this->createImageMedia('test_image', $field_name, 'Hand written alt text.');
+  public function testRegenerateForMediaSkipsMedia(): void {
+    $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
+    $this->createMediaType('file', ['id' => 'test_file', 'label' => 'File']);
+    $image_field = $this->getSourceFieldName('test_image');
 
-    // Act.
-    $updated = $this->generator()->regenerateForMedia($media);
+    $missing_file = $this->createImageMedia('test_image', $image_field, 'Hand written alt text.');
+    File::load($missing_file->get($image_field)->target_id)->delete();
 
-    // Assert.
-    $this->assertSame(0, $updated);
-    $this->assertSame(0, $this->chatCalls);
-  }
-
-  /**
-   * Tests that a media type carrying no image is a no-op.
-   */
-  public function testRegenerateForMediaSkipsMediaWithoutImages(): void {
-    // Prepare.
-    $media_type = $this->createMediaType('file', ['id' => 'test_file', 'label' => 'File']);
-    $file = File::create(['uri' => 'public://document.txt']);
-    file_put_contents($file->getFileUri(), 'Text.');
-    $file->save();
-    $media = Media::create([
-      'bundle' => 'test_file',
-      'name' => 'Document',
-      $this->getSourceFieldName((string) $media_type->id()) => ['target_id' => $file->id()],
-    ]);
-    $media->save();
-
-    // Act.
-    $updated = $this->generator()->regenerateForMedia($media);
-
-    // Assert.
-    $this->assertSame(0, $updated);
-    $this->assertSame(0, $this->chatCalls);
-  }
-
-  /**
-   * Tests that an image field pointing at a deleted file is skipped.
-   */
-  public function testRegenerateForMediaSkipsMissingFile(): void {
-    // Prepare.
-    $media_type = $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
-    $field_name = $this->getSourceFieldName((string) $media_type->id());
-    $media = $this->createImageMedia('test_image', $field_name, 'Hand written alt text.');
-    File::load($media->get($field_name)->target_id)->delete();
-    $media = Media::load($media->id());
-
-    // Act.
-    $updated = $this->generator()->regenerateForMedia($media);
-
-    // Assert.
-    $this->assertSame(0, $updated);
-    $this->assertSame(0, $this->chatCalls);
-  }
-
-  /**
-   * Tests that an image field holding a file that is not an image is skipped.
-   */
-  public function testRegenerateForMediaSkipsNonImageFile(): void {
-    // Prepare.
-    $media_type = $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
-    $field_name = $this->getSourceFieldName((string) $media_type->id());
-    $media = $this->createImageMedia('test_image', $field_name, 'Hand written alt text.');
-    $file = File::load($media->get($field_name)->target_id);
+    $not_an_image = $this->createImageMedia('test_image', $image_field, 'Hand written alt text.');
+    $file = File::load($not_an_image->get($image_field)->target_id);
     $this->assertInstanceOf(File::class, $file);
     $file->setMimeType('application/pdf');
     $file->save();
-    $media = Media::load($media->id());
 
-    // Act.
-    $updated = $this->generator()->regenerateForMedia($media);
+    $cases = [
+      'media type without images' => $this->createFileMedia(),
+      'missing file' => $missing_file,
+      'file that is not an image' => $not_an_image,
+    ];
 
-    // Assert.
-    $this->assertSame(0, $updated);
-    $this->assertSame(0, $this->chatCalls);
+    foreach ($cases as $label => $media) {
+      $this->container->get('entity_type.manager')->getStorage('media')->resetCache();
+      $media = Media::load($media->id());
+      $this->assertInstanceOf(Media::class, $media, $label);
+
+      $this->assertSame(0, $this->generator()->regenerateForMedia($media), $label);
+      $this->assertSame(0, $this->chatCalls, $label);
+    }
+
+    // The field setting applies to every item of the type, so this case is
+    // last.
+    $field = FieldConfig::loadByName('media', 'test_image', $image_field);
+    $this->assertInstanceOf(FieldConfig::class, $field);
+    $field->setSetting('alt_field', FALSE)->save();
+    $media = $this->createImageMedia('test_image', $image_field, 'Hand written alt text.');
+
+    $this->assertSame(0, $this->generator()->regenerateForMedia($media), 'field without an alt text');
+    $this->assertSame(0, $this->chatCalls, 'field without an alt text');
   }
 
   /**
@@ -243,10 +154,10 @@ class AltTextGeneratorTest extends KernelTestBase {
    */
   public function testRegenerateForMediaLeavesEntityUntouchedOnFailure(): void {
     // Prepare.
-    $media_type = $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
-    $field_name = $this->getSourceFieldName((string) $media_type->id());
+    $this->createMediaType('image', ['id' => 'test_image', 'label' => 'Image']);
+    $image_field = $this->getSourceFieldName('test_image');
     $this->addImageField('test_image', 'field_extra_images', 1);
-    $media = $this->createImageMedia('test_image', $field_name, 'First alt text.');
+    $media = $this->createImageMedia('test_image', $image_field, 'First alt text.');
     $media->set('field_extra_images', ['target_id' => $this->createImageFile()->id(), 'alt' => 'Second alt text.']);
     $media->save();
 
@@ -268,8 +179,25 @@ class AltTextGeneratorTest extends KernelTestBase {
     $reloaded = Media::load($media->id());
     $this->assertInstanceOf(Media::class, $reloaded);
     $this->assertSame(2, $this->chatCalls);
-    $this->assertSame('First alt text.', $reloaded->get($field_name)->alt);
+    $this->assertSame('First alt text.', $reloaded->get($image_field)->alt);
     $this->assertSame('Second alt text.', $reloaded->get('field_extra_images')->alt);
+  }
+
+  /**
+   * Creates a media item holding a text file.
+   *
+   * @param array<string, mixed> $values
+   *   Extra field values.
+   */
+  protected function createFileMedia(array $values = []): MediaInterface {
+    $file = File::create(['uri' => 'public://' . $this->randomMachineName() . '.txt']);
+    file_put_contents($file->getFileUri(), 'Text.');
+    $file->save();
+
+    $media = Media::create(['bundle' => 'test_file', 'name' => 'Document', $this->getSourceFieldName('test_file') => ['target_id' => $file->id()]] + $values);
+    $media->save();
+
+    return $media;
   }
 
   /**
