@@ -7,7 +7,7 @@ namespace Drupal\ct_entity\Entity\Node;
 use Drupal\node\NodeInterface as UpstreamNodeInterface;
 
 /**
- * Defines a node backed by a bundle class.
+ * Defines a content item backed by a bundle class.
  */
 interface NodeInterface extends UpstreamNodeInterface {
 
