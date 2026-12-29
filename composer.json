@@ -228,6 +228,9 @@
             "drupal/core": "-p2"
         },
         "patches": {
+            "drupal/bundle_class_generator": {
+                "Do not add a second blank line above custom members in an empty body": "patches/bundle-class-generator-empty-body-blank-line.patch"
+            },
             "drupal/civictheme": {
                 "Remove Shortcut from theme dependency": "patches/civictheme-remove-shortcut-mr19.diff",
                 "Duplicate main elements when 3col layout used in the Node display - https://www.drupal.org/project/civictheme/issues/3467058": "patches/civictheme-single-main-landmark.patch"

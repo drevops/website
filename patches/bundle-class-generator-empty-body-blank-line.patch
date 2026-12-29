@@ -1,0 +1,22 @@
+Do not add a second blank line above custom members in an empty body.
+
+'FileMerger::bodyEdits()' starts the first kept member of an empty class or
+interface body on a new line. The entity interface template already renders a
+blank line in its empty body, so the merged file gets 2. The coding standard
+rejects the second blank line, and 'bcg:generate --check' reports the file as
+out of date once the line is removed.
+
+Drop this patch once a Bundle Class Generator release fixes the merge.
+
+--- a/src/Merge/FileMerger.php
++++ b/src/Merge/FileMerger.php
+@@ -426,7 +426,8 @@
+       return;
+     }
+
+-    $opening = str_ends_with(rtrim(substr($new->code, 0, $new->bodyEnd)), '{');
++    $before = substr($new->code, 0, $new->bodyEnd);
++    $opening = str_ends_with(rtrim($before), '{') && !str_ends_with($before, "\n\n");
+     $edits[] = [$new->bodyEnd, $new->bodyEnd, ($opening ? "\n" : '') . implode("\n\n", $body) . "\n\n"];
+   }
+

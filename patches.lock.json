@@ -1,6 +1,18 @@
 {
-    "_hash": "336b75b499d135944aaf6c9fab81634f81dc48107f4dc3fb84c04fdd11061f79",
+    "_hash": "43b8c0d883c10c572daed88f5b353d59040d6e59601290be0ffa20f724e44106",
     "patches": {
+        "drupal/bundle_class_generator": [
+            {
+                "package": "drupal/bundle_class_generator",
+                "description": "Do not add a second blank line above custom members in an empty body",
+                "url": "patches/bundle-class-generator-empty-body-blank-line.patch",
+                "sha256": "42866c9b1074aa923267c047487a5516b8c81a289dfcc6c0ecb24dd8bc624a5d",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ],
         "drupal/civictheme": [
             {
                 "package": "drupal/civictheme",
