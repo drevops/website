@@ -1,22 +1,33 @@
+vortex:
+  # Site aliases that 'sql:sync', 'sql:drop', 'site:install' and 'core:rsync'
+  # refuse to target. An entry matches the alias with that name and any alias
+  # whose environment has that name: 'main' matches '@main' and '@lagoon.main'.
+  # Set VORTEX_DRUSH_PRODUCTION_GUARD_SKIP=1 to bypass the guard.
+  # @see drush/Listeners/ProductionGuardListener.php
+  production_aliases:
+    - main
+
+# A client that has no 'disable-ssl' option, such as the Oracle MySQL
+# client, skips a 'loose-' option with a warning instead of failing.
 command:
   sql:
     cli:
       options:
-        extra: '--disable-ssl'
+        extra: '--loose-disable-ssl'
     query:
       options:
-        extra: '--disable-ssl'
+        extra: '--loose-disable-ssl'
     dump:
       options:
-        extra: '--disable-ssl'
-        extra-dump: '--disable-ssl --no-tablespaces'
+        extra: '--loose-disable-ssl'
+        extra-dump: '--loose-disable-ssl --no-tablespaces'
     drop:
       options:
-        extra: '--disable-ssl'
+        extra: '--loose-disable-ssl'
     create:
       options:
-        extra: '--disable-ssl'
+        extra: '--loose-disable-ssl'
   site:
     install:
       options:
-        extra: '--disable-ssl'
+        extra: '--loose-disable-ssl'
