@@ -10,7 +10,7 @@ use Drupal\file\FileInterface;
 use Drupal\media\Entity\Media;
 
 /**
- * Base class for media bundle classes.
+ * Base class for media item bundle classes.
  */
 abstract class AbstractMedia extends Media implements MediaInterface {
 

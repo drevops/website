@@ -20,9 +20,9 @@ How a field is read depends on how many bundles carry it:
 
 An interface that more than 1 entity type implements sits in `Drupal\ct_entity\Entity`. `BannerFieldInterface` covers pages and the banner block, and `SummaryFieldInterface` covers nodes and card paragraphs. An interface for 1 entity type sits in that type's namespace, such as `Node\PageLayoutFieldInterface`.
 
-The contributed [Bundle Class Generator](https://www.drupal.org/project/bundle_class_generator) module generates the interfaces, traits, bundle classes and accessor tests of both layers, as described in [Regenerate the bundle classes](#regenerate-the-bundle-classes). The generated code never references the generator, so `composer.json` lists the module in `require-dev` and the `local` config split enables it in local environments only. Each layer module holds a `bundle_class_generator.manifest.yml` that records its plan and the files the generator wrote. 2 parts are written by hand:
+The contributed [Bundle Class Generator](https://www.drupal.org/project/bundle_class_generator) module generates the base classes, interfaces, traits, bundle classes and accessor tests of both layers, as described in [Regenerate the bundle classes](#regenerate-the-bundle-classes). The generated code never references the generator, so `composer.json` lists the module in `require-dev` and the `local` config split enables it in local environments only. Each layer module holds a `bundle_class_generator.manifest.yml` that records its plan and the files the generator wrote. 2 parts are written by hand:
 
-- `ct_entity`: `Paragraph\ImageFieldInterface` and its trait, and the base classes and readers in the following table.
+- `ct_entity`: `Paragraph\ImageFieldInterface` and its trait, and the `getSourceFieldName()` and `getSourceFile()` methods of the media base class and interface.
 - `do_entity`: `Node\ProjectStatusLabelTrait`, which holds `getProjectStatusLabel()`. A generated class lists it as a hand-written trait.
 
 The following table lists the base classes in `ct_entity`:
@@ -144,20 +144,36 @@ This site follows the "Generate and consume" workflow: nobody edits generated fi
 
 ### Upgrade the generator
 
-A new version of the module can change its templates. After you update `drupal/bundle_class_generator`, regenerate both layers. The generator never rewrites or reports its scaffold files in `ct_entity`: `FieldTrait`, `BundleGuardTrait`, the base classes and their entity interfaces. `MediaInterface` and `AbstractMedia` hold hand-written methods, so deleting a scaffold file to regenerate it can lose code.
+A new version of the module can change its templates. The generator merges each file member by member, so the hand-written methods of `MediaInterface` and `AbstractMedia` survive an upgrade.
 
-To pick up a template change in the scaffold files:
+After you update `drupal/bundle_class_generator`, read its [release notes](https://github.com/drevops/bundle_class_generator/releases), then regenerate both layers:
 
-1. Render a fresh copy of both layers into a scratch directory:
+1. List the files and members that differ from the new templates. `modified` and `conflict` mark code the next steps replace:
 
     ```bash
-    ahoy drush bcg:generate --destination=/app/.artifacts/tmp/bcg-render
+    ahoy drush bcg:status
     ```
 
-2. Compare the copy with the module, then copy over only the template changes:
+2. Preview the update, and move any edit you want to keep into a hand-written trait:
 
     ```bash
-    diff -r web/modules/custom/ct_entity .artifacts/tmp/bcg-render/ct_entity
+    ahoy drush bcg:generate --modified=overwrite --dry-run --diff
+    ```
+
+3. Write the files, then rebuild the caches:
+
+    ```bash
+    ahoy drush bcg:generate --modified=overwrite
+    ```
+
+    ```bash
+    ahoy drush cr
+    ```
+
+4. Confirm that the code matches the manifests:
+
+    ```bash
+    ahoy drush bcg:generate --modified=fail --check
     ```
 
 ## Add a site field

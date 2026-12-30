@@ -9,7 +9,7 @@ use Drupal\ct_entity\Entity\FieldTrait;
 use Drupal\node\Entity\Node;
 
 /**
- * Base class for node bundle classes.
+ * Base class for content item bundle classes.
  */
 abstract class AbstractNode extends Node implements NodeInterface {
 

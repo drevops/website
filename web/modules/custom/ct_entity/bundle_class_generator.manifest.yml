@@ -1,5 +1,5 @@
 format: 1
-generated_at: '2026-12-22T11:07:56Z'
+generated_at: '2026-12-29T20:35:13Z'
 plan:
   scheme: concept_trait
   source: dir
@@ -228,6 +228,18 @@ files:
       'method setBannerFeaturedImage': b3fda6922322d5cf
       'method getBannerBlendMode': 6fffe33c6beed07a
       'method setBannerBlendMode': bb5650210f31d050
+  src/Entity/BlockContent/AbstractBlockContent.php:
+    hash: c5af007a92eb3386
+    members:
+      'import Drupal\block_content\Entity\BlockContent': bafa0b7ecc73121e
+      'import Drupal\ct_entity\Entity\BundleGuardTrait': 8531c7af006afcb9
+      'import Drupal\ct_entity\Entity\FieldTrait': 92bcb028a2985246
+      doc: e4ff54df7e6883c7
+      declaration: d05c160bb46a4391
+      'implements BlockContentInterface': 00d1b7555e68fb3b
+      'trait BundleGuardTrait': b8409bfb25258c21
+      'trait FieldTrait': a91ab6248f3d9c4c
+      'const BUNDLE': 8f7e9c81cf56e1e5
   src/Entity/BlockContent/Banner.php:
     hash: 2b4f6a9a2203aac8
     members:
@@ -256,6 +268,12 @@ files:
       'method setBannerFeaturedImage': e21443c16e8a6636
       'method getBannerBlendMode': d54c2e22c326474d
       'method setBannerBlendMode': 63682bcfd42036eb
+  src/Entity/BlockContent/BlockContentInterface.php:
+    hash: 8d97f842d48fa2c6
+    members:
+      'import Drupal\block_content\BlockContentInterface as UpstreamBlockContentInterface': 3b81c25b688fff15
+      doc: 7cd51683587cee46
+      declaration: 693dbc9b1e9bc606
   src/Entity/BlockContent/ComponentBlock.php:
     hash: b1ec4f5689c97ca9
     members:
@@ -331,6 +349,12 @@ files:
       declaration: 7d5811d3d3c8392b
       'method getComponentTheme': 311a263837d8d9c5
       'method setComponentTheme': c4f7efc4354cbf3c
+  src/Entity/BundleGuardTrait.php:
+    hash: a1df0f2f0cd08182
+    members:
+      doc: 48387a3cd8b3db9c
+      declaration: da084f928eb2652f
+      'method __construct': 6e5d97425b675b5c
   src/Entity/ComponentsFieldInterface.php:
     hash: 4c096720c62bf037
     members:
@@ -346,6 +370,27 @@ files:
       declaration: ae95c81791ea830b
       'method getDateRange': 88427e6648c66a2d
       'method setDateRange': 4034f8f7cbc7056d
+  src/Entity/FieldTrait.php:
+    hash: 3e5ec1bc08ac498d
+    members:
+      'import Drupal\Core\Datetime\DrupalDateTime': e56f17a3336eb6e1
+      'import Drupal\Core\Entity\EntityInterface': 595435ab794547e6
+      'import Drupal\Core\Field\EntityReferenceFieldItemListInterface': c0d9babcc2f21589
+      'import Drupal\Core\Field\FieldItemListInterface': d23bd836a5387739
+      'import Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface': e37e478b4af0f899
+      'import Drupal\link\LinkItemInterface': 3d7d1894d7a67e91
+      doc: 0f0985fdbdf8286b
+      declaration: 2516e15cf013d0a6
+      'method getFieldItems': 4cee470440d3fc89
+      'method getFieldString': aca77763ba5121f4
+      'method getFieldStrings': d052a0170d886473
+      'method getFieldInteger': 2a65532bc26cdd32
+      'method getFieldBoolean': d92840403be61d0f
+      'method getFieldDate': fece0400e224314b
+      'method getFieldTargetIds': f554f16bcd519e21
+      'method getFieldLinks': f01ca59aaccc2e64
+      'method getFieldReferencedEntities': 566bf2f344351b26
+      'method getFieldReferencedEntity': 9c96e4ecc4fd18ff
   src/Entity/LinkFieldInterface.php:
     hash: 93eb5fb35cbca028
     members:
@@ -354,6 +399,18 @@ files:
       declaration: 5040acc5221294b6
       'method getLink': caaeb136222584f7
       'method setLink': 6d2406792ad0b224
+  src/Entity/Media/AbstractMedia.php:
+    hash: 36a7a3bee4fde9c9
+    members:
+      'import Drupal\ct_entity\Entity\BundleGuardTrait': 8531c7af006afcb9
+      'import Drupal\ct_entity\Entity\FieldTrait': 92bcb028a2985246
+      'import Drupal\media\Entity\Media': 37c113afb5ad6022
+      doc: afd1c714f136de41
+      declaration: 2ee54964200fadd6
+      'implements MediaInterface': 99f331e7458e62bc
+      'trait BundleGuardTrait': b8409bfb25258c21
+      'trait FieldTrait': a91ab6248f3d9c4c
+      'const BUNDLE': 8f7e9c81cf56e1e5
   src/Entity/Media/Audio.php:
     hash: be5c9acbd54f5cbf
     members:
@@ -401,6 +458,12 @@ files:
       'method setCaption': c6ae0aacc07f86f7
       'method getImage': d1ed2ad52b235a4f
       'method setImage': 4f0a649ade4eb82d
+  src/Entity/Media/MediaInterface.php:
+    hash: 6c27f8be5b9bafdc
+    members:
+      'import Drupal\media\MediaInterface as UpstreamMediaInterface': 557ee8d2ae238604
+      doc: 79f1664d40a6225c
+      declaration: e260fd2116960eae
   src/Entity/Media/MediaTagsFieldInterface.php:
     hash: 80efffeb0e7f5238
     members:
@@ -461,6 +524,18 @@ files:
       'const BUNDLE': 31a7249d86203168
       'method getVideoFile': 37f71677cf8a108e
       'method setVideoFile': 495b8b2d24438929
+  src/Entity/Node/AbstractNode.php:
+    hash: 04391a42d2db0d54
+    members:
+      'import Drupal\ct_entity\Entity\BundleGuardTrait': 8531c7af006afcb9
+      'import Drupal\ct_entity\Entity\FieldTrait': 92bcb028a2985246
+      'import Drupal\node\Entity\Node': 40880d318a80d0dd
+      doc: 0d362415c2b21b11
+      declaration: fd2c9f0c431bf42b
+      'implements NodeInterface': 636b4a6606e4fd8b
+      'trait BundleGuardTrait': b8409bfb25258c21
+      'trait FieldTrait': a91ab6248f3d9c4c
+      'const BUNDLE': 8f7e9c81cf56e1e5
   src/Entity/Node/Alert.php:
     hash: 22945fbec923a030
     members:
@@ -616,6 +691,12 @@ files:
       'method setShowLastUpdated': 41ee5eef37426ef1
       'method getCustomLastUpdated': e72814e3c17fcf3d
       'method setCustomLastUpdated': 51ee2d56933d4311
+  src/Entity/Node/NodeInterface.php:
+    hash: ccb84337c8496457
+    members:
+      'import Drupal\node\NodeInterface as UpstreamNodeInterface': 2296ab95105abe8e
+      doc: 5915372793b228de
+      declaration: 05a8a20e37a72e18
   src/Entity/Node/Page.php:
     hash: 1ad8f3c220d6a73c
     members:
@@ -721,6 +802,18 @@ files:
       declaration: 132607eb22c09ea8
       'method getVerticalSpacing': f560651f79a5ddee
       'method setVerticalSpacing': deb6a9318736f1d4
+  src/Entity/Paragraph/AbstractParagraph.php:
+    hash: d46d1a7ad8a979ba
+    members:
+      'import Drupal\ct_entity\Entity\BundleGuardTrait': 8531c7af006afcb9
+      'import Drupal\ct_entity\Entity\FieldTrait': 92bcb028a2985246
+      'import Drupal\paragraphs\Entity\Paragraph': 3e27087f6c1b4b36
+      doc: 0829c6203fad7b73
+      declaration: 72ed04947582bd34
+      'implements ParagraphInterface': a8d6ffd140210dfa
+      'trait BundleGuardTrait': b8409bfb25258c21
+      'trait FieldTrait': a91ab6248f3d9c4c
+      'const BUNDLE': 8f7e9c81cf56e1e5
   src/Entity/Paragraph/Accordion.php:
     hash: 6920243cd7336627
     members:
@@ -1227,6 +1320,12 @@ files:
       'trait TitleFieldTrait': b0e92de6455cde28
       'trait VerticalSpacingFieldTrait': e9cdc458537d70f9
       'const BUNDLE': 764d241cc62659aa
+  src/Entity/Paragraph/ParagraphInterface.php:
+    hash: 9f266d4fc1b4e136
+    members:
+      'import Drupal\paragraphs\ParagraphInterface as UpstreamParagraphInterface': 4fa76b39afac1116
+      doc: eda8cbb2eb6be2db
+      declaration: 2cffbd34302c48c1
   src/Entity/Paragraph/Promo.php:
     hash: ce90ddb00b22be1b
     members:
@@ -1683,4 +1782,4 @@ files:
       'method testSetter': cbf9c117450382b0
       'method dataProviderSetter': 2658d8d17d826248
       'method mockEntity': 90b42ddc559ab4b4
-checksum: 27ac67cdcf25be20
+checksum: 11bfddb49509b1e7
