@@ -105,10 +105,12 @@
             <directory>web/themes/custom</directory>
             <directory>web/sites/default/includes</directory>
             <directory>web/sites/default/settings.php</directory>
+            <directory>drush/Listeners</directory>
         </include>
         <exclude>
             <directory suffix="Test.php">web/modules/custom</directory>
             <directory suffix=".deploy.php">web/modules/custom</directory>
+            <directory suffix=".api.php">web/modules/custom</directory>
             <directory>web/modules/custom/**/node_modules</directory>
             <directory>web/modules/custom/**/tests</directory>
             <directory suffix="Test.php">web/themes/custom</directory>
