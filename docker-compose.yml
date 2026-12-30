@@ -7,7 +7,7 @@
 # - Use inline comments containing '###' to have the line removed in CI.
 # - Use inline comments starting with '##' to have the line being automatically
 #   uncommented in CI.
-# See more about Docker at https://www.vortextemplate.com/docs/docker/
+# See more about Docker at https://www.vortextemplate.com/docs/development/environment/docker
 # For YAML support of anchors and references, see http://blog.daemonl.com/2016/02/yaml.html
 
 # ------------------------------------------------------------------------------
@@ -67,7 +67,7 @@ x-user: &default-user
   user: '1000'
 
 # Volumes available in each container to share application data.
-# See more about Docker host volume mounting at https://www.vortextemplate.com/docs/docker#host-volume-mounting-in-docker-based-projects
+# See more about Docker host volume mounting at https://www.vortextemplate.com/docs/development/environment/docker#volumes-definitions
 x-volumes: &default-volumes
   volumes:
     # All application files mounted into container.
@@ -96,7 +96,7 @@ services:
         DRUPAL_THEME: ${DRUPAL_THEME:-}
         VORTEX_FRONTEND_BUILD_SKIP: ${VORTEX_FRONTEND_BUILD_SKIP:-}
       secrets:
-        - package_token
+        - vortex_composer_package_token
     image: &cli-image ${COMPOSE_PROJECT_NAME:-example-site}
     environment:
       <<: *default-environment
@@ -124,8 +124,8 @@ services:
         cli: "service:cli"
     environment:
       <<: *default-environment
-      # Pass-through 'VORTEX_NGINX_MAINTENANCE_MODE' to serve the maintenance page locally with "VORTEX_NGINX_MAINTENANCE_MODE=1 ahoy up nginx".
-      VORTEX_NGINX_MAINTENANCE_MODE: ${VORTEX_NGINX_MAINTENANCE_MODE:-}
+      # Pass-through 'VORTEX_WEBSERVER_MAINTENANCE_MODE' to serve the maintenance page locally with "VORTEX_WEBSERVER_MAINTENANCE_MODE=1 ahoy up nginx".
+      VORTEX_WEBSERVER_MAINTENANCE_MODE: ${VORTEX_WEBSERVER_MAINTENANCE_MODE:-}
     <<: [ *default-volumes, *default-user ]
     depends_on:
       - cli
@@ -169,7 +169,7 @@ services:
       <<: *default-environment
     <<: *default-user
     ports:
-      - '3306' # Database port in a container. Find port on host with `ahoy info` or `docker compose port database 3306`.
+      - '${VORTEX_HOST_BIND_IP:-127.0.0.1}::3306' # Database port in a container. Find port on host with `ahoy info` or `docker compose port database 3306`.
     labels:
       lagoon.type: mariadb # See https://docs.lagoon.sh/using-lagoon-advanced/service-types/
 
@@ -187,7 +187,7 @@ services:
     volumes:
       - solr:/var/solr
     ports:
-      - '8983' # Solr port in a container. Find port on host with `ahoy info` or `docker compose port solr 8983`.
+      - '${VORTEX_HOST_BIND_IP:-127.0.0.1}::8983' # Solr port in a container. Find port on host with `ahoy info` or `docker compose port solr 8983`.
     labels:
       lagoon.type: solr # See https://docs.lagoon.sh/using-lagoon-advanced/service-types/
 
@@ -198,7 +198,7 @@ services:
     environment:
       <<: *default-environment
     ports:
-      - '3310' # Find port on host with `docker compose port clamav 3310`.
+      - '${VORTEX_HOST_BIND_IP:-127.0.0.1}::3310' # Find port on host with `docker compose port clamav 3310`.
     networks:
       - default
     labels:
@@ -215,14 +215,14 @@ services:
     depends_on:
       - cli
     ports:
-      - '7900' # Find port on host with `docker compose port chrome 7900`.
+      - '${VORTEX_HOST_BIND_IP:-127.0.0.1}::7900' # Find port on host with `docker compose port chrome 7900`.
     shm_size: '1gb' # Increase '/dev/shm' partition size to avoid browser crashing.
     labels:
       lagoon.type: none # Do not deploy in Lagoon.
 
   # Helper container to wait for services to become available.
   wait-for-dependencies:
-    image: drevops/docker-wait-for-dependencies:26.12.2
+    image: "${VORTEX_DREVOPS_IMAGE_REGISTRY:-docker.io}/drevops/docker-wait-for-dependencies:26.12.2" # Set 'VORTEX_DREVOPS_IMAGE_REGISTRY' to pull the image from a different registry.
     depends_on:
       - clamav
       - database
@@ -247,5 +247,5 @@ volumes:
   solr: {}
 
 secrets:
-  package_token:
-    environment: PACKAGE_TOKEN
+  vortex_composer_package_token:
+    environment: VORTEX_COMPOSER_PACKAGE_TOKEN
