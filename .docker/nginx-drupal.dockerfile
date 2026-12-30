@@ -24,6 +24,13 @@ COPY ./.docker/config/nginx/maintenance.html /etc/nginx/html/maintenance.html
 
 COPY ./.docker/config/nginx/svg-sandbox.conf /etc/nginx/conf.d/drupal/location_prepend_svg_sandbox.conf
 
+COPY ./.docker/config/nginx/private-backups.conf /etc/nginx/conf.d/drupal/server_prepend-private-backups.conf
+COPY ./.docker/config/nginx/private-backups.conf /etc/nginx/conf.d/drupal/location_prepend-private-backups.conf
+
 RUN fix-permissions /etc/nginx
 
-COPY --from=cli /app /app
+COPY --from=cli /app/${WEBROOT} /app/${WEBROOT}
+
+# The image entrypoint sources '.env' from '/app', so variables such as 'TZ'
+# reach Nginx where the container environment does not set them.
+COPY --from=cli /app/.env /app/.env
