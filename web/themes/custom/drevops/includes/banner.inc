@@ -71,15 +71,13 @@ function _drevops_preprocess_block__civictheme_banner(array &$variables): void {
 function _drevops_banner_apply_image_styles(array &$variables, BannerFieldInterface $block, mixed $node, string $type): void {
   $page = $node instanceof BannerFieldInterface ? $node : NULL;
 
-  $background = _drevops_viewable_entity($page?->getBannerBackground(), $variables);
-  $background ??= _drevops_viewable_entity($block->getBannerBackground(), $variables);
+  $background = _drevops_viewable_entity($page?->getBannerBackground(), $variables) ?? _drevops_viewable_entity($block->getBannerBackground(), $variables);
 
   if ($background instanceof MediaInterface) {
     $variables['background_image'] = civictheme_media_image_get_variables($background, 'banner_background');
   }
 
-  $featured = _drevops_viewable_entity($page?->getBannerFeaturedImage(), $variables);
-  $featured ??= _drevops_viewable_entity($block->getBannerFeaturedImage(), $variables);
+  $featured = _drevops_viewable_entity($page?->getBannerFeaturedImage(), $variables) ?? _drevops_viewable_entity($block->getBannerFeaturedImage(), $variables);
 
   if (!$featured instanceof MediaInterface) {
     return;
