@@ -36,6 +36,10 @@ The variable is set on the Lagoon project with the `global` scope, so every envi
 
 Drupal answers only on the hosts in `LAGOON_ROUTES`, which Lagoon sets for each environment, the hosts in `DRUPAL_TRUSTED_HOSTS`, and the internal `nginx-php` service name. Any other host gets a `400`. When a new domain reaches the site through a proxy and isn't a Lagoon route, add it to `DRUPAL_TRUSTED_HOSTS`.
 
+### Maintenance page
+
+To serve a static maintenance page in place of the site, set the `VORTEX_WEBSERVER_MAINTENANCE_MODE` variable to `1` on the environment and redeploy it. The `nginx` container then answers every request with the page in `.docker/config/nginx/maintenance.html`. See [Serve a maintenance page](https://www.vortextemplate.com/docs/hosting/lagoon/operations#serve-a-maintenance-page).
+
 ## Project-specific configuration
 
 <!-- Add project-specific deployment configuration below -->
