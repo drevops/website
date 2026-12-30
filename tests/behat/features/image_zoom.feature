@@ -39,11 +39,11 @@ Feature: Image zoom
     When I visit the "civictheme_page" content page with the title "[TEST] Page Image zoom"
     Then the element "article figure.ct-figure a.photoswipe img" should have the CSS property "cursor" with the value "zoom-in"
     When I click on the element "article figure.ct-figure a.photoswipe img"
-    And I wait for 1 second
+    And I wait for the element ".pswp--ui-visible" to appear
     Then I should see a ".pswp.pswp--open.pswp--zoom-allowed" element
     And the element ".pswp__img" with the attribute "src" and a value containing "/sites/default/files/do_test/image-large.png" should exist
     When I click on the element ".pswp__button--zoom"
-    And I wait for 1 second
+    And I wait for the element ".pswp--zoomed-in" to appear
     Then I should see a ".pswp.pswp--zoomed-in" element
     And save screenshot
 
@@ -52,8 +52,8 @@ Feature: Image zoom
     Given I am an anonymous user
     When I visit the "civictheme_page" content page with the title "[TEST] Page Image zoom"
     And I click on the element "article figure.ct-figure a.photoswipe img"
-    And I wait for 1 second
+    And I wait for the element ".pswp--ui-visible" to appear
     And I click on the element ".pswp__button--close"
-    And I wait for 1 second
+    And I wait for the element ".pswp" to disappear
     Then I should not see a ".pswp" element
     And the element "article figure.ct-figure a.photoswipe" should have keyboard focus

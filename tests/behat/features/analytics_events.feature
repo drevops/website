@@ -117,7 +117,7 @@ Feature: Analytics events
     And the browser validation for the form ".webform-submission-contact-form" is disabled
     And I fill in "Name" with "[TEST] Analytics user"
     And I press "Send message"
-    And I wait for 2 seconds
+    And I wait for the text "Email field is required." to appear
     Then I should see "Email field is required."
     When I fill in "Email" with "do-test@example.com"
     And I click on the element "form[data-axel-form='webform:contact'] input[name='name']"
@@ -131,7 +131,7 @@ Feature: Analytics events
     And I fill in "Email" with "do-test@example.com"
     And I fill in "Message" with "[TEST] Analytics form submission."
     And I press "Send message"
-    And I wait for 1 second
+    And I wait for the text "Thank you for contacting us." to appear
     Then I should see "Thank you for contacting us. We will get back to you within 2 business days."
     And the element ".webform-confirmation" with the attribute "data-axel-form-submitted" and the value "webform:contact" should exist
     And the analytics event "form_submit" should have been sent with:
