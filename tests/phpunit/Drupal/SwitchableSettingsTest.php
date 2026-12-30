@@ -182,6 +182,18 @@ class SwitchableSettingsTest extends SettingsTestCase {
       ],
     ];
     yield [
+      self::ENVIRONMENT_UAT,
+      [
+        'config_split.config_split.uat' => ['status' => TRUE],
+      ],
+      [
+        'config_split.config_split.stage' => NULL,
+        'config_split.config_split.dev' => NULL,
+        'config_split.config_split.ci' => NULL,
+        'config_split.config_split.local' => NULL,
+      ],
+    ];
+    yield [
       self::ENVIRONMENT_PROD,
       [],
       [
@@ -247,6 +259,13 @@ class SwitchableSettingsTest extends SettingsTestCase {
       self::ENVIRONMENT_STAGE,
       [
         'environment_indicator.indicator' => ['name' => self::ENVIRONMENT_STAGE, 'bg_color' => '#fff176', 'fg_color' => '#000000'],
+        'environment_indicator.settings' => ['toolbar_integration' => [TRUE], 'favicon' => TRUE],
+      ],
+    ];
+    yield [
+      self::ENVIRONMENT_UAT,
+      [
+        'environment_indicator.indicator' => ['name' => self::ENVIRONMENT_UAT, 'bg_color' => '#e5922f', 'fg_color' => '#000000'],
         'environment_indicator.settings' => ['toolbar_integration' => [TRUE], 'favicon' => TRUE],
       ],
     ];
@@ -479,6 +498,35 @@ class SwitchableSettingsTest extends SettingsTestCase {
       FALSE,
       $disabled_settings,
     ];
+  }
+
+  /**
+   * Test Rename Admin Paths config.
+   */
+  #[DataProvider('dataProviderRenameAdminPaths')]
+  public function testRenameAdminPaths(array $vars, ?string $expected_path): void {
+    $this->setEnvVars($vars);
+
+    $this->requireSettingsFile();
+
+    if ($expected_path === NULL) {
+      $this->assertArrayNotHasKey('rename_admin_paths.settings', $this->config);
+
+      return;
+    }
+
+    $this->assertConfigContains(['rename_admin_paths.settings' => ['user_path' => TRUE, 'user_path_value' => $expected_path]]);
+  }
+
+  /**
+   * Data provider for testRenameAdminPaths().
+   */
+  public static function dataProviderRenameAdminPaths(): \Iterator {
+    yield 'variable not set' => [[], NULL];
+    yield 'variable set to an empty value' => [['DRUPAL_USER_PATH' => ''], NULL];
+    yield 'variable set to slashes only' => [['DRUPAL_USER_PATH' => '//'], NULL];
+    yield 'variable set' => [['DRUPAL_USER_PATH' => 'staff'], 'staff'];
+    yield 'variable set with surrounding slashes' => [['DRUPAL_USER_PATH' => '/staff/'], 'staff'];
   }
 
   /**
@@ -939,6 +987,15 @@ class SwitchableSettingsTest extends SettingsTestCase {
       [],
       [
         'reroute_email.settings' => ['enable' => TRUE, 'address' => 'webmaster@drevops.com', 'allowed' => '*@drevops.com'],
+      ],
+    ];
+
+    // UAT: disabled by default, so real email reaches its recipients.
+    yield [
+      self::ENVIRONMENT_UAT,
+      [],
+      [
+        'reroute_email.settings' => ['enable' => FALSE, 'address' => 'webmaster@drevops.com', 'allowed' => '*@drevops.com'],
       ],
     ];
 
