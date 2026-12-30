@@ -25,7 +25,7 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 - A3 Integrity of published pages on `www.drevops.com`: defacement, or script running on the company origin against visitors and editors.
 - A4 Editor and administrator accounts and sessions: full control of content and configuration.
 - A5 The content API key: an administrative credential able to publish and delete pages.
-- A6 CI and deployment secrets: `VORTEX_DEPLOY_SSH_PRIVATE_KEY`, `VORTEX_FETCH_DB_SSH_PRIVATE_KEY`, `PACKAGE_TOKEN`, container registry credentials, `CODECOV_TOKEN`.
+- A6 CI and deployment secrets: `VORTEX_DEPLOY_SSH_PRIVATE_KEY`, `VORTEX_FETCH_DB_SSH_PRIVATE_KEY`, `VORTEX_COMPOSER_PACKAGE_TOKEN`, container registry credentials, `CODECOV_TOKEN`.
 - A7 The production database, including webform submissions with the personal details of people who send enquiries (stored submissions assumed).
 - A8 The site log: entries written from browser error and CSP violation reports, and a copy of every audit trail record, read by administrators and by site administrators through `access site reports`.
 - A9 The audit trail and login history tables: usernames, IP addresses and user agents, copied with the production database into other environments.
@@ -146,15 +146,15 @@ Doesn't ship: `tests/`, `static-prototype/`, `.github/`, the `require-dev` packa
 ### S9 CI and deployment pipeline
 - paths: `.github/workflows/**`, `renovate.json`, `.gitleaks.toml`, `package-audit.jsonc`
 - reached by: P7, P8, P9
-- input: pull request code, `github.head_ref` and labels; `workflow_dispatch` inputs (`deploy_target`, override database, terminal session); action and image references
+- input: pull request code, `github.head_ref` and labels; `workflow_dispatch` inputs (`deploy_target`, override database); action and image references
 - invariants:
   - I26 The workflow token defaults to `contents: read`. Enforced: `.github/workflows/audit.yml` and `.github/workflows/build-test-deploy.yml` top-level `permissions`.
-  - I27 The `drevops/ci-runner` image is pinned by sha256 digest in every job of `audit.yml` and `build-test-deploy.yml`. Enforced: `jobs.*.container.image` in both files.
-  - I28 Every third-party action in `audit.yml` and `build-test-deploy.yml` is pinned by commit SHA. Enforced: the `uses:` lines in both files.
+  - I27 Every container image that `audit.yml` and `build-test-deploy.yml` run with `docker run` is pinned by sha256 digest. Enforced: the `docker run` lines in both files.
+  - I28 Every third-party action in `audit.yml`, `build-test-deploy.yml` and `refresh-database.yml` is pinned by commit SHA. Enforced: the `uses:` lines in these files.
   - I29 Both workflows trigger on `pull_request` and never on `pull_request_target`, so fork pull requests run without repository secrets. Enforced: the `on:` block of both files.
-  - I42 The database dump that CI saves in the Actions cache is sanitized before the export: no account emails, password hashes, API keys, login history, audit trail or preview tokens. Enforced: `.github/workflows/build-test-deploy.yml` `Export DB`, `scripts/sanitize.sql`.
+  - I42 The database dump that CI saves in the Actions cache is sanitized before the export: no account emails, password hashes, API keys, login history, audit trail or preview tokens. Enforced: `.github/workflows/build-test-deploy.yml` and `.github/workflows/refresh-database.yml` `Export DB`, `scripts/sanitize.sql`.
   - I43 The Diffy CLI runs only when it matches a committed sha256 checksum. Enforced: `.github/workflows/test-vr.yml` `Install Diffy CLI`.
-- sinks: deploy and database-fetch SSH keys; `PACKAGE_TOKEN` and registry credentials in job environments; the tmate debug session; the Lagoon deployment
+- sinks: deploy and database-fetch SSH keys; `VORTEX_COMPOSER_PACKAGE_TOKEN` and registry credentials in step environments; the Lagoon deployment
 
 ### S10 Audit trail, login history and login email
 - paths: `config/default/admin_audit_trail*.yml`, `config/default/login_history.settings.yml`, `config/default/views.view.admin_audit_trail.yml`, `config/default/views.view.login_history.yml`, `web/modules/custom/do_base/src/Hook/LoginEmailHook.php`
