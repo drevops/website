@@ -18,6 +18,7 @@ commands:
     aliases: [rebuild]
     cmd: |
       ahoy confirm "All containers, build files and database will be removed. Proceed?" && export AHOY_CONFIRM_RESPONSE=y && export AHOY_CONFIRM_WAIT_SKIP=1 || exit 0
+      ahoy preflight                      # Check the host before the reset removes the tooling.
       ahoy reset                          # Reset the project.
       ahoy up --build --force-recreate    # Start the stack.
       ahoy composer install               # Install Composer dependencies.
@@ -38,12 +39,9 @@ commands:
       ahoy cli ./vendor/bin/vortex-info "$@"
 
   db:
-    usage: Open DB in Sequel Ace.
-    cmd: |
-      uname -a | grep -i -q darwin && test -d "${VORTEX_HOST_SEQUELACE_PATH:-/Applications/Sequel Ace.app}" && \
-      VORTEX_HOST_DB_PORT=$(docker compose port database 3306 2>/dev/null | cut -d : -f 2) && \
-      open "mysql://${DATABASE_USERNAME:-drupal}:${DATABASE_PASSWORD:-drupal}@127.0.0.1:${VORTEX_HOST_DB_PORT}/drupal" -a "Sequel Ace" \
-      || echo "Not a supported OS or Sequel Ace is not installed."
+    usage: Browse the database in a GUI client.
+    aliases: [dbui]
+    cmd: ./vendor/bin/vortex-dbui
 
   # ----------------------------------------------------------------------------
   # Container commands.
@@ -52,7 +50,9 @@ commands:
   up:
     usage: Build and start containers.
     cmd: |
-      docker compose up --detach "$@"
+      ahoy preflight
+      # A container attached to a removed network starts only after it is recreated.
+      docker compose up --detach "$@" || { echo "Starting containers failed. Recreating them and trying again."; docker compose up --detach --force-recreate "$@"; }
       if docker compose logs | grep -q "\[Error\]"; then exit 1; fi
 
   down:
@@ -63,8 +63,10 @@ commands:
       if [ -f "docker-compose.yml" ]; then docker compose down --remove-orphans --volumes > /dev/null 2>&1; fi
 
   start:
-    usage: Start existing containers.
-    cmd: docker compose start "$@"
+    usage: Start existing containers, or create them if there are none.
+    cmd: |
+      ahoy preflight
+      docker compose up --detach --no-recreate "$@" || { echo "Starting containers failed. Recreating them and trying again."; docker compose up --detach --force-recreate "$@"; }
 
   stop:
     usage: Stop running containers.
@@ -96,7 +98,7 @@ commands:
     usage: Run Composer commands in the CLI service container.
     cmd: |
       ahoy cli " \
-        if [ -n \"\${PACKAGE_TOKEN:-}\" ]; then composer config --global --auth github-oauth.github.com \"\${PACKAGE_TOKEN}\"; fi && \
+        if [ -n \"\${VORTEX_COMPOSER_PACKAGE_TOKEN:-}\" ]; then composer config --global --auth github-oauth.github.com \"\${VORTEX_COMPOSER_PACKAGE_TOKEN}\"; fi && \
         COMPOSER_MEMORY_LIMIT=-1 composer --ansi $@"
 
   drush:
@@ -134,7 +136,6 @@ commands:
     usage: Provision a site from the database dump or profile.
     cmd: |
       ahoy confirm "Running this command will remove your current database. Are you sure?" || exit 0
-      [ -n "${VORTEX_DB_IMAGE}" ] && AHOY_CONFIRM_RESPONSE=y ahoy reload-db
       ahoy cli ./vendor/bin/vortex-provision
       [ "${VORTEX_SHOW_LOGIN:-1}" = "1" ] && ahoy login || true
 
@@ -150,10 +151,6 @@ commands:
     cmd: |
       ahoy confirm "Running this command will replace your current database. Are you sure?" || exit 0
       ./vendor/bin/vortex-import-db "$@"
-
-  pull-db:
-    usage: Download database image with the latest nightly dump. Run "ahoy reload-db" to reload DB in the running stack.
-    cmd: \[ -n "${VORTEX_DB_IMAGE}" \] && docker pull ${VORTEX_DB_IMAGE} || true
 
   reset:
     usage: Remove containers, all build files. Use with `--hard` to reset repository to the last commit.
@@ -324,6 +321,13 @@ commands:
           sleep 3
         fi
       fi
+    hide: true
+
+  # Internal utility command to run the Doctor pre-flight checks before the
+  # containers start. Skipped while the tooling is not installed, for example
+  # right after a reset.
+  preflight:
+    cmd: if [ -f ./vendor/bin/vortex-doctor ]; then ./vendor/bin/vortex-doctor preflight; fi
     hide: true
 
 # Override entrypoint to alter default behavior of Ahoy.
