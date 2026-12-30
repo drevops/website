@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d109be320e20d7d48fb1c8f48cc5b550",
+    "content-hash": "00ac1704c260cd7c77a990a277c4a542",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -16142,17 +16142,17 @@
         },
         {
             "name": "drupal/bundle_class_generator",
-            "version": "1.0.0-alpha3",
+            "version": "1.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/bundle_class_generator.git",
-                "reference": "1.0.0-alpha3"
+                "reference": "1.0.0-beta1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/bundle_class_generator-1.0.0-alpha3.zip",
-                "reference": "1.0.0-alpha3",
-                "shasum": "afde4e9ce8ac745a67748675ad21b1eff2739013"
+                "url": "https://ftp.drupal.org/files/projects/bundle_class_generator-1.0.0-beta1.zip",
+                "reference": "1.0.0-beta1",
+                "shasum": "520ef11da74f93ee50bd833ba09dec8480846d4d"
             },
             "require": {
                 "chi-teck/drupal-code-generator": "^3.6 || ^4",
@@ -16168,8 +16168,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.0.0-alpha3",
-                    "datestamp": "1798576037",
+                    "version": "1.0.0-beta1",
+                    "datestamp": "1798597288",
                     "security-coverage": {
                         "status": "not-covered",
                         "message": "Project has not opted into security advisory coverage!"
@@ -16196,7 +16196,7 @@
                 "source": "https://git.drupalcode.org/project/bundle_class_generator",
                 "issues": "https://www.drupal.org/project/issues/bundle_class_generator"
             },
-            "published-time": "2026-12-29T20:26:57+00:00"
+            "published-time": "2026-12-30T02:21:06+00:00"
         },
         {
             "name": "drupal/coder",
@@ -20490,7 +20490,7 @@
     ],
     "minimum-stability": "stable",
     "stability-flags": {
-        "drupal/bundle_class_generator": 15,
+        "drupal/bundle_class_generator": 10,
         "drupal/cloudflare": 10,
         "drupal/config_update": 15,
         "drupal/entity_clone": 10,

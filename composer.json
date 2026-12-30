@@ -78,7 +78,7 @@
         "drevops/behat-screenshot": "^3.1.0",
         "drevops/behat-steps": "^4.3.0",
         "drevops/phpcs-standard": "^1.2.0",
-        "drupal/bundle_class_generator": "^1@alpha",
+        "drupal/bundle_class_generator": "^1@beta",
         "drupal/coder": "^9.0.1",
         "ergebnis/composer-normalize": "^2.59.0",
         "friends-of-behat/mink-extension": "^3.0@alpha",
