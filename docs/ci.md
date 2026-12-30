@@ -14,7 +14,7 @@ for setup and configuration details.
 
 ### The cached database is sanitized
 
-The `database` job in `.github/workflows/build-test-deploy.yml` fetches a production dump, sanitizes it and saves it in the GitHub Actions cache. The repository is public and a fork pull request can restore that cache, so the dump must hold no personal data or credentials.
+The `fetch-database` job in `.github/workflows/build-test-deploy.yml` fetches a production dump, sanitizes it and saves it in the GitHub Actions cache. The repository is public and a fork pull request can restore that cache, so the dump must hold no personal data or credentials.
 
 The job runs `vortex-provision-sanitize-db`, which does 2 things:
 
