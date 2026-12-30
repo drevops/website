@@ -12,4 +12,5 @@ Feature: Publishing API-authored content through the editorial UI
     When I visit the "civictheme_page" content edit page with the title "API draft to publish"
     And I select "Published" from "moderation_state[0][state]"
     And I press "Save"
-    Then the "civictheme_page" content "API draft to publish" should be published
+    Then the "civictheme_page" content with the title "API draft to publish" should be published
+    And the "civictheme_page" content with the title "API draft to publish" should have the moderation state "published"

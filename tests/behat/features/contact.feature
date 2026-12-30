@@ -48,13 +48,13 @@ Feature: Contact form
     When I go to "/contact"
     Given the browser validation for the form ".webform-submission-contact-form" is disabled
     When I press "Send message"
-    And I wait for 2 seconds
+    And I wait for the text "Name field is required." to appear
     Then I should see "Name field is required."
     When I fill in "Name" with "Test User"
     And I fill in "Email" with "test@example.com"
     And I fill in "Message" with "This is a test message for the contact form."
     And I press "Send message"
-    And I wait for 2 seconds
+    And I wait for the text "Thank you for contacting us." to appear
     Then I should see "Thank you for contacting us. We will get back to you within 2 business days."
     And the element ".webform-confirmation" should not be covered by the element ".ct-header"
 

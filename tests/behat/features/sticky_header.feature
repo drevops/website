@@ -14,7 +14,7 @@ Feature: Sticky site header
     And I am an anonymous user
 
     When I visit "/"
-    And I wait for 2 seconds
+    And I wait for the text "[TEST] Site Alert" to appear
     Then I should see "[TEST] Site Alert"
     And the element ".ct-header" should appear after the element ".ct-alert"
 

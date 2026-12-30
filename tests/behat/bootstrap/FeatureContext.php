@@ -12,53 +12,11 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use DrevOps\BehatSteps\DrupalContext;
 use Drupal\linkchecker\LinkCheckerLinkInterface;
-use Drupal\node\NodeInterface;
 
 /**
  * Defines application features from the specific context.
  */
 class FeatureContext extends DrupalContext {
-
-  /**
-   * Assert that a content item is published.
-   *
-   * Checks both the published flag and the moderation state. The content is
-   * reloaded from storage because the UI action that published it ran in a
-   * separate web request, leaving this process's entity cache stale.
-   *
-   * @code
-   * Then the "civictheme_page" content "[TEST] Article" should be published
-   * @endcode
-   */
-  #[Then('the :content_type content :title should be published')]
-  public function contentShouldBePublished(string $content_type, string $title): void {
-    // @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection
-    $storage = \Drupal::entityTypeManager()->getStorage('node');
-
-    $nids = $storage->getQuery()
-      ->accessCheck(FALSE)
-      ->condition('type', $content_type)
-      ->condition('title', $title)
-      ->execute();
-
-    if (count($nids) !== 1) {
-      throw new \RuntimeException(sprintf('Expected exactly one "%s" content item with the title "%s", but found %d.', $content_type, $title, count($nids)));
-    }
-
-    $nid = (int) reset($nids);
-    $storage->resetCache([$nid]);
-    $node = $storage->load($nid);
-
-    if (!$node instanceof NodeInterface) {
-      throw new \RuntimeException(sprintf('Unable to load "%s" content with the title "%s".', $content_type, $title));
-    }
-
-    $state = $node->get('moderation_state')->value;
-
-    if ($state !== 'published' || !$node->isPublished()) {
-      throw new \RuntimeException(sprintf('Expected "%s" to be published, but its moderation state is "%s" and its published flag is %s.', $title, $state, $node->isPublished() ? 'true' : 'false'));
-    }
-  }
 
   /**
    * Assert that a directive of the content security policy lists a source.
@@ -307,23 +265,6 @@ JS;
   #[When('I disable link navigation')]
   public function analyticsDisableLinkNavigation(): void {
     $this->getSession()->executeScript("document.addEventListener('click', function (event) { if (event.target.closest('a[href]')) { event.preventDefault(); } });");
-  }
-
-  /**
-   * Clear the local storage of the current origin.
-   *
-   * The browser keeps local storage between scenarios, so state a page saved
-   * in one scenario is read back by the next.
-   *
-   * @code
-   * When I clear the local storage
-   * @endcode
-   *
-   * @javascript
-   */
-  #[When('I clear the local storage')]
-  public function browserClearLocalStorage(): void {
-    $this->getSession()->executeScript('window.localStorage.clear();');
   }
 
   /**

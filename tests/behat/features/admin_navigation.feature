@@ -23,5 +23,5 @@ Feature: Administration navigation for site administrator
     When I visit "/"
     And I set the viewport to 390 by 844
     And the JS event "click" is triggered on the element ".ct-mobile-navigation-trigger"
-    And I wait for 1 second
+    And I wait for the element ".ct-mobile-navigation__panel" to appear
     Then the element ".ct-page__header--sticky" should stack above the element ".top-bar"
