@@ -30,7 +30,7 @@ ahoy info   # Show URLs and status
 ahoy login  # Get admin login URL
 
 # Build & Database
-ahoy fetch-db          # Fetch database from remote (cached for the day)
+ahoy fetch-db          # Fetch database from remote (reuses a local dump)
 ahoy fetch-db --fresh  # Force a fresh database fetch, bypassing the cache
 ahoy build                # Complete site rebuild
 ahoy provision            # Re-provision (import DB + apply config)
@@ -88,6 +88,8 @@ ahoy test-bdd -- --tags=@tagname  # Run Behat tests with specific tag
 - `config/default/` - Drupal configuration
 - `scripts/` - Project scripts
 - `patches/` - Module patches
+- `.claude/skills/` - Project skills, such as `review-code` for reviewing
+  a branch or a pull request
 
 ## Documentation
 
@@ -128,7 +130,7 @@ The `docs/` directory contains **what** applies to this project:
 
 For **how** to perform operations, fetch from https://www.vortextemplate.com/docs.
 
-Use the sitemap to discover available pages: https://www.vortextemplate.com/sitemap.xml
+Use the index to discover available pages, with a summary of each: https://www.vortextemplate.com/llms.txt
 
 **Caching:** Save fetched docs to `.artifacts/docs-[topic].md` with header
 `<!-- Source: [URL] | Cached: [YYYY-MM-DD] -->`.
