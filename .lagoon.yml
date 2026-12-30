@@ -17,7 +17,7 @@ tasks:
     - run:
         name: Show Vortex variables
         command: |
-          [ "${VORTEX_DEBUG-}" = "1" ] && env -0  | sort -z | tr '\0' '\n' | grep ^VORTEX_ || true
+          [ "${VORTEX_DEBUG-}" = "1" ] && ./vendor/bin/vortex-show-variables || true
         service: cli
         shell: bash
 
@@ -41,7 +41,7 @@ tasks:
         command: |
           if [ "$LAGOON_ENVIRONMENT_TYPE" = "production" ] || [ "$LAGOON_GIT_BRANCH" = "${VORTEX_LAGOON_PRODUCTION_BRANCH:-main}" ]; then
             echo "==> Running in PRODUCTION environment."
-            VORTEX_DB_DIR=/app/web/sites/default/files/private/pre_deployment_backups ./vendor/bin/vortex-export-db
+            VORTEX_DB_DIR=/app/web/sites/default/files/private/backups/pre_deployment_backups ./vendor/bin/vortex-export-db
           fi
         service: cli
         shell: bash
@@ -93,7 +93,7 @@ tasks:
         shell: bash
 
 environments:
-  # Branch name that represents production environment.
+  # Production environment.
   main:
     cronjobs:
       # Cron generates absolute URLs, so it needs the canonical host.
@@ -111,7 +111,7 @@ environments:
     #   - nginx-php:
     #       - www.drevops.com:
     #           tls-acme: 'false'
-  # Branch name that represents development environment.
+  # Development environment.
   develop:
     cronjobs:
       # Cron generates absolute URLs, so it needs the canonical host.
