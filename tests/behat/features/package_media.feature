@@ -64,7 +64,7 @@ Feature: Private packages
     And the REST header "Accept" has the value "application/vnd.api+json"
     When I send a REST "GET" request to "/jsonapi/media/package"
     Then the REST response status code should be 403
-    And the response should not contain "[TEST] Package"
+    And the JSON path "$.data" should not exist
 
   Scenario: Site administrator sees packages in the media overview
     Given I am logged in as a user with the role "civictheme_site_administrator"

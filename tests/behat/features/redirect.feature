@@ -22,6 +22,7 @@ Feature: Redirects
     And I am an anonymous user
     When I go to "/old-login"
     Then the path should be "/user/login"
+    And the path "/old-login" should redirect to "/user/login" with the status code 301
 
   Scenario: A deleted redirect no longer exists
     Given the following redirects exist:

@@ -11,5 +11,5 @@ Feature: Robots.txt file
     Then the response status code should be 200
     And the response header "content-type" should contain "text/plain"
     And the response should contain "User-agent: *"
-    And the response should contain "Disallow: /"
+    And the path "/" should be blocked for the crawler "Googlebot"
     And the response should not contain "Allow: /core"
