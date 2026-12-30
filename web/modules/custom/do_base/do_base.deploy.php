@@ -9,6 +9,8 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Entity\FieldableEntityStorageInterface;
+use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\ct_entity\Entity\BlockContent\Banner;
@@ -80,6 +82,36 @@ function do_base_deploy_create_legacy_redirects(): string {
       'target' => '/blog/becoming-maintainers-drupal-driver-and-drupal-extension-projects',
     ],
   ]);
+
+  return Helper::report();
+}
+
+/**
+ * Uninstalls the 'field_c_p_attributes' paragraph field left without config.
+ */
+function do_base_deploy_uninstall_paragraph_attributes_field(): string {
+  $update_manager = \Drupal::entityDefinitionUpdateManager();
+  $definition = $update_manager->getFieldStorageDefinition('field_c_p_attributes', 'paragraph');
+
+  if (!$definition instanceof FieldStorageDefinitionInterface) {
+    Helper::reporter()->skipped('The paragraph field "field_c_p_attributes" is not installed.');
+
+    return Helper::report();
+  }
+
+  $storage = \Drupal::entityTypeManager()->getStorage('paragraph');
+
+  if (!$storage instanceof FieldableEntityStorageInterface || $storage->countFieldData($definition, TRUE)) {
+    Helper::reporter()->skipped('The paragraph field "field_c_p_attributes" holds data and was kept.');
+
+    return Helper::report();
+  }
+
+  // Helper::field()->delete() finds fields by their config, which this field
+  // does not have.
+  $update_manager->uninstallFieldStorageDefinition($definition);
+
+  Helper::reporter()->deleted('Uninstalled the paragraph field "field_c_p_attributes".');
 
   return Helper::report();
 }
