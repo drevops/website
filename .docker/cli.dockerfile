@@ -20,17 +20,17 @@ ENV LAGOON_PR_HEAD_SHA=${LAGOON_PR_HEAD_SHA}
 ARG WEBROOT=web
 ENV WEBROOT=${WEBROOT}
 
-# Token is used to access private repositories. Not exposed as an environment
-# variable within an image to avoid baking it into the image.
-# hadolint ignore=DL3064 # empty here, the value comes from a build secret
-ARG PACKAGE_TOKEN=""
+# Token is used to access private repositories. Builds read it from the
+# 'vortex_composer_package_token' build secret. Lagoon passes project
+# variables only as build arguments, so its builds fall back to this argument.
+# @see https://github.com/uselagoon/build-deploy-tool/blob/main/internal/generator/build_data.go
+# hadolint ignore=DL3064 # Lagoon passes the token only as a build argument
+ARG VORTEX_COMPOSER_PACKAGE_TOKEN=""
 
 ARG DRUPAL_PUBLIC_FILES="sites/default/files"
 ENV DRUPAL_PUBLIC_FILES=${DRUPAL_PUBLIC_FILES}
 
-# hadolint ignore=DL3064 # a path, not a secret
 ARG DRUPAL_PRIVATE_FILES="sites/default/files/private"
-# hadolint ignore=DL3064 # a path, not a secret
 ENV DRUPAL_PRIVATE_FILES=${DRUPAL_PRIVATE_FILES}
 
 ARG DRUPAL_TEMPORARY_FILES="${TMP:-/tmp}"
@@ -63,7 +63,7 @@ ENV PHP_INI_SCAN_DIR="${PHP_INI_SCAN_DIR}:/app/drush/php-ini"
 # Add more tools.
 # hadolint ignore=DL3018 # the package set tracks the pinned base image
 RUN apk add --no-cache ncurses pv tzdata autoconf g++ make && \
-    pie install --no-build-tools-check pecl/pcov && \
+    pie install --no-build-tools-check pecl/pcov:1.0.12 && \
     docker-php-ext-install pcntl && \
     apk del g++ make autoconf
 
@@ -84,8 +84,8 @@ COPY composer.json composer.* patches.lock.* .env* /app/
 
 # Install PHP dependencies without development packages to avoid exposing
 # potential security vulnerabilities in the production environment.
-RUN --mount=type=secret,id=package_token \
-    token=$(if [ -s /run/secrets/package_token ]; then cat /run/secrets/package_token; else echo "${PACKAGE_TOKEN}"; fi) && \
+RUN --mount=type=secret,id=vortex_composer_package_token \
+    token=$(if [ -s /run/secrets/vortex_composer_package_token ]; then cat /run/secrets/vortex_composer_package_token; else echo "${VORTEX_COMPOSER_PACKAGE_TOKEN}"; fi) && \
     if [ -n "${token}" ]; then export COMPOSER_AUTH="{\"github-oauth\": {\"github.com\": \"${token}\"}}"; fi && \
     COMPOSER_MEMORY_LIMIT=-1 composer install -n --no-dev --ansi --prefer-dist --optimize-autoloader
 
