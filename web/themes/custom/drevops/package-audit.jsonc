@@ -15,14 +15,14 @@
       "GHSA-fp25-p6mj-qqg6": {
         "active": true,
         "notes": "locutus 2.x is pinned by drupal-twig-extensions (^2.0.16), which has no release on locutus 3.x. It runs only in the Vite and Storybook build, rendering the theme's own Twig templates, and nothing from it ships with the site.",
-        "expiry": "2026-12-31"
+        "expiry": "2027-03-31"
       }
     },
     {
       "GHSA-vh9h-29pq-r5m8": {
         "active": true,
         "notes": "locutus 2.x via drupal-twig-extensions; build-time only, see GHSA-fp25-p6mj-qqg6.",
-        "expiry": "2026-12-31"
+        "expiry": "2027-03-31"
       }
     }
   ]
