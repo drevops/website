@@ -40,6 +40,11 @@ abstract class SettingsTestCase extends TestCase {
   final const ENVIRONMENT_STAGE = 'stage';
 
   /**
+   * Defines a constant for the name of the 'uat' environment.
+   */
+  final const ENVIRONMENT_UAT = 'uat';
+
+  /**
    * Defines a constant for the name of the 'dev' environment.
    */
   final const ENVIRONMENT_DEV = 'dev';
@@ -68,6 +73,7 @@ abstract class SettingsTestCase extends TestCase {
     // Service variables.
     'DATABASE_',
     'REDIS_',
+    'CLAMAV_',
     'COMPOSE_',
     'GITHUB_',
     'PACKAGE_',

@@ -32,7 +32,7 @@ class EnvironmentSettingsTest extends SettingsTestCase {
 
     $this->requireSettingsFile();
 
-    $this->assertEquals($expected_env, $this->settings['environment'], print_r($vars, TRUE));
+    $this->assertEquals($expected_env, $this->settings['environment'], var_export($vars, TRUE));
   }
 
   /**
@@ -87,6 +87,42 @@ class EnvironmentSettingsTest extends SettingsTestCase {
         'LAGOON_KUBERNETES' => 1,
         'LAGOON_GIT_BRANCH' => 'main',
         'VORTEX_LAGOON_PRODUCTION_BRANCH' => 'master',
+        'LAGOON_ENVIRONMENT_TYPE' => 'development',
+      ],
+      self::ENVIRONMENT_UAT,
+    ];
+    yield [
+      [
+        'LAGOON_KUBERNETES' => 1,
+        'LAGOON_GIT_BRANCH' => 'main',
+        'VORTEX_LAGOON_PRODUCTION_BRANCH' => 'production',
+        'LAGOON_ENVIRONMENT_TYPE' => 'development',
+      ],
+      self::ENVIRONMENT_UAT,
+    ];
+    yield [
+      [
+        'LAGOON_KUBERNETES' => 1,
+        'LAGOON_GIT_BRANCH' => 'main',
+        'VORTEX_LAGOON_PRODUCTION_BRANCH' => '0',
+        'LAGOON_ENVIRONMENT_TYPE' => 'development',
+      ],
+      self::ENVIRONMENT_UAT,
+    ];
+    yield [
+      [
+        'LAGOON_KUBERNETES' => 1,
+        'LAGOON_GIT_BRANCH' => 'production',
+        'VORTEX_LAGOON_PRODUCTION_BRANCH' => 'production',
+        'LAGOON_ENVIRONMENT_TYPE' => 'development',
+      ],
+      self::ENVIRONMENT_PROD,
+    ];
+    yield [
+      [
+        'LAGOON_KUBERNETES' => 1,
+        'LAGOON_GIT_BRANCH' => 'master',
+        'VORTEX_LAGOON_PRODUCTION_BRANCH' => 'production',
         'LAGOON_ENVIRONMENT_TYPE' => 'development',
       ],
       self::ENVIRONMENT_STAGE,
@@ -812,8 +848,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['hash_salt'] = self::HASH_SALT;
     $settings['maintenance_theme'] = 'claro';
     $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
-    $settings['reverse_proxy'] = TRUE;
-    $settings['reverse_proxy_header'] = 'HTTP_TRUE_CLIENT_IP';
     $settings['trusted_host_patterns'] = [
       '^localhost$',
       '^nginx\-php$',
@@ -888,8 +922,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['hash_salt'] = self::HASH_SALT;
     $settings['maintenance_theme'] = 'claro';
     $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
-    $settings['reverse_proxy'] = TRUE;
-    $settings['reverse_proxy_header'] = 'HTTP_TRUE_CLIENT_IP';
     $settings['trusted_host_patterns'] = [
       '^localhost$',
       '^nginx\-php$',
@@ -964,8 +996,83 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['hash_salt'] = self::HASH_SALT;
     $settings['maintenance_theme'] = 'claro';
     $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
-    $settings['reverse_proxy'] = TRUE;
-    $settings['reverse_proxy_header'] = 'HTTP_TRUE_CLIENT_IP';
+    $settings['trusted_host_patterns'] = [
+      '^localhost$',
+      '^nginx\-php$',
+      '^example1\.com$',
+      '^example2$',
+    ];
+    $settings['xmlsitemap_base_url'] = 'https://www.drevops.com';
+    $this->assertSettings($settings);
+  }
+
+  /**
+   * Test per-environment settings for UAT environment.
+   */
+  public function testEnvironmentLagoonUat(): void {
+    $this->setEnvVars([
+      'LAGOON_KUBERNETES' => 1,
+      'LAGOON_ENVIRONMENT_TYPE' => 'development',
+      'LAGOON_ROUTES' => 'http://example1.com,https://example2/com',
+      'LAGOON_PROJECT' => 'test_project',
+      'LAGOON_GIT_BRANCH' => 'main',
+      'LAGOON_GIT_SAFE_BRANCH' => 'main',
+      'VORTEX_LAGOON_PRODUCTION_BRANCH' => 'production',
+    ]);
+
+    $this->requireSettingsFile();
+
+    $config['cloudflare.settings']['valid_credentials'] = FALSE;
+    $config['config_split.config_split.uat']['status'] = TRUE;
+    $config['environment_indicator.indicator']['bg_color'] = '#e5922f';
+    $config['environment_indicator.indicator']['fg_color'] = '#000000';
+    $config['environment_indicator.indicator']['name'] = self::ENVIRONMENT_UAT;
+    $config['environment_indicator.settings']['favicon'] = TRUE;
+    $config['environment_indicator.settings']['toolbar_integration'] = [TRUE];
+    $config['robotstxt.settings']['content'] = "User-agent: *\nDisallow: /";
+    $config['reroute_email.settings']['enable'] = FALSE;
+    $config['reroute_email.settings']['address'] = 'webmaster@drevops.com';
+    $config['reroute_email.settings']['allowed'] = '*@drevops.com';
+    $config['shield.settings']['shield_enable'] = TRUE;
+    $config['system.performance']['cache']['page']['max_age'] = 900;
+    $config['system.performance']['css']['preprocess'] = TRUE;
+    $config['system.performance']['js']['preprocess'] = TRUE;
+    $config['testmode.settings']['views_node'] = ['content', 'civictheme_automated_list'];
+    $config['purge.plugins']['processors'] = [['plugin_id' => 'cron', 'status' => FALSE]];
+    $config['purge.plugins']['queuers'] = [['plugin_id' => 'coretags', 'status' => FALSE]];
+    $config['purge_control.settings']['disable_purge'] = TRUE;
+    $config['purge_control.settings']['purge_auto_control'] = FALSE;
+    $this->assertConfig($config);
+
+    $settings['auto_create_htaccess'] = FALSE;
+    $settings['cache_prefix']['default'] = 'test_project_main';
+    $settings['config_exclude_modules'] = ['devel', 'do_generated_content', 'generated_content', 'purge_control', 'reroute_email', 'sdc_devel', 'testmode'];
+    $settings['config_sync_directory'] = '../config/default';
+    $settings['container_yamls'][0] = $this->app_root . '/' . $this->site_path . '/services.yml';
+    $settings['entity_update_batch_size'] = 50;
+    $settings['environment'] = self::ENVIRONMENT_UAT;
+    $settings['fast404_allow_anon_imagecache'] = TRUE;
+    $settings['fast404_exts'] = '/^(?!\/robots)^(?!\/system\/files).*\.(txt|png|gif|jpe?g|css|js|ico|swf|flv|cgi|bat|pl|dll|exe|asp)$/i';
+    $settings['fast404_html'] = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML+RDFa 1.0//EN" "http://www.w3.org/MarkUp/DTD/xhtml-rdfa-1.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><title>404 Not Found</title></head><body><h1>Not Found</h1><p>The requested URL "@path" was not found on this server.</p></body></html>';
+    $settings['fast404_path_check'] = FALSE;
+    $settings['fast404_respect_redirect'] = FALSE;
+    $settings['fast404_url_whitelisting'] = TRUE;
+    $settings['fast404_whitelist'] = [
+      'index.php',
+      'rss.xml',
+      'cron.php',
+      'xmlrpc.php',
+    ];
+    $settings['file_public_path'] = 'sites/default/files';
+    $settings['file_private_path'] = 'sites/default/files/private';
+    $settings['file_temp_path'] = '/tmp';
+    $settings['file_scan_ignore_directories'] = [
+      'node_modules',
+      'bower_components',
+    ];
+    $settings['hash_salt'] = self::HASH_SALT;
+    $settings['maintenance_theme'] = 'claro';
+    $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
     $settings['trusted_host_patterns'] = [
       '^localhost$',
       '^nginx\-php$',
@@ -1036,8 +1143,6 @@ class EnvironmentSettingsTest extends SettingsTestCase {
     $settings['hash_salt'] = self::HASH_SALT;
     $settings['maintenance_theme'] = 'claro';
     $settings['core_admin_theme_use_sticky_action_buttons'] = 'always';
-    $settings['reverse_proxy'] = TRUE;
-    $settings['reverse_proxy_header'] = 'HTTP_TRUE_CLIENT_IP';
     $settings['trusted_host_patterns'] = [
       '^localhost$',
       '^nginx\-php$',
@@ -1069,6 +1174,41 @@ class EnvironmentSettingsTest extends SettingsTestCase {
         '^nginx\-php\.main\.example\.au2\.amazee\.io$',
       ],
     ]);
+  }
+
+  /**
+   * Test that Lagoon trusts only the hosts of the environment's routes.
+   */
+  public function testEnvironmentLagoonTrustedHostsLimitedToRoutes(): void {
+    $this->setEnvVars([
+      'LAGOON_KUBERNETES' => 1,
+      'LAGOON_ENVIRONMENT_TYPE' => 'development',
+      'LAGOON_ROUTES' => 'https://nginx-php.main.test-project.au2.amazee.io,https://example1.com',
+      'LAGOON_AUTOGENERATED_ROUTES' => 'https://nginx-php.main.test-project.au2.amazee.io',
+    ]);
+
+    $this->requireSettingsFile();
+
+    $patterns = $this->settings['trusted_host_patterns'];
+    $this->assertSame([
+      '^localhost$',
+      '^nginx\-php$',
+      '^nginx\-php\.main\.test\-project\.au2\.amazee\.io$',
+      '^example1\.com$',
+    ], $patterns);
+
+    $hosts = [
+      'nginx-php.main.test-project.au2.amazee.io' => TRUE,
+      'example1.com' => TRUE,
+      'nginx-php.main.other-project.au2.amazee.io' => FALSE,
+      'attacker.amazee.io' => FALSE,
+      'nginx-php.main.test-project.au2.amazee.io.attacker.example' => FALSE,
+    ];
+
+    foreach ($hosts as $host => $is_trusted) {
+      $matches = array_filter($patterns, fn(string $pattern): bool => (bool) preg_match('{' . $pattern . '}i', $host));
+      $this->assertSame($is_trusted, !empty($matches), sprintf('Host "%s" is %s.', $host, $is_trusted ? 'trusted' : 'not trusted'));
+    }
   }
 
 }
