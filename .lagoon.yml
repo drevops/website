@@ -70,6 +70,8 @@ tasks:
             export VORTEX_UNBLOCK_ADMIN=0
             # Never sanitize DB in production.
             export VORTEX_PROVISION_SANITIZE_DB_SKIP=1
+            # Check the requirements that '.env' excludes for other environments.
+            export VORTEX_PROVISION_VERIFY_STATUS_REPORT_EXCLUDE=
           fi
 
           export VORTEX_DB_DIR=/tmp/data
