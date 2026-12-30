@@ -8,6 +8,9 @@
  * It is used to explicitly map provider environments to
  * $settings['environment'] and set platform-specific settings only.
  * Instead, use per-module settings files.
+ *
+ * Nginx sets REMOTE_ADDR to the client IP, so Drupal needs no reverse proxy
+ * settings.
  */
 
 declare(strict_types=1);
@@ -27,6 +30,11 @@ if (!empty(getenv('LAGOON_KUBERNETES'))) {
     if (!empty($lagoon_git_branch) && !empty($lagoon_production_branch) && $lagoon_git_branch === $lagoon_production_branch) {
       $settings['environment'] = ENVIRONMENT_PROD;
     }
+    // In the promoted release flow, production runs from another branch and
+    // 'main' holds the next release for acceptance testing.
+    elseif ($lagoon_git_branch === 'main' && is_string($lagoon_production_branch) && $lagoon_production_branch !== '' && $lagoon_production_branch !== 'main') {
+      $settings['environment'] = ENVIRONMENT_UAT;
+    }
     // Dedicated test environment based on a branch name.
     elseif ($lagoon_git_branch === 'main' || $lagoon_git_branch === 'master') {
       $settings['environment'] = ENVIRONMENT_STAGE;
@@ -41,9 +49,6 @@ if (!empty(getenv('LAGOON_KUBERNETES'))) {
   if (!defined('LAGOON_VERSION')) {
     define('LAGOON_VERSION', '1');
   }
-
-  $settings['reverse_proxy'] = TRUE;
-  $settings['reverse_proxy_header'] = 'HTTP_TRUE_CLIENT_IP';
 
   $settings['cache_prefix']['default'] = (getenv('LAGOON_PROJECT') ?: getenv('VORTEX_PROJECT')) . '_' . (getenv('LAGOON_GIT_SAFE_BRANCH') ?: $lagoon_production_branch);
 
