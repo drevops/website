@@ -7,11 +7,6 @@
     "labels": [
         "Dependencies"
     ],
-    "dependencyDashboard": {
-        "labels": [
-            "Dependencies"
-        ]
-    },
     "assignees": [],
     "prConcurrentLimit": 10,
     "prHourlyLimit": 0,
@@ -113,8 +108,18 @@
                 "!drupal/core-recommended",
                 "!drupal/core-dev"
             ],
-            "minimumReleaseAge": "14 days",
+            "minimumReleaseAge": "12 hours",
             "automerge": false
+        },
+        {
+            "description": "Vortex tooling releases are proposed without the minimum release age, the same as in the Composer cooldown.",
+            "matchDatasources": [
+                "packagist"
+            ],
+            "matchPackageNames": [
+                "drevops/vortex-tooling"
+            ],
+            "minimumReleaseAge": "0 days"
         },
         {
             "description": "Drupal core has no 'minimumReleaseAge', so its security releases are proposed on the next daily run.",
@@ -189,7 +194,7 @@
             "matchPackageNames": [
                 "/.*/"
             ],
-            "minimumReleaseAge": "14 days",
+            "minimumReleaseAge": "12 hours",
             "automerge": false
         },
         {
@@ -209,7 +214,7 @@
                 "docker-compose",
                 "custom.regex"
             ],
-            "minimumReleaseAge": "14 days",
+            "minimumReleaseAge": "12 hours",
             "automerge": false
         },
         {
@@ -226,6 +231,16 @@
             "pinDigests": true
         },
         {
+            "description": "Lagoon images are published by the hosting platform, so their releases are proposed without the minimum release age.",
+            "matchDatasources": [
+                "docker"
+            ],
+            "matchPackageNames": [
+                "uselagoon/**"
+            ],
+            "minimumReleaseAge": "0 days"
+        },
+        {
             "description": "npm packages that CI runs at a pinned version through 'npx'.",
             "groupName": "CI tools - All - Major, minor and patch",
             "groupSlug": "ci-tools-all-major-minor-patch",
@@ -238,7 +253,7 @@
             "schedule": [
                 "before 3am"
             ],
-            "minimumReleaseAge": "14 days",
+            "minimumReleaseAge": "12 hours",
             "automerge": false
         },
         {
@@ -254,7 +269,7 @@
             "schedule": [
                 "before 3am on Sunday"
             ],
-            "minimumReleaseAge": "14 days",
+            "minimumReleaseAge": "12 hours",
             "automerge": false
         },
         {
@@ -277,33 +292,48 @@
                 "github-actions"
             ],
             "pinDigests": true,
-            "minimumReleaseAge": "14 days",
+            "minimumReleaseAge": "12 hours",
             "automerge": true
         }
     ],
     "customManagers": [
         {
+            "description": "Images in 'docker-compose.yml' set by a build argument default or behind a registry variable, which the 'docker-compose' manager skips.",
             "customType": "regex",
             "managerFilePatterns": [
                 "/^docker-compose\\.yml$/"
             ],
             "matchStrings": [
-                "IMAGE:\\s*\"?\\${(?:.*):-(?<depName>.*?):(?<currentValue>.*?)(?:\\@sha256:.*)?}\"?"
+                "IMAGE:\\s*\"?\\${(?:.*):-(?<depName>.*?):(?<currentValue>.*?)(?:\\@sha256:.*)?}\"?",
+                "image:\\s*\"?\\${[A-Z0-9_]+:-[^}]*}/(?<depName>[a-z0-9._\\-]+(?:/[a-z0-9._\\-]+)+):(?<currentValue>[\\w.\\-]+)\"?"
             ],
             "datasourceTemplate": "docker",
             "versioningTemplate": "docker"
         },
         {
+            "description": "Images run with 'docker run' or 'docker create' in CI. A pinned digest is updated together with the tag.",
             "customType": "regex",
             "managerFilePatterns": [
                 "/^\\.circleci/config\\.yml$/",
                 "/^\\.github/workflows/.+\\.yml$/"
             ],
             "matchStrings": [
-                "docker (?:run|create)[^\\n]*?\\s(?<depName>[a-z0-9][a-z0-9._\\-]*(?:/[a-z0-9._\\-]+)+):(?<currentValue>v?[0-9][\\w.\\-]*)"
+                "docker (?:run|create)[^\\n]*?\\s(?<depName>[a-z0-9][a-z0-9._\\-]*(?:/[a-z0-9._\\-]+)+):(?<currentValue>v?[0-9][\\w.\\-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
             ],
             "datasourceTemplate": "docker",
             "versioningTemplate": "docker"
+        },
+        {
+            "description": "PHP extensions installed with 'pie install' in Dockerfiles.",
+            "customType": "regex",
+            "managerFilePatterns": [
+                "/^\\.docker/.+\\.dockerfile$/"
+            ],
+            "matchStrings": [
+                "pie install[^\\n]*?\\s(?<depName>[a-z0-9][a-z0-9._\\-]*/[a-z0-9._\\-]+):(?<currentValue>v?[0-9][\\w.\\-]*)"
+            ],
+            "datasourceTemplate": "packagist",
+            "versioningTemplate": "composer"
         },
         {
             "customType": "regex",
