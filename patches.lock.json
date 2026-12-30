@@ -1,5 +1,5 @@
 {
-    "_hash": "336b75b499d135944aaf6c9fab81634f81dc48107f4dc3fb84c04fdd11061f79",
+    "_hash": "3f7ae5705f78453f883f6d7b38351c373525b56a7c2b857ff94c3fc101e2091a",
     "patches": {
         "drupal/civictheme": [
             {
@@ -113,6 +113,18 @@
                 "description": "Improve error handling for incorrect test namespaces - https://www.drupal.org/project/rector/issues/3540378",
                 "url": "patches/3540378-rector-skip-webform-cards-tests.patch",
                 "sha256": "09aae6ea30b230619745f33718c1752317b53d81d7e7d99e957fe34b31337f24",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ],
+        "drupal/entity_usage": [
+            {
+                "package": "drupal/entity_usage",
+                "description": "Skip site base URL discovery when there is no request context",
+                "url": "patches/entity_usage-site-domains-null-base-url.patch",
+                "sha256": "7f332f1c822aa1c5cca2240f44c5f8d0253444a09c1f780b5e585227b516a39a",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"
